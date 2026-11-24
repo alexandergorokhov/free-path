@@ -4,7 +4,7 @@
   "vitest": { "configFile": "vitest.config.mjs" },
   "checkers": ["typescript"],
   "tsconfigFile": "tsconfig.test.json",
-  "mutate": ["Assets/Scripts/core/**/*.ts"],
+  "mutate": ["Assets/Scripts/core/**/*.ts", "!Assets/Scripts/core/maps/**/*.ts"],
   "ignorePatterns": [
     "Assets/**",
     "!Assets/Scripts/core/**",

@@ -14,3 +14,5 @@
 - LEAF 4.0.0 needs InteractionKit 4; this 5.23.2 template ships SIK 2.0.0 / UIKit 2.0.0. Swapped LEAF to 2.0.2 instead of upgrading SIK + UIKit.
 - Renaming or removing a package while Lens Studio is open can leave the editor spinning (recompile never returns). Restart Lens Studio after package swaps.
 - `SIKExamples` is still in the scene from the template. Remove it before Step 1 content goes in.
+- Stryker `incremental: true` kept reporting files after they were excluded from `mutate`. Delete `reports/stryker-incremental.json` after changing `mutate`.
+- Map data (`core/maps/*.ts`) is excluded from mutation: it is data, checked by `validateMap` and the demo-mall route tests.

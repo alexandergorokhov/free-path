@@ -1,0 +1,79 @@
+// Owns: routing on a VenueMap (Dijkstra; step-free drops stairs and escalators), sign lookup, place list.  Talks to: MapTypes.  Must not: use AI, throw, or touch Lens.
+import { EdgeKind, MapNode, Mode, VenueMap } from "./MapTypes";
+
+export interface RouteLeg {
+  from: string;
+  to: string;
+  kind: EdgeKind;
+  lengthM: number;
+}
+
+export type Route =
+  | { ok: true; mode: Mode; nodes: MapNode[]; legs: RouteLeg[]; lengthM: number; floorsChanged: number }
+  | { ok: false; reason: "unreachable" | "unknown-node"; askStaff: MapNode | null };
+
+const NOT_STEP_FREE: EdgeKind[] = ["stairs", "escalator"];
+
+function allowed(kind: EdgeKind, mode: Mode): boolean {
+  return mode === "walk" || !NOT_STEP_FREE.includes(kind);
+}
+
+export function findRoute(map: VenueMap, fromId: string, toId: string, mode: Mode): Route {
+  const byId = new Map(map.nodes.map((n) => [n.id, n] as const));
+  const askStaff = map.staffNode === undefined ? null : byId.get(map.staffNode)!;
+  const start = byId.get(fromId);
+  const goal = byId.get(toId);
+  if (!start || !goal) return { ok: false, reason: "unknown-node", askStaff };
+
+  const out = new Map<string, RouteLeg[]>(map.nodes.map((n) => [n.id, []]));
+  for (const e of map.edges) {
+    if (!allowed(e.kind, mode)) continue;
+    const a = byId.get(e.from)!;
+    const b = byId.get(e.to)!;
+    const lengthM = e.lengthM ?? Math.hypot(b.x - a.x, b.y - a.y);
+    out.get(a.id)!.push({ from: a.id, to: b.id, kind: e.kind, lengthM });
+    if (!e.oneWay) out.get(b.id)!.push({ from: b.id, to: a.id, kind: e.kind, lengthM });
+  }
+
+  const dist = new Map<string, number>([[start.id, 0]]);
+  const via = new Map<string, RouteLeg>();
+  const done = new Set<string>();
+  for (;;) {
+    let current: string | null = null;
+    for (const [id, d] of dist) {
+      if (!done.has(id) && (current === null || d < dist.get(current)!)) current = id;
+    }
+    if (current === null) return { ok: false, reason: "unreachable", askStaff };
+    if (current === goal.id) break;
+    done.add(current);
+    for (const leg of out.get(current)!) {
+      const d = dist.get(current)! + leg.lengthM;
+      const known = dist.get(leg.to);
+      if (known === undefined || d < known) {
+        dist.set(leg.to, d);
+        via.set(leg.to, leg);
+      }
+    }
+  }
+
+  const legs: RouteLeg[] = [];
+  for (let at = goal.id; at !== start.id; ) {
+    const leg = via.get(at)!;
+    legs.unshift(leg);
+    at = leg.from;
+  }
+  const nodes = [start, ...legs.map((l) => byId.get(l.to)!)];
+  let floorsChanged = 0;
+  for (let i = 1; i < nodes.length; i++) if (nodes[i].floor !== nodes[i - 1].floor) floorsChanged++;
+  return { ok: true, mode, nodes, legs, lengthM: dist.get(goal.id)!, floorsChanged };
+}
+
+/** The node whose "You are here" sign carries this QR payload, or null. */
+export function nodeForSign(map: VenueMap, code: string): MapNode | null {
+  return map.nodes.find((n) => n.signCode === code) ?? null;
+}
+
+/** Places a person can pick, sorted by label. */
+export function placesOf(map: VenueMap): MapNode[] {
+  return map.nodes.filter((n) => n.kind === "place").sort((a, b) => a.label!.localeCompare(b.label!));
+}

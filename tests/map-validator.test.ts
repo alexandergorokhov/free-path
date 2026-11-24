@@ -124,7 +124,13 @@ describe("validateMap", () => {
     delete m.staffNode;
     const r = validateMap(m);
     expect(r.ok).toBe(true);
-    expect(r.ok && r.map.staffNode).toBe(undefined);
+    expect(r.ok && "staffNode" in r.map).toBe(false);
+  });
+
+  it("a bad node does not add follow-on edge errors", () => {
+    const m = base() as any;
+    m.nodes[1].x = "far";
+    expect(errorsOf(m)).toEqual(["node b: x and y must be finite numbers"]);
   });
 
   it("keeps oneWay, lengthM, label and signCode", () => {
@@ -132,9 +138,10 @@ describe("validateMap", () => {
     m.edges[2].oneWay = true;
     const r = validateMap(m);
     if (!r.ok) throw new Error(r.errors.join());
-    expect(r.map.edges[2]).toEqual({ from: "b", to: "c", kind: "stairs", lengthM: 6, oneWay: true });
-    expect(r.map.edges[0]).toEqual({ from: "a", to: "b", kind: "walk", oneWay: false });
-    expect(r.map.nodes[0]).toEqual({ id: "a", floor: 1, x: 0, y: 0, kind: "sign", signCode: "t:a" });
+    expect(r.map.edges[2]).toStrictEqual({ from: "b", to: "c", kind: "stairs", lengthM: 6, oneWay: true });
+    expect(r.map.edges[0]).toStrictEqual({ from: "a", to: "b", kind: "walk", oneWay: false });
+    expect(r.map.nodes[0]).toStrictEqual({ id: "a", floor: 1, x: 0, y: 0, kind: "sign", signCode: "t:a" });
+    expect(r.map.nodes[1]).toStrictEqual({ id: "b", floor: 1, x: 10, y: 0, kind: "junction" });
     expect(r.map.nodes[2].label).toBe("Information desk");
   });
 });

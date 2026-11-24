@@ -98,6 +98,18 @@ describe("findRoute", () => {
     expect(ids(findRoute(load(m), "a", "c", "walk"))).toEqual(["a", "liftDown", "liftUp", "c"]);
   });
 
+  it("plan distance uses both ends of the edge", () => {
+    const m = load({
+      venue: { id: "d", name: "D" },
+      nodes: [
+        { id: "p", floor: 1, x: 1, y: 2, kind: "junction" },
+        { id: "q", floor: 1, x: 4, y: 6, kind: "junction" },
+      ],
+      edges: [{ from: "p", to: "q", kind: "walk" }],
+    });
+    expect(findRoute(m, "p", "q", "walk")).toMatchObject({ ok: true, lengthM: 5 });
+  });
+
   it("picks the cheaper of two partial paths (relaxation)", () => {
     const m = load({
       venue: { id: "r", name: "R" },
