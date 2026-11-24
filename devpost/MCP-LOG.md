@@ -18,3 +18,10 @@ What each MCP call built or checked. One line per action. Newest last.
 | 2026-11-24 | open_leaf_panel / RunAndCollectLogsTool | Opened LEAF panel, refreshed preview | No runtime errors |
 | 2026-11-24 | list_leaf_scenarios / run_leaf_scenario | Ran `smoke` in preview | **succeeded** (1 of 1) |
 | 2026-11-24 | ExecuteEditorCode | `project.save()` | saved |
+| 2026-11-24 | RecompileTypeScriptTool | Compile `TripController`, `TripPanelUI`, `YouAreHereSign` (UI Kit BackPlate + FlexLayout + Buttons) | First try: 8 errors (Lens TS is non-strict, so `ok` unions don't narrow) → explicit casts in the Lens layer → succeeded |
+| 2026-11-24 | ExecuteEditorCode | Created `Trip` root (TripController) with children `YouAreHereSign` and `TripPanel` | ok |
+| 2026-11-24 | scene-graphql | Deleted template `SIKExamples`; placed the sign 1.5 m ahead (-22, -8, -150) and the panel to the right at 75 cm (11, -4, -75), yawed toward the user | ok |
+| 2026-11-24 | RunAndCollectLogsTool / CapturePanelScreenshotTool | Checked runtime and layout; moved the panel twice (it clipped the right edge, then the bottom row) | No runtime errors; sign, status, Coffee/Restroom/Store all in view |
+| 2026-11-24 | run_leaf_scenario | `scan-mode-route`: pinch QR → Step-free → Coffee (lift, 32.9 m); re-scan → Walk → Store (short stairs, 22 m) | **succeeded** |
+| 2026-11-24 | run_leaf_scenario | `smoke` after the scene change | succeeded (2 of 2) |
+| 2026-11-24 | ExecuteEditorCode | `project.save()` | saved |

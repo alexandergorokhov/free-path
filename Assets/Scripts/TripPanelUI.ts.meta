@@ -1,0 +1,56 @@
+- !<AssetImportMetadata/29a465ee-4d3c-4029-91d7-f013889d72f8>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> d07a2a85-db98-4853-b15c-8db59b252c14
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> d07a2a85-db98-4853-b15c-8db59b252c14
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 87c5b0b5-bbdf-49e6-98a4-026aabcde13d
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/87c5b0b5-bbdf-49e6-98a4-026aabcde13d>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  ComponentUid: a1e14d1d-d868-4a43-9159-f53afa4cae46
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    panelWidth: false
+    statusColor: false
+    viewDistanceCm: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - panelWidth: !<float> 30.000000
+      viewDistanceCm: !<float> 75.000000
+      statusColor: !<Vec4> {x: 0.550000, y: 0.950000, z: 1.000000, w: 1.000000}
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @ui {"widget":"label", "label":"Trip panel: status, mode buttons, places"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"group_start", "label":"Settings"}'
+    - '// @input float panelWidth = 30 {"hint":"Panel width in cm", "widget":"slider", "min":20, "max":50, "step":1}'
+    - '// @input float viewDistanceCm = 75 {"hint":"Distance from the eyes in cm; text sizes scale with it", "widget":"slider", "min":40, "max":150, "step":5}'
+    - '// @input vec4 statusColor = {0.55,0.95,1,1} {"hint":"Status text colour (keep light: the display is additive)", "widget":"color"}'
+    - '// @ui {"widget":"group_end"}'
