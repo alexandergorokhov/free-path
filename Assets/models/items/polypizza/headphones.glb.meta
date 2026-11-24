@@ -1,0 +1,149 @@
+- !<AssetImportMetadata/82f0ec65-a786-4e56-ae77-55b79553407e>
+  ImportedAssetIds:
+    .hidden/Material: !<reference> 88efa296-c8bd-40be-9af3-4ce193851148
+    100c99d24b2e5010: !<reference> fdbb1fa7-7574-4b4c-afb9-d5d80cc4012a
+    21df3115d5bfabfa: !<reference> 567a9921-7923-4479-9208-565c62dffada
+    26ba073d67b9d0dd: !<reference> b435f589-f655-444d-b85b-73505ee9c8a3
+    430b60ddb66881ba: !<reference> 3b6efacb-1d11-4cb4-a86c-1fff97fedc3a
+    66d68356be095b36: !<reference> 35a29e76-1859-487d-aa72-ec3b6f0dbfb5
+    88ab437fd121cc69: !<reference> f972c422-325e-4efd-8638-dba7ccc6846e
+    Materials/Material: !<reference> bbc9b9a8-da13-4d01-8e31-657aa90490df
+    Materials/Material|Material|GraphPassInfo: !<reference> 36e97eb6-18f0-40b8-a99f-046b384e46ed
+    Meshes/Headphones: !<reference> c99f4310-ad17-4ef4-91c7-76453cd4eef7
+    Scene: !<reference> a0e32d36-be49-4fec-8a41-11270d9b6354
+    Textures/House_Props_Diffuse: !<reference> c880ce17-ea24-4daa-9092-ef28926b2141
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> a0e32d36-be49-4fec-8a41-11270d9b6354
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 30bbcd51-eb28-4796-8b31-1c98ba80ab09
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+      Performance Compression: !<PerformanceCompressionSettings>
+        Level: Medium
+        Mipmap: false
+    ExtensionMappings:
+      mesh: None Compression
+      png: Performance Compression
+    Overrides:
+      {}
+- !<ObjectPrefabAssetData/30bbcd51-eb28-4796-8b31-1c98ba80ab09>
+  Prototype: !<ObjectOwner/7dc1680a-7064-4981-9eea-aa40722b2d31>
+    PackagePath: ""
+    objects:
+      - !<own> b435f589-f655-444d-47a4-8cafa116375c
+- !<SceneObject/35a29e76-1859-487d-558d-13c490f2404a>
+  PrefabRemaps:
+    []
+  Name: RootNode
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 3b6efacb-1d11-4cb4-5793-e000680123c5
+  Components:
+    []
+- !<SceneObject/3b6efacb-1d11-4cb4-5793-e000680123c5>
+  PrefabRemaps:
+    []
+  Name: Headphones
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> fdbb1fa7-7574-4b4c-5046-2a27f33bfed5
+- !<SceneObject/567a9921-7923-4479-6df7-a9a39d200525>
+  PrefabRemaps:
+    []
+  Name: Root Scene
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 35a29e76-1859-487d-558d-13c490f2404a
+  Components:
+    []
+- !<SceneObject/b435f589-f655-444d-47a4-8cafa116375c>
+  PrefabRemaps:
+    []
+  Name: headphones
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> f972c422-325e-4efd-79c7-245833397b91
+  Components:
+    []
+- !<SceneObject/f972c422-325e-4efd-79c7-245833397b91>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 567a9921-7923-4479-6df7-a9a39d200525
+  Components:
+    []
+- !<RenderMeshVisual/fdbb1fa7-7574-4b4c-5046-2a27f33bfed5>
+  PrefabRemaps:
+    []
+  Name: Headphones
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> bbc9b9a8-da13-4d01-8e31-657aa90490df
+  Mesh: !<reference> c99f4310-ad17-4ef4-91c7-76453cd4eef7
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}

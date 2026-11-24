@@ -1,0 +1,193 @@
+- !<AssetImportMetadata/7937b94c-77d4-4f4c-8939-cb5a2b962f06>
+  ImportedAssetIds:
+    .hidden/plant: !<reference> cb8ca9e1-14cf-40ce-8201-8307b6ef81a8
+    08700cb582f6d9fc: !<reference> d6542d89-7cb9-425a-87ac-63a71c061b7e
+    26ba073d67b9d0dd: !<reference> b51910ed-316b-4d1e-b333-ff92053e1dac
+    32f49648595ec96b: !<reference> 1a13af08-6cf3-4ca2-8d6c-22872cef2aa2
+    58281656e21310ee: !<reference> 6bc744e1-affd-41c3-bfee-d8c272fdb14e
+    77599767b647c67e: !<reference> f7149118-8efa-41a9-b616-b0b7ce986d25
+    88ab437fd121cc69: !<reference> 3866879d-3543-4ed7-bf93-a8b4fa8ae63c
+    8c2c6f3cf8d060fd: !<reference> e1341255-165b-4554-ac09-04eab943745a
+    Materials/plant: !<reference> 0a50536b-f6ba-4c63-86e3-8937e7033ba6
+    Materials/plant|plant|GraphPassInfo: !<reference> bc08b437-1984-4c55-a7cd-372403680a8a
+    Materials/wood: !<reference> d98fc208-cce9-4058-bacf-05bff96534b0
+    Materials/woodDark: !<reference> 610be004-3658-42a9-b76f-62af2ed8ebe7
+    Materials/woodDark|woodDark|GraphPassInfo: !<reference> a77c34d7-1c2a-4d0f-a767-fbb5a820eccf
+    Materials/wood|wood|GraphPassInfo: !<reference> 832f1f55-1460-4bde-ac49-779938d051c6
+    Meshes/Mesh plant: !<reference> 1f88552b-8e21-4c81-818c-9e50b3fed953
+    Meshes/Mesh pottedPlant: !<reference> 081088a4-b6ed-4bfa-8daa-01f014b6fd6e
+    Meshes/Mesh pottedPlant1: !<reference> 32f5f2b3-2eeb-4288-8d32-2b92bb8898b4
+    Scene: !<reference> 4b0b62af-5eee-45d4-967a-d6bcaf2132fd
+    b91ff25a70eca5ed: !<reference> f8e600f5-297c-4fe3-b97b-cd0083be0cfe
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 4b0b62af-5eee-45d4-967a-d6bcaf2132fd
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> e2c8eb2c-9040-4663-b123-d245b8d086bb
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<RenderMeshVisual/1a13af08-6cf3-4ca2-7293-dd78d310d55d>
+  PrefabRemaps:
+    []
+  Name: Mesh pottedPlant
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 610be004-3658-42a9-b76f-62af2ed8ebe7
+  Mesh: !<reference> 32f5f2b3-2eeb-4288-8d32-2b92bb8898b4
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/3866879d-3543-4ed7-406c-574b057519c3>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> e1341255-165b-4554-53f6-fb1546bc8ba5
+  Components:
+    []
+- !<SceneObject/6bc744e1-affd-41c3-4011-273d8d024eb1>
+  PrefabRemaps:
+    []
+  Name: pottedPlant(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 2.000000, y: 2.000000, z: 2.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> f8e600f5-297c-4fe3-4684-32ff7c41f301
+  Components:
+    - !<own> d6542d89-7cb9-425a-7853-9c58e3f9e481
+    - !<own> 1a13af08-6cf3-4ca2-7293-dd78d310d55d
+- !<SceneObject/b51910ed-316b-4d1e-4ccc-006dfac1e253>
+  PrefabRemaps:
+    []
+  Name: pottedPlant
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 3866879d-3543-4ed7-406c-574b057519c3
+  Components:
+    []
+- !<RenderMeshVisual/d6542d89-7cb9-425a-7853-9c58e3f9e481>
+  PrefabRemaps:
+    []
+  Name: Mesh pottedPlant
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> d98fc208-cce9-4058-bacf-05bff96534b0
+  Mesh: !<reference> 081088a4-b6ed-4bfa-8daa-01f014b6fd6e
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/e1341255-165b-4554-53f6-fb1546bc8ba5>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 6bc744e1-affd-41c3-4011-273d8d024eb1
+  Components:
+    []
+- !<ObjectPrefabAssetData/e2c8eb2c-9040-4663-b123-d245b8d086bb>
+  Prototype: !<ObjectOwner/5fb2f78b-6dbc-4cab-b2c0-4ad2576c7c82>
+    PackagePath: ""
+    objects:
+      - !<own> b51910ed-316b-4d1e-4ccc-006dfac1e253
+- !<RenderMeshVisual/f7149118-8efa-41a9-49e9-4f48316792da>
+  PrefabRemaps:
+    []
+  Name: Mesh plant
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 0a50536b-f6ba-4c63-86e3-8937e7033ba6
+  Mesh: !<reference> 1f88552b-8e21-4c81-818c-9e50b3fed953
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/f8e600f5-297c-4fe3-4684-32ff7c41f301>
+  PrefabRemaps:
+    []
+  Name: plant
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -0.053015, y: 0.059120, z: 0.060365}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.500000, y: 0.500000, z: 0.500000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> f7149118-8efa-41a9-49e9-4f48316792da

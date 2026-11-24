@@ -1,0 +1,16 @@
+# Day-1 checks (BUILD-PLAN § Day-1 checks)
+
+| # | Check | Answer | How we know |
+|---|---|---|---|
+| 1 | RSG TTS in 5.23.2? RSG or `fetch` in preview? | _pending_ | Needs a probe script in preview |
+| 2 | ASR mic in preview? | _pending_ (expect no → typed box) | |
+| 3 | Third-party MIT code OK? | Yes, if licenses kept and we build on it | Rules, Nov 23 |
+| 4 | `MotiRigged.glb` usable rig? | Dropped: companion is now Quaternius Shiba Inu / Robot Expressive (CC0) | BUILD-PLAN § 5 (Nov 23 pick) |
+| 5 | Lens compiles with `tests/`, `node_modules/`, `stryker.config.json` at root? | **Yes.** Clean compile (0 errors) after the LEAF fix | MCP-LOG Nov 24 |
+| 6 | World Query hit test in preview? | _pending_ | |
+
+## Setup notes
+- `npm install` fails on npm 9.9.3 (`Cannot read properties of null (reading 'edgesOut')`, optional peer of the Vitest runner). Fixed with `.npmrc` `legacy-peer-deps=true`.
+- LEAF 4.0.0 needs InteractionKit 4; this 5.23.2 template ships SIK 2.0.0 / UIKit 2.0.0. Swapped LEAF to 2.0.2 instead of upgrading SIK + UIKit.
+- Renaming or removing a package while Lens Studio is open can leave the editor spinning (recompile never returns). Restart Lens Studio after package swaps.
+- `SIKExamples` is still in the scene from the template. Remove it before Step 1 content goes in.

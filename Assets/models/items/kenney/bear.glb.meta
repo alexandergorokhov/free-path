@@ -1,0 +1,178 @@
+- !<AssetImportMetadata/c536f8fb-7106-4fe5-b5b4-89785c333298>
+  ImportedAssetIds:
+    .hidden/fur: !<reference> 94760818-02b3-4ace-ba8f-c4e4b076b74f
+    26ba073d67b9d0dd: !<reference> 498da932-5718-4473-9a12-79d1e4cdfe22
+    3ac1e8a810c8d4a5: !<reference> 1caf1ee3-fd49-404a-b3b7-5d91167430cf
+    3b135f24dcfd5975: !<reference> 23005429-e737-4d6d-9c19-477d2504659b
+    3dca71746e17099c: !<reference> 49eeb16b-2368-4a37-9be7-a2886a6cacfd
+    88ab437fd121cc69: !<reference> 7b1b1f40-c0a2-4001-9f92-127d334b2197
+    8c2c6f3cf8d060fd: !<reference> 80013f96-bab9-4960-86c5-6d6fc16b0001
+    Materials/fur: !<reference> 013f7dac-6a01-47e3-b3ed-0c43a93e52c1
+    Materials/fur|fur|GraphPassInfo: !<reference> 5c5a3a2f-bcf4-405c-af2a-f6484ee30f22
+    Materials/metalDark: !<reference> 625c724e-ce9e-43a4-9223-97fa578e1d85
+    Materials/metalDark|metalDark|GraphPassInfo: !<reference> 00e04450-1f7f-4886-8d75-a7ff4caf6917
+    Materials/wood: !<reference> 5c527e87-5a48-4592-ad19-d65a85167510
+    Materials/wood|wood|GraphPassInfo: !<reference> b406e90f-a067-4470-94bf-e413fe1856be
+    Meshes/Mesh bear: !<reference> 25290672-cc4f-4e48-b2be-948083732fad
+    Meshes/Mesh bear1: !<reference> f4916aa4-88c6-49e0-ba42-4cbe4033b076
+    Meshes/Mesh bear2: !<reference> 5d44bac2-a919-4bf8-9e34-da5d54372916
+    Scene: !<reference> d1e96366-5460-49c4-9a35-37eb0165029e
+    ce3ef2873238af3b: !<reference> 60eb44c5-858f-4b02-a8cb-659c99137f3b
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> d1e96366-5460-49c4-9a35-37eb0165029e
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 9334d796-cb17-45f9-b83e-d771afd9c633
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<RenderMeshVisual/1caf1ee3-fd49-404a-4c48-a26ee98bcf30>
+  PrefabRemaps:
+    []
+  Name: Mesh bear
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 5c527e87-5a48-4592-ad19-d65a85167510
+  Mesh: !<reference> f4916aa4-88c6-49e0-ba42-4cbe4033b076
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/23005429-e737-4d6d-63e6-b882dafb9a64>
+  PrefabRemaps:
+    []
+  Name: bear(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 60eb44c5-858f-4b02-5734-9a6366ec80c4
+    - !<own> 1caf1ee3-fd49-404a-4c48-a26ee98bcf30
+    - !<own> 49eeb16b-2368-4a37-6418-5d7795935302
+- !<SceneObject/498da932-5718-4473-65ed-862e1b3201dd>
+  PrefabRemaps:
+    []
+  Name: bear
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 7b1b1f40-c0a2-4001-606d-ed82ccb4de68
+  Components:
+    []
+- !<RenderMeshVisual/49eeb16b-2368-4a37-6418-5d7795935302>
+  PrefabRemaps:
+    []
+  Name: Mesh bear
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 625c724e-ce9e-43a4-9223-97fa578e1d85
+  Mesh: !<reference> 5d44bac2-a919-4bf8-9e34-da5d54372916
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/60eb44c5-858f-4b02-5734-9a6366ec80c4>
+  PrefabRemaps:
+    []
+  Name: Mesh bear
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 013f7dac-6a01-47e3-b3ed-0c43a93e52c1
+  Mesh: !<reference> 25290672-cc4f-4e48-b2be-948083732fad
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/7b1b1f40-c0a2-4001-606d-ed82ccb4de68>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 80013f96-bab9-4960-793a-92903e94fffe
+  Components:
+    []
+- !<SceneObject/80013f96-bab9-4960-793a-92903e94fffe>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 23005429-e737-4d6d-63e6-b882dafb9a64
+  Components:
+    []
+- !<ObjectPrefabAssetData/9334d796-cb17-45f9-b83e-d771afd9c633>
+  Prototype: !<ObjectOwner/055fc6b6-45f3-4591-a10a-a00332ec2ec4>
+    PackagePath: ""
+    objects:
+      - !<own> 498da932-5718-4473-65ed-862e1b3201dd

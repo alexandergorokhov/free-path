@@ -1,0 +1,153 @@
+- !<AssetImportMetadata/796c9999-1abd-4da9-a0da-98466f8812e7>
+  ImportedAssetIds:
+    .hidden/lamp: !<reference> 481ffacb-f847-47d0-ab4e-ce0258a2a40b
+    26ba073d67b9d0dd: !<reference> 3f7fefaf-96e4-44ce-973e-9dd5496dc61d
+    40cc5ded64ace3f1: !<reference> 811f24c9-3aaf-47f6-9a66-8b020bb7681b
+    51d1ac487880b72d: !<reference> 2c63d8a9-3f4c-4700-b401-35ac0d3b857b
+    6a87bcfeffd86d9b: !<reference> 427d8f19-89df-442b-8255-e133a955a7c2
+    88ab437fd121cc69: !<reference> 81d38ea4-06c8-4269-a2c9-2e7ac09a3ca2
+    8c2c6f3cf8d060fd: !<reference> 4c246cdb-45a8-4ff4-b1dd-fc73431e31c2
+    Materials/lamp: !<reference> e922f8e1-3d53-45c8-a553-ecd8c1b34ba5
+    Materials/lamp|lamp|GraphPassInfo: !<reference> da14017e-7bd6-427b-afba-d881e8aa2f41
+    Materials/metal: !<reference> 57d99ef1-48f6-4bd6-91bc-7cb90c5b78ac
+    Materials/metal|metal|GraphPassInfo: !<reference> 1e93b3de-6245-45f4-b81b-1e41bb9a618f
+    Meshes/Mesh lampRoundTable: !<reference> ed0f2c0f-f708-44d2-926c-f6637c2a0632
+    Meshes/Mesh lampRoundTable1: !<reference> 36efba79-91ad-43bf-a464-87dc10a95672
+    Scene: !<reference> 03358bea-cb4e-4d73-925f-0df3f69f6e4a
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 03358bea-cb4e-4d73-925f-0df3f69f6e4a
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 559f22d8-1696-4deb-af2e-2e68f9085fb2
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<RenderMeshVisual/2c63d8a9-3f4c-4700-4bfe-ca53f2c47a84>
+  PrefabRemaps:
+    []
+  Name: Mesh lampRoundTable
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> e922f8e1-3d53-45c8-a553-ecd8c1b34ba5
+  Mesh: !<reference> 36efba79-91ad-43bf-a464-87dc10a95672
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/3f7fefaf-96e4-44ce-68c1-622ab69239e2>
+  PrefabRemaps:
+    []
+  Name: lampRoundTable
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 81d38ea4-06c8-4269-5d36-d1853f65c35d
+  Components:
+    []
+- !<SceneObject/427d8f19-89df-442b-7daa-1ecc56aa583d>
+  PrefabRemaps:
+    []
+  Name: lampRoundTable(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 811f24c9-3aaf-47f6-6599-74fdf44897e4
+    - !<own> 2c63d8a9-3f4c-4700-4bfe-ca53f2c47a84
+- !<SceneObject/4c246cdb-45a8-4ff4-4e22-038cbce1ce3d>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 427d8f19-89df-442b-7daa-1ecc56aa583d
+  Components:
+    []
+- !<ObjectPrefabAssetData/559f22d8-1696-4deb-af2e-2e68f9085fb2>
+  Prototype: !<ObjectOwner/c5e5d4be-16ff-4a70-9e0c-bf19fdda2b6d>
+    PackagePath: ""
+    objects:
+      - !<own> 3f7fefaf-96e4-44ce-68c1-622ab69239e2
+- !<RenderMeshVisual/811f24c9-3aaf-47f6-6599-74fdf44897e4>
+  PrefabRemaps:
+    []
+  Name: Mesh lampRoundTable
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 57d99ef1-48f6-4bd6-91bc-7cb90c5b78ac
+  Mesh: !<reference> ed0f2c0f-f708-44d2-926c-f6637c2a0632
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/81d38ea4-06c8-4269-5d36-d1853f65c35d>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 4c246cdb-45a8-4ff4-4e22-038cbce1ce3d
+  Components:
+    []

@@ -1,0 +1,178 @@
+- !<AssetImportMetadata/71a241be-a664-485c-91d0-4b5e48f7c313>
+  ImportedAssetIds:
+    .hidden/Bottle: !<reference> 775ab6e6-5099-4d0b-8160-e7e956240f46
+    07f952c624a47482: !<reference> 04329df4-23fa-425e-b687-f99b14fffed2
+    26ba073d67b9d0dd: !<reference> 96544097-f595-441d-a11f-b041cef298eb
+    365afa92a942bd70: !<reference> 172ad48a-99fe-4b5f-a449-c5352ce4db01
+    4c779fbad896ce32: !<reference> 42c1e775-22ce-4d2f-9493-ffae9972220a
+    88ab437fd121cc69: !<reference> c579ec83-3dd8-4085-9639-114229728212
+    8c2c6f3cf8d060fd: !<reference> 6999af8d-5537-46f1-a8cb-c16c01be466b
+    8dc751088fc1d164: !<reference> d873639e-e809-4de0-b9bb-776de85d1aff
+    Materials/Bottle: !<reference> 65c07bdf-aeef-4dca-9706-e2ff4b3cedb3
+    Materials/Bottle|Bottle|GraphPassInfo: !<reference> 33d4dc8e-05f8-49e8-afa3-a68159805c65
+    Materials/Glass.001: !<reference> 66984c7a-f578-48f1-8be5-23d742349902
+    Materials/Glass.001|Glass.001|GraphPassInfo: !<reference> 3d64aabb-53d0-4286-bef6-dc517d2135bc
+    Materials/Push: !<reference> 2e5a2953-af7f-4f37-b1bd-7b9e84249c64
+    Materials/Push|Push|GraphPassInfo: !<reference> e19880b0-3471-4177-9fb2-28f0f28f6bfe
+    Meshes/Icosphere.001_Icosphere.002-Mesh: !<reference> da5b0296-9a2d-4820-af98-dbf5e3662e14
+    Meshes/Icosphere.001_Icosphere1.002-Mesh: !<reference> 6f846491-acd7-4b2b-9e15-36d00cea03f3
+    Meshes/Icosphere.001_Icosphere2.002-Mesh: !<reference> 565f6a99-5fbe-4aba-b965-8ba683fe20ac
+    Scene: !<reference> 3537ffad-aa69-4efa-ad2b-f0867354341d
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 3537ffad-aa69-4efa-ad2b-f0867354341d
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> f8ad5667-972d-457b-a596-e384cbce557c
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<RenderMeshVisual/04329df4-23fa-425e-4978-0664eb00012d>
+  PrefabRemaps:
+    []
+  Name: Icosphere.001_Icosphere.002-Mesh
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 65c07bdf-aeef-4dca-9706-e2ff4b3cedb3
+  Mesh: !<reference> 6f846491-acd7-4b2b-9e15-36d00cea03f3
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/172ad48a-99fe-4b5f-5bb6-3acad31b24fe>
+  PrefabRemaps:
+    []
+  Name: Icosphere.001_Icosphere.002-Mesh
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 2e5a2953-af7f-4f37-b1bd-7b9e84249c64
+  Mesh: !<reference> 565f6a99-5fbe-4aba-b965-8ba683fe20ac
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/42c1e775-22ce-4d2f-6b6c-0051668dddf5>
+  PrefabRemaps:
+    []
+  Name: Icosphere.001_Icosphere.002-Mesh
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 66984c7a-f578-48f1-8be5-23d742349902
+  Mesh: !<reference> da5b0296-9a2d-4820-af98-dbf5e3662e14
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/6999af8d-5537-46f1-5734-3e93fe41b994>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> d873639e-e809-4de0-4644-889217a2e500
+  Components:
+    []
+- !<SceneObject/96544097-f595-441d-5ee0-4fbe310d6714>
+  PrefabRemaps:
+    []
+  Name: perfume
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> c579ec83-3dd8-4085-69c6-eebdd68d7ded
+  Components:
+    []
+- !<SceneObject/c579ec83-3dd8-4085-69c6-eebdd68d7ded>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 6999af8d-5537-46f1-5734-3e93fe41b994
+  Components:
+    []
+- !<SceneObject/d873639e-e809-4de0-4644-889217a2e500>
+  PrefabRemaps:
+    []
+  Name: Icosphere.001_Icosphere.002
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 42c1e775-22ce-4d2f-6b6c-0051668dddf5
+    - !<own> 04329df4-23fa-425e-4978-0664eb00012d
+    - !<own> 172ad48a-99fe-4b5f-5bb6-3acad31b24fe
+- !<ObjectPrefabAssetData/f8ad5667-972d-457b-a596-e384cbce557c>
+  Prototype: !<ObjectOwner/98b9a479-3ac7-4d20-8bf8-31888727e421>
+    PackagePath: ""
+    objects:
+      - !<own> 96544097-f595-441d-5ee0-4fbe310d6714

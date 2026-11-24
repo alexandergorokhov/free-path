@@ -1,0 +1,128 @@
+- !<AssetImportMetadata/8ad77004-0e2e-462e-a4a7-c5b3291f9a65>
+  ImportedAssetIds:
+    .hidden/brown: !<reference> 41400198-607b-4814-a607-4ef133f3b9f3
+    12a830574a0eab52: !<reference> fcad2186-3133-4b2f-88ef-e2e6af6e609c
+    26ba073d67b9d0dd: !<reference> a296ec39-b612-4880-97ed-62cea61d2346
+    88ab437fd121cc69: !<reference> e4c7a593-6e57-4dee-acc1-1fa34edf8c5a
+    8c2c6f3cf8d060fd: !<reference> 0572a56b-64e8-4cd5-88dc-a24232e324e2
+    9a219660cd2250b1: !<reference> eadc093a-97c1-4b83-92b2-780725bf7e1c
+    Materials/brown: !<reference> fc52fd2b-188f-42b7-aad0-be2067053ba0
+    Materials/brown|brown|GraphPassInfo: !<reference> 685ccbf1-cde6-448a-ae99-17d599aaa0c9
+    Meshes/Mesh croissant: !<reference> 47077c83-2d4c-4c19-ab9b-91f471bc8430
+    Scene: !<reference> ff56218a-fd02-4b77-99ed-868d60a6efa2
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> ff56218a-fd02-4b77-99ed-868d60a6efa2
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> c7c3a8be-347b-4b27-b291-efb4d5ea477b
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<SceneObject/0572a56b-64e8-4cd5-7723-5dbdcd1cdb1d>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> fcad2186-3133-4b2f-7710-1d1950919f63
+  Components:
+    []
+- !<SceneObject/a296ec39-b612-4880-6812-9d3159e2dcb9>
+  PrefabRemaps:
+    []
+  Name: croissant
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> e4c7a593-6e57-4dee-533e-e05cb12073a5
+  Components:
+    []
+- !<ObjectPrefabAssetData/c7c3a8be-347b-4b27-b291-efb4d5ea477b>
+  Prototype: !<ObjectOwner/3b4976d9-516e-4b70-8feb-e257e698c3fd>
+    PackagePath: ""
+    objects:
+      - !<own> a296ec39-b612-4880-6812-9d3159e2dcb9
+- !<SceneObject/e4c7a593-6e57-4dee-533e-e05cb12073a5>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 0572a56b-64e8-4cd5-7723-5dbdcd1cdb1d
+  Components:
+    []
+- !<RenderMeshVisual/eadc093a-97c1-4b83-6d4d-87f8da4081e3>
+  PrefabRemaps:
+    []
+  Name: Mesh croissant
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> fc52fd2b-188f-42b7-aad0-be2067053ba0
+  Mesh: !<reference> 47077c83-2d4c-4c19-ab9b-91f471bc8430
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/fcad2186-3133-4b2f-7710-1d1950919f63>
+  PrefabRemaps:
+    []
+  Name: croissant
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> eadc093a-97c1-4b83-6d4d-87f8da4081e3

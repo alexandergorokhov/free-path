@@ -1,0 +1,133 @@
+- !<AssetImportMetadata/7b7778f3-12a0-4162-a26a-956deeee93a5>
+  ImportedAssetIds:
+    .hidden/Mat: !<reference> 660c8ab4-91ef-43a1-a221-1ed9fb0a2354
+    26ba073d67b9d0dd: !<reference> ed795d54-e8fb-4fd4-9ec7-7aecb469615c
+    387c1eb93b26dda1: !<reference> 9e2a2c18-e2fd-44cc-98c9-7be8562e328b
+    88ab437fd121cc69: !<reference> a8dae625-ab1d-481f-a526-a24cb4e89bd7
+    8c2c6f3cf8d060fd: !<reference> 0f0fc41c-9840-4beb-b1af-e3bdb7e52719
+    Materials/Mat: !<reference> 7970eb97-42fd-469c-a8ee-c58bda57eb33
+    Materials/Mat|Mat|GraphPassInfo: !<reference> 4fd0759b-aa15-4dfb-af07-42424bfdab35
+    Meshes/iPhone_1: !<reference> 0e2e42b9-92d8-4604-918a-ed3d2a45a505
+    Scene: !<reference> 67fa9af6-70e4-4f2f-a2b1-02ae91a5004a
+    Textures/1327 iPhone: !<reference> 8612b13f-7bef-4f0e-8392-767bd9df7d49
+    fbf738d95ef19cea: !<reference> 44df4562-1ee5-409a-97dc-6653d99148d2
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 67fa9af6-70e4-4f2f-a2b1-02ae91a5004a
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 66542286-7676-4af6-a773-e59aaa2fade3
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+      Performance Compression: !<PerformanceCompressionSettings>
+        Level: Medium
+        Mipmap: false
+    ExtensionMappings:
+      mesh: None Compression
+      png: Performance Compression
+    Overrides:
+      {}
+- !<SceneObject/0f0fc41c-9840-4beb-4e50-1c42481ad8e6>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 44df4562-1ee5-409a-6823-99ac266eb72d
+  Components:
+    []
+- !<SceneObject/44df4562-1ee5-409a-6823-99ac266eb72d>
+  PrefabRemaps:
+    []
+  Name: iPhone
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 9e2a2c18-e2fd-44cc-6736-8417a9d1cd74
+- !<ObjectPrefabAssetData/66542286-7676-4af6-a773-e59aaa2fade3>
+  Prototype: !<ObjectOwner/66ef59f3-f3c1-4586-b19f-2ba08b0bc1f6>
+    PackagePath: ""
+    objects:
+      - !<own> ed795d54-e8fb-4fd4-6138-85134b969ea3
+- !<RenderMeshVisual/9e2a2c18-e2fd-44cc-6736-8417a9d1cd74>
+  PrefabRemaps:
+    []
+  Name: iPhone_1
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 7970eb97-42fd-469c-a8ee-c58bda57eb33
+  Mesh: !<reference> 0e2e42b9-92d8-4604-918a-ed3d2a45a505
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/a8dae625-ab1d-481f-5ad9-5db34b176428>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 0f0fc41c-9840-4beb-4e50-1c42481ad8e6
+  Components:
+    []
+- !<SceneObject/ed795d54-e8fb-4fd4-6138-85134b969ea3>
+  PrefabRemaps:
+    []
+  Name: phone
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> a8dae625-ab1d-481f-5ad9-5db34b176428
+  Components:
+    []

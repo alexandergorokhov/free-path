@@ -1,0 +1,203 @@
+- !<AssetImportMetadata/ade1e442-0078-4195-8911-1e3b5ee9482c>
+  ImportedAssetIds:
+    .hidden/brownDarkest: !<reference> 80a06ab9-2dc5-4ad6-9331-fea801bfdc72
+    093588d83b890ca9: !<reference> 041dec47-7883-4a43-ac81-001db8150950
+    153cccf046593acb: !<reference> c0fb4f99-3bff-4c43-900a-8bd232a7c909
+    26ba073d67b9d0dd: !<reference> 5901e7ae-24fc-49bc-8141-6935bb5d2c24
+    64db2d3ae087b5da: !<reference> 13042ff1-ee0e-41cc-852d-967fdd4d533c
+    88ab437fd121cc69: !<reference> b210d0a9-83a6-4c9c-9398-b40418ce0b06
+    8c2c6f3cf8d060fd: !<reference> 73146ad9-1bca-4798-9994-a3a82c8dd156
+    9f2b7a2a14e31480: !<reference> 4f10ad93-e055-45c7-ae74-cec4f4591c4b
+    Materials/brownDarkest: !<reference> 82ac8653-0320-49a7-8fec-646adc08aed8
+    Materials/brownDarkest|brownDarkest|GraphPassInfo: !<reference> 37a12c3c-6042-41b4-a01c-658efc2e8d07
+    Materials/greyDark: !<reference> 0e7c0214-fa17-4ef4-96e2-2245c1654df4
+    Materials/greyDark|greyDark|GraphPassInfo: !<reference> ce006d7b-9328-45bb-804b-06ad92f0ef08
+    Materials/greyLight: !<reference> cafcc1aa-9b94-4215-aa02-13eab845d92f
+    Materials/greyLight|greyLight|GraphPassInfo: !<reference> 212d6583-f847-46e9-b9f0-b61b0db3b9ef
+    Materials/red: !<reference> 185655f2-2432-463c-9678-6f8c542c56c8
+    Materials/red|red|GraphPassInfo: !<reference> 4b2bc401-08c1-4db5-8942-f0b7b8b6a3f5
+    Meshes/Mesh sodaCan: !<reference> 546c659c-b9ce-4ae9-b3f2-4f1312b2dee7
+    Meshes/Mesh sodaCan1: !<reference> de047e78-5574-465f-8145-c60489163725
+    Meshes/Mesh sodaCan2: !<reference> b5f09948-ec1d-4d10-926e-91dc6000f150
+    Meshes/Mesh sodaCan3: !<reference> 9add5307-7066-4d62-9605-e0537cb8429b
+    Scene: !<reference> 5e0152fb-ae4a-4ba7-947c-d71f49ebd94e
+    eff804d74d040186: !<reference> a1bedab4-5702-434b-a291-cbea2e0ea2c7
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 5e0152fb-ae4a-4ba7-947c-d71f49ebd94e
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> b7555c70-5613-40df-9090-e59bc3c190e2
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<RenderMeshVisual/041dec47-7883-4a43-537e-ffe247eaf6af>
+  PrefabRemaps:
+    []
+  Name: Mesh sodaCan
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 0e7c0214-fa17-4ef4-96e2-2245c1654df4
+  Mesh: !<reference> 546c659c-b9ce-4ae9-b3f2-4f1312b2dee7
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/13042ff1-ee0e-41cc-7ad2-698022b2acc3>
+  PrefabRemaps:
+    []
+  Name: Mesh sodaCan
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 185655f2-2432-463c-9678-6f8c542c56c8
+  Mesh: !<reference> b5f09948-ec1d-4d10-926e-91dc6000f150
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/4f10ad93-e055-45c7-518b-313b0ba6e3b4>
+  PrefabRemaps:
+    []
+  Name: Mesh sodaCan
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> cafcc1aa-9b94-4215-aa02-13eab845d92f
+  Mesh: !<reference> de047e78-5574-465f-8145-c60489163725
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/5901e7ae-24fc-49bc-7ebe-96ca44a2d3db>
+  PrefabRemaps:
+    []
+  Name: sodaCan
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> b210d0a9-83a6-4c9c-6c67-4bfbe731f4f9
+  Components:
+    []
+- !<SceneObject/73146ad9-1bca-4798-666b-5c57d3722ea9>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> c0fb4f99-3bff-4c43-6ff5-742dcd5836f6
+  Components:
+    []
+- !<RenderMeshVisual/a1bedab4-5702-434b-5d6e-3415d1f15d38>
+  PrefabRemaps:
+    []
+  Name: Mesh sodaCan
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 82ac8653-0320-49a7-8fec-646adc08aed8
+  Mesh: !<reference> 9add5307-7066-4d62-9605-e0537cb8429b
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/b210d0a9-83a6-4c9c-6c67-4bfbe731f4f9>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 73146ad9-1bca-4798-666b-5c57d3722ea9
+  Components:
+    []
+- !<ObjectPrefabAssetData/b7555c70-5613-40df-9090-e59bc3c190e2>
+  Prototype: !<ObjectOwner/18249036-ae3d-42db-a3c7-daf727ff2f2f>
+    PackagePath: ""
+    objects:
+      - !<own> 5901e7ae-24fc-49bc-7ebe-96ca44a2d3db
+- !<SceneObject/c0fb4f99-3bff-4c43-6ff5-742dcd5836f6>
+  PrefabRemaps:
+    []
+  Name: sodaCan
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: -180.000000, y: 0.000000, z: -180.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 041dec47-7883-4a43-537e-ffe247eaf6af
+    - !<own> 4f10ad93-e055-45c7-518b-313b0ba6e3b4
+    - !<own> 13042ff1-ee0e-41cc-7ad2-698022b2acc3
+    - !<own> a1bedab4-5702-434b-5d6e-3415d1f15d38

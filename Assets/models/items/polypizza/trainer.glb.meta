@@ -1,0 +1,153 @@
+- !<AssetImportMetadata/5f0eecb3-6645-467a-bd3b-ddd11f9395a4>
+  ImportedAssetIds:
+    .hidden/1A1A1A: !<reference> 217918bb-a229-46b9-a52e-4840d4d90892
+    26ba073d67b9d0dd: !<reference> 90530c00-130b-4185-a837-ef3ecac1cba2
+    88ab437fd121cc69: !<reference> aca12e78-eb11-4292-9557-48bf2e2d7d08
+    8c2c6f3cf8d060fd: !<reference> 11b63d9d-1123-46a5-ab6d-ae596f284537
+    Materials/1A1A1A: !<reference> 45469aa0-ba87-412d-8c46-f82cfc942b1b
+    Materials/1A1A1A|1A1A1A|GraphPassInfo: !<reference> a358f7bd-88a6-4358-8f53-385df517bef3
+    Materials/FFFFFF: !<reference> 8ecb1007-5820-48e2-80d4-8b4f3f382150
+    Materials/FFFFFF|FFFFFF|GraphPassInfo: !<reference> b8c43a33-8660-493d-a6be-d23306aaa67e
+    Meshes/Trainers_Cube.025_1: !<reference> f224b59f-a06f-4df1-8538-33be4c9be12d
+    Meshes/Trainers_Cube1.025_1: !<reference> 0c9c287d-7d78-47e0-9c32-871dba74df55
+    Scene: !<reference> 4bee9f51-ab87-44b4-84f3-e2d1ba31bb8e
+    a107c01a8f600ff5: !<reference> fe2ac9a6-51e7-4e40-bc4b-c4a011c2367d
+    dd83abec6269a015: !<reference> 001b82dc-c2f5-48c4-8fea-3ea762e820b8
+    f5ed9d5525ee3ed4: !<reference> 61b7d7e0-57e7-467c-aaa2-37fcb8c63567
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 4bee9f51-ab87-44b4-84f3-e2d1ba31bb8e
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> cef074a7-d6ea-4138-8b46-aa9afb8755d4
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<RenderMeshVisual/001b82dc-c2f5-48c4-7015-c1589d17df47>
+  PrefabRemaps:
+    []
+  Name: Trainers_Cube.025_1
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 8ecb1007-5820-48e2-80d4-8b4f3f382150
+  Mesh: !<reference> 0c9c287d-7d78-47e0-9c32-871dba74df55
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/11b63d9d-1123-46a5-5492-51a690d7bac8>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 61b7d7e0-57e7-467c-555d-c8034739ca98
+  Components:
+    []
+- !<SceneObject/61b7d7e0-57e7-467c-555d-c8034739ca98>
+  PrefabRemaps:
+    []
+  Name: Trainers_Cube.025
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> fe2ac9a6-51e7-4e40-43b4-3b5fee3dc982
+    - !<own> 001b82dc-c2f5-48c4-7015-c1589d17df47
+- !<SceneObject/90530c00-130b-4185-57c8-10c1353e345d>
+  PrefabRemaps:
+    []
+  Name: trainer
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> aca12e78-eb11-4292-6aa8-b740d1d282f7
+  Components:
+    []
+- !<SceneObject/aca12e78-eb11-4292-6aa8-b740d1d282f7>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 11b63d9d-1123-46a5-5492-51a690d7bac8
+  Components:
+    []
+- !<ObjectPrefabAssetData/cef074a7-d6ea-4138-8b46-aa9afb8755d4>
+  Prototype: !<ObjectOwner/aea9b3d7-ed35-4cf4-ac96-b28ca1bbffee>
+    PackagePath: ""
+    objects:
+      - !<own> 90530c00-130b-4185-57c8-10c1353e345d
+- !<RenderMeshVisual/fe2ac9a6-51e7-4e40-43b4-3b5fee3dc982>
+  PrefabRemaps:
+    []
+  Name: Trainers_Cube.025_1
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 45469aa0-ba87-412d-8c46-f82cfc942b1b
+  Mesh: !<reference> f224b59f-a06f-4df1-8538-33be4c9be12d
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}

@@ -1,0 +1,153 @@
+- !<AssetImportMetadata/63759ff2-89af-4854-8e9a-5aa029deedf2>
+  ImportedAssetIds:
+    .hidden/009688: !<reference> 32f2c4fa-6a66-4fbc-9025-0c88fb6e01e3
+    1b2b54a45a2a44c1: !<reference> e4b83c0f-1351-47fd-8b5f-809d38b503c0
+    26ba073d67b9d0dd: !<reference> 992b11c8-be7b-4abc-94a0-e6bcb4eec0fa
+    3264b2297bc1e6f1: !<reference> 4a4ec446-827c-4d37-9749-9a3851b1c225
+    88ab437fd121cc69: !<reference> 22b8edca-6da4-48a4-898b-b3db7ca5abf9
+    89e92820ad0d0819: !<reference> 216df76e-2cc5-4c6a-90a5-645380e15d3d
+    8c2c6f3cf8d060fd: !<reference> cd816f86-4628-4352-9ab4-f0a1e09b1bc1
+    Materials/009688: !<reference> f234ec68-69a3-431d-9ba3-3f3222fc2102
+    Materials/009688|009688|GraphPassInfo: !<reference> c29be622-5cad-48dd-8fe2-dcaca3362cc6
+    Materials/1A1A1A: !<reference> 44c0838a-9e07-4271-bc6e-bcc8bf9462cd
+    Materials/1A1A1A|1A1A1A|GraphPassInfo: !<reference> 2d823077-b468-4dc6-8458-a3e624613ad6
+    Meshes/Sunglasses_01_Plane-Mesh: !<reference> 403aef52-5d4b-4ce6-86f3-acb73925110b
+    Meshes/Sunglasses_01_Plane-Mesh1: !<reference> a7ef5c45-47ad-4a74-a261-876822a19335
+    Scene: !<reference> ad96ef81-8777-4c87-b10c-82acf6e60701
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> ad96ef81-8777-4c87-b10c-82acf6e60701
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> b3ad2022-41a5-4987-945a-defe723aecaf
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<RenderMeshVisual/216df76e-2cc5-4c6a-6f5a-9bac7f1ea2c2>
+  PrefabRemaps:
+    []
+  Name: Sunglasses_01_Plane-Mesh
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 44c0838a-9e07-4271-bc6e-bcc8bf9462cd
+  Mesh: !<reference> a7ef5c45-47ad-4a74-a261-876822a19335
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/22b8edca-6da4-48a4-7674-4c24835a5406>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> cd816f86-4628-4352-654b-0f5e1f64e43e
+  Components:
+    []
+- !<SceneObject/4a4ec446-827c-4d37-68b6-65c7ae4e3dda>
+  PrefabRemaps:
+    []
+  Name: Sunglasses_01_Plane
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> e4b83c0f-1351-47fd-74a0-7f62c74afc3f
+    - !<own> 216df76e-2cc5-4c6a-6f5a-9bac7f1ea2c2
+- !<SceneObject/992b11c8-be7b-4abc-6b5f-19434b113f05>
+  PrefabRemaps:
+    []
+  Name: sunglasses
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 22b8edca-6da4-48a4-7674-4c24835a5406
+  Components:
+    []
+- !<ObjectPrefabAssetData/b3ad2022-41a5-4987-945a-defe723aecaf>
+  Prototype: !<ObjectOwner/fe0cd5c6-2609-4bae-b637-277d865a2a32>
+    PackagePath: ""
+    objects:
+      - !<own> 992b11c8-be7b-4abc-6b5f-19434b113f05
+- !<SceneObject/cd816f86-4628-4352-654b-0f5e1f64e43e>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 4a4ec446-827c-4d37-68b6-65c7ae4e3dda
+  Components:
+    []
+- !<RenderMeshVisual/e4b83c0f-1351-47fd-74a0-7f62c74afc3f>
+  PrefabRemaps:
+    []
+  Name: Sunglasses_01_Plane-Mesh
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> f234ec68-69a3-431d-9ba3-3f3222fc2102
+  Mesh: !<reference> 403aef52-5d4b-4ce6-86f3-acb73925110b
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}

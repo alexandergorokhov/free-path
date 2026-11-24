@@ -1,0 +1,203 @@
+- !<AssetImportMetadata/e4b111e0-1cf2-4613-906e-26362d0f027f>
+  ImportedAssetIds:
+    .hidden/carpetDarker: !<reference> deb32298-b0cb-4360-b14c-2bcc99872821
+    26ba073d67b9d0dd: !<reference> b635f98e-6a68-4d06-a9dd-faa8184d7bbc
+    2c57cca6a0c64bab: !<reference> f2b6b5ff-b7c9-4322-a1b9-6a93f3867a38
+    6d10b23a05fa1855: !<reference> 8a41436f-3aea-414d-af83-aabdd683c70b
+    78af55a26c52727d: !<reference> 1ac001cd-117e-434f-a697-e3fbebeab074
+    88ab437fd121cc69: !<reference> d0ea317b-08e4-4abe-9d79-fc9a540029c4
+    8c2c6f3cf8d060fd: !<reference> 15f307d0-252d-417b-8085-93faa1850140
+    Materials/carpetDarker: !<reference> 23de26b7-f5b9-41d0-91aa-669fd12f2cc1
+    Materials/carpetDarker|carpetDarker|GraphPassInfo: !<reference> 7a708eca-c567-4acc-89bd-ce9b0bcd8975
+    Materials/carpetWhite: !<reference> cc25ebba-281f-4055-bca6-e5eb61754857
+    Materials/carpetWhite|carpetWhite|GraphPassInfo: !<reference> c76197eb-7675-4755-87c6-3ecaca1112c5
+    Materials/metal: !<reference> 3f02c656-5e84-4c01-8930-dc5ab84cb4ab
+    Materials/metal|metal|GraphPassInfo: !<reference> c036dea2-7b99-49d1-aa71-58449669d407
+    Materials/plant: !<reference> f5d797b6-c1e3-440b-b444-28f10debb54b
+    Materials/plant|plant|GraphPassInfo: !<reference> db890445-41c7-479f-b7a9-13267032643e
+    Meshes/Mesh books: !<reference> f92e8d8b-50ef-4b90-950f-ba02b34b7f8c
+    Meshes/Mesh books1: !<reference> dc3d80ba-1467-48ad-b62a-4266a9ea9c39
+    Meshes/Mesh books2: !<reference> 2e9ef853-98f3-4557-a256-0d1fada77a4a
+    Meshes/Mesh books3: !<reference> 6d9e85fc-6c4f-4941-955f-fc4d9d01bbff
+    Scene: !<reference> a6f76e52-0925-473a-9fbd-983a14eaf96b
+    ca1fed3291ceaefc: !<reference> c0fa72a0-2491-4cf6-b6ef-78ae5183df70
+    e0b6e51b57213562: !<reference> 9071346e-1022-4fc7-a02f-f1b9eda89116
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> a6f76e52-0925-473a-9fbd-983a14eaf96b
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 7b61c167-534b-4ac4-95e6-03a7bea31b10
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<SceneObject/15f307d0-252d-417b-7f7a-6c055e7afebf>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> f2b6b5ff-b7c9-4322-5e46-956c0c7985c7
+  Components:
+    []
+- !<RenderMeshVisual/1ac001cd-117e-434f-5968-1c0414154f8b>
+  PrefabRemaps:
+    []
+  Name: Mesh books
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> cc25ebba-281f-4055-bca6-e5eb61754857
+  Mesh: !<reference> dc3d80ba-1467-48ad-b62a-4266a9ea9c39
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<ObjectPrefabAssetData/7b61c167-534b-4ac4-95e6-03a7bea31b10>
+  Prototype: !<ObjectOwner/dab91d80-6dc2-4154-beed-16b851493cd1>
+    PackagePath: ""
+    objects:
+      - !<own> b635f98e-6a68-4d06-5622-0557e7b28443
+- !<RenderMeshVisual/8a41436f-3aea-414d-507c-5542297c38f4>
+  PrefabRemaps:
+    []
+  Name: Mesh books
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> f5d797b6-c1e3-440b-b444-28f10debb54b
+  Mesh: !<reference> 2e9ef853-98f3-4557-a256-0d1fada77a4a
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/9071346e-1022-4fc7-5fd0-0e4612576ee9>
+  PrefabRemaps:
+    []
+  Name: Mesh books
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 23de26b7-f5b9-41d0-91aa-669fd12f2cc1
+  Mesh: !<reference> f92e8d8b-50ef-4b90-950f-ba02b34b7f8c
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/b635f98e-6a68-4d06-5622-0557e7b28443>
+  PrefabRemaps:
+    []
+  Name: books
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> d0ea317b-08e4-4abe-6286-0365abffd63b
+  Components:
+    []
+- !<RenderMeshVisual/c0fa72a0-2491-4cf6-4910-8751ae7c208f>
+  PrefabRemaps:
+    []
+  Name: Mesh books
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 3f02c656-5e84-4c01-8930-dc5ab84cb4ab
+  Mesh: !<reference> 6d9e85fc-6c4f-4941-955f-fc4d9d01bbff
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/d0ea317b-08e4-4abe-6286-0365abffd63b>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 15f307d0-252d-417b-7f7a-6c055e7afebf
+  Components:
+    []
+- !<SceneObject/f2b6b5ff-b7c9-4322-5e46-956c0c7985c7>
+  PrefabRemaps:
+    []
+  Name: books(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 9071346e-1022-4fc7-5fd0-0e4612576ee9
+    - !<own> 1ac001cd-117e-434f-5968-1c0414154f8b
+    - !<own> 8a41436f-3aea-414d-507c-5542297c38f4
+    - !<own> c0fa72a0-2491-4cf6-4910-8751ae7c208f

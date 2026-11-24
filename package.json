@@ -1,0 +1,19 @@
+{
+  "name": "free-path",
+  "private": true,
+  "description": "Find Your Way Inside v2: step-free indoor guidance for Specs. Node tooling for the pure-TS core only (Lens Studio never sees this).",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "mutate": "stryker run"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@types/node": "^24.0.0",
+    "@stryker-mutator/typescript-checker": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
+    "typescript": "^5.6.0",
+    "vitest": "^4.0.0"
+  }
+}
