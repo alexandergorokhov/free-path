@@ -1,0 +1,122 @@
+// Owns: tests for TripFlow (scan → mode → place → route).  Talks to: TripFlow, MapValidator, demo map.  Must not: touch Lens.
+import { describe, expect, it } from "vitest";
+import { validateMap } from "../Assets/Scripts/core/MapValidator";
+import { TripFlow } from "../Assets/Scripts/core/TripFlow";
+import { DEMO_MALL } from "../Assets/Scripts/core/maps/demoMall";
+import { base } from "./fixtures/maps";
+
+function mall() {
+  const r = validateMap(DEMO_MALL);
+  if (!r.ok) throw new Error("bad map");
+  return r.map;
+}
+
+describe("TripFlow", () => {
+  it("starts waiting for a scan", () => {
+    const t = new TripFlow(mall());
+    expect(t.step).toBe("awaitScan");
+    expect(t.start).toBe(null);
+    expect(t.route).toBe(null);
+    expect(t.mode).toBe(null);
+    expect(t.destination).toBe(null);
+  });
+
+  it("an unknown sign keeps waiting", () => {
+    const t = new TripFlow(mall());
+    expect(t.scan("random-qr")).toEqual({ ok: false, error: "unknown-sign" });
+    expect(t.step).toBe("awaitScan");
+    expect(t.start).toBe(null);
+  });
+
+  it("scan → mode → place gives a route", () => {
+    const t = new TripFlow(mall());
+    expect(t.scan("fywi:demo-mall:entrance")).toEqual({ ok: true });
+    expect(t.step).toBe("pickMode");
+    expect(t.start?.id).toBe("entrance");
+    expect(t.choosePlace("coffee")).toEqual({ ok: false, error: "wrong-step" });
+    expect(t.chooseMode("stepFree")).toEqual({ ok: true });
+    expect(t.step).toBe("pickPlace");
+    expect(t.mode).toBe("stepFree");
+    expect(t.places.map((p) => p.id)).toEqual(["coffee", "restroom", "store"]);
+    expect(t.choosePlace("coffee")).toEqual({ ok: true });
+    expect(t.step).toBe("routing");
+    expect(t.destination?.id).toBe("coffee");
+    expect(t.route?.ok && t.route.legs.some((l) => l.kind === "lift")).toBe(true);
+  });
+
+  it("mode before scan is a wrong step, and places stay hidden until a mode is picked", () => {
+    const t = new TripFlow(mall());
+    expect(t.chooseMode("walk")).toEqual({ ok: false, error: "wrong-step" });
+    expect(t.mode).toBe(null);
+    expect(t.places).toEqual([]);
+    t.scan("fywi:demo-mall:entrance");
+    expect(t.places).toEqual([]);
+  });
+
+  it("a node that is not a place is refused", () => {
+    const t = new TripFlow(mall());
+    t.scan("fywi:demo-mall:entrance");
+    t.chooseMode("walk");
+    expect(t.choosePlace("entrance")).toEqual({ ok: false, error: "unknown-place" });
+    expect(t.choosePlace("nope")).toEqual({ ok: false, error: "unknown-place" });
+    expect(t.step).toBe("pickPlace");
+    expect(t.destination).toBe(null);
+  });
+
+  it("no step-free way → askStaff step with the staff point", () => {
+    const m = base() as any;
+    m.edges.splice(4, 1);
+    const r = validateMap(m);
+    if (!r.ok) throw new Error("bad");
+    const t = new TripFlow(r.map);
+    t.scan("t:a");
+    t.chooseMode("stepFree");
+    expect(t.choosePlace("c")).toEqual({ ok: true });
+    expect(t.step).toBe("askStaff");
+    expect(t.route).toMatchObject({ ok: false, reason: "unreachable", askStaff: { id: "info" } });
+  });
+
+  it("can pick another place, or change mode, after routing", () => {
+    const t = new TripFlow(mall());
+    t.scan("fywi:demo-mall:entrance");
+    t.chooseMode("walk");
+    t.choosePlace("coffee");
+    expect(t.choosePlace("store")).toEqual({ ok: true });
+    expect(t.destination?.id).toBe("store");
+    expect(t.route?.ok && t.route.legs.some((l) => l.kind === "stairs")).toBe(true);
+    expect(t.chooseMode("stepFree")).toEqual({ ok: true });
+    expect(t.step).toBe("routing");
+    expect(t.route?.ok && t.route.legs.some((l) => l.kind === "ramp")).toBe(true);
+  });
+
+  it("changing mode before a place is picked stays on pickPlace", () => {
+    const t = new TripFlow(mall());
+    t.scan("fywi:demo-mall:entrance");
+    t.chooseMode("walk");
+    expect(t.chooseMode("stepFree")).toEqual({ ok: true });
+    expect(t.step).toBe("pickPlace");
+    expect(t.route).toBe(null);
+  });
+
+  it("re-scanning resets to pick mode at the new start", () => {
+    const t = new TripFlow(mall());
+    t.scan("fywi:demo-mall:entrance");
+    t.chooseMode("walk");
+    t.choosePlace("coffee");
+    expect(t.scan("fywi:demo-mall:entrance")).toEqual({ ok: true });
+    expect(t.step).toBe("pickMode");
+    expect(t.route).toBe(null);
+    expect(t.destination).toBe(null);
+    expect(t.mode).toBe(null);
+  });
+
+  it("an unknown sign mid-trip changes nothing", () => {
+    const t = new TripFlow(mall());
+    t.scan("fywi:demo-mall:entrance");
+    t.chooseMode("walk");
+    t.choosePlace("coffee");
+    expect(t.scan("junk")).toEqual({ ok: false, error: "unknown-sign" });
+    expect(t.step).toBe("routing");
+    expect(t.destination?.id).toBe("coffee");
+  });
+});

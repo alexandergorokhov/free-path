@@ -1,0 +1,188 @@
+// Owns: tests for RouteModel (Dijkstra, Walk / Step-Free).  Talks to: RouteModel, MapValidator, fixtures, demo map.  Must not: touch Lens.
+import { describe, expect, it } from "vitest";
+import { validateMap } from "../Assets/Scripts/core/MapValidator";
+import { findRoute, placesOf, nodeForSign } from "../Assets/Scripts/core/RouteModel";
+import { DEMO_MALL } from "../Assets/Scripts/core/maps/demoMall";
+import type { VenueMap } from "../Assets/Scripts/core/MapTypes";
+import { base } from "./fixtures/maps";
+
+function load(raw: unknown): VenueMap {
+  const r = validateMap(raw);
+  if (!r.ok) throw new Error(r.errors.join("; "));
+  return r.map;
+}
+const ids = (r: ReturnType<typeof findRoute>) => (r.ok ? r.nodes.map((n) => n.id) : r.reason);
+
+describe("findRoute", () => {
+  const map = load(base());
+
+  it("walk mode takes the shortest path, stairs included", () => {
+    const r = findRoute(map, "a", "c", "walk");
+    expect(ids(r)).toEqual(["a", "b", "c"]);
+    expect(r.ok && r.lengthM).toBe(16);
+    expect(r.ok && r.legs).toEqual([
+      { from: "a", to: "b", kind: "walk", lengthM: 10 },
+      { from: "b", to: "c", kind: "stairs", lengthM: 6 },
+    ]);
+    expect(r.ok && r.floorsChanged).toBe(1);
+    expect(r.ok && r.mode).toBe("walk");
+  });
+
+  it("step-free never uses stairs and goes by lift instead", () => {
+    const r = findRoute(map, "a", "c", "stepFree");
+    expect(ids(r)).toEqual(["a", "liftDown", "liftUp", "c"]);
+    expect(r.ok && r.lengthM).toBeCloseTo(20 + 5 + Math.hypot(10, 20), 6);
+    expect(r.ok && r.legs.some((l) => l.kind === "stairs" || l.kind === "escalator")).toBe(false);
+    expect(r.ok && r.mode).toBe("stepFree");
+  });
+
+  it("uses edges both ways unless oneWay", () => {
+    expect(ids(findRoute(map, "c", "a", "walk"))).toEqual(["c", "b", "a"]);
+    const m = base() as any;
+    m.edges[2].oneWay = true;
+    const one = load(m);
+    expect(ids(findRoute(one, "a", "c", "walk"))).toEqual(["a", "b", "c"]);
+    expect(ids(findRoute(one, "c", "a", "walk"))).toEqual(["c", "liftUp", "liftDown", "a"]);
+  });
+
+  it("step-free also drops escalators, walk keeps them", () => {
+    const m = base() as any;
+    m.edges[2].kind = "escalator";
+    m.edges.splice(4, 1); // no lift
+    expect(findRoute(load(m), "a", "c", "stepFree").ok).toBe(false);
+    expect(ids(findRoute(load(m), "a", "c", "walk"))).toEqual(["a", "b", "c"]);
+  });
+
+  it("step-free keeps ramps", () => {
+    const m = base() as any;
+    m.edges[2].kind = "ramp";
+    expect(ids(findRoute(load(m), "a", "c", "stepFree"))).toEqual(["a", "b", "c"]);
+  });
+
+  it("unreachable gives 'ask staff' with the staff point", () => {
+    const m = base() as any;
+    m.edges.splice(4, 1);
+    const r = findRoute(load(m), "a", "c", "stepFree");
+    expect(r).toEqual({
+      ok: false,
+      reason: "unreachable",
+      askStaff: expect.objectContaining({ id: "info", label: "Information desk" }),
+    });
+  });
+
+  it("unreachable with no staff point gives askStaff null", () => {
+    const m = base() as any;
+    m.edges.splice(4, 1);
+    delete m.staffNode;
+    expect(findRoute(load(m), "a", "c", "stepFree")).toEqual({ ok: false, reason: "unreachable", askStaff: null });
+  });
+
+  it("unknown nodes are reported, not thrown", () => {
+    expect(findRoute(map, "nope", "c", "walk")).toEqual({
+      ok: false,
+      reason: "unknown-node",
+      askStaff: expect.objectContaining({ id: "info" }),
+    });
+    expect(findRoute(map, "a", "nope", "walk")).toMatchObject({ ok: false, reason: "unknown-node" });
+  });
+
+  it("same start and end is a zero-length route", () => {
+    const r = findRoute(map, "a", "a", "walk");
+    expect(r).toMatchObject({ ok: true, lengthM: 0, legs: [], floorsChanged: 0 });
+    expect(ids(r)).toEqual(["a"]);
+  });
+
+  it("uses lengthM over plan distance when given", () => {
+    const m = base() as any;
+    m.edges[0].lengthM = 100; // a-b now long
+    expect(ids(findRoute(load(m), "a", "c", "walk"))).toEqual(["a", "liftDown", "liftUp", "c"]);
+  });
+
+  it("picks the cheaper of two partial paths (relaxation)", () => {
+    const m = load({
+      venue: { id: "r", name: "R" },
+      nodes: [
+        { id: "s", floor: 1, x: 0, y: 0, kind: "junction" },
+        { id: "m", floor: 1, x: 1, y: 0, kind: "junction" },
+        { id: "n", floor: 1, x: 0, y: 1, kind: "junction" },
+        { id: "t", floor: 1, x: 2, y: 0, kind: "junction" },
+      ],
+      edges: [
+        { from: "s", to: "t", kind: "walk", lengthM: 10 },
+        { from: "s", to: "n", kind: "walk", lengthM: 1 },
+        { from: "n", to: "t", kind: "walk", lengthM: 5 },
+        { from: "s", to: "m", kind: "walk", lengthM: 1.5 },
+        { from: "m", to: "t", kind: "walk", lengthM: 1 },
+      ],
+    });
+    const r = findRoute(m, "s", "t", "walk");
+    expect(ids(r)).toEqual(["s", "m", "t"]);
+    expect(r.ok && r.lengthM).toBe(2.5);
+  });
+
+  it("counts every floor change, also going back down", () => {
+    const m = load({
+      venue: { id: "f", name: "F" },
+      nodes: [
+        { id: "a", floor: 1, x: 0, y: 0, kind: "junction" },
+        { id: "b", floor: 3, x: 0, y: 0, kind: "junction" },
+        { id: "c", floor: 2, x: 0, y: 0, kind: "junction" },
+      ],
+      edges: [
+        { from: "a", to: "b", kind: "lift", lengthM: 4 },
+        { from: "b", to: "c", kind: "lift", lengthM: 4 },
+      ],
+    });
+    expect(findRoute(m, "a", "c", "walk")).toMatchObject({ ok: true, floorsChanged: 2, lengthM: 8 });
+  });
+});
+
+describe("demo mall", () => {
+  const mall = load(DEMO_MALL);
+  const start = nodeForSign(mall, "fywi:demo-mall:entrance")!;
+
+  it("has Coffee on floor 2, Restroom and Store on floor 1", () => {
+    expect(placesOf(mall).map((p) => [p.label, p.floor])).toEqual([
+      ["Coffee", 2],
+      ["Restroom", 1],
+      ["Store", 1],
+    ]);
+  });
+
+  it("stairs would be shorter, but step-free goes by lift to Coffee", () => {
+    const walk = findRoute(mall, start.id, "coffee", "walk");
+    const free = findRoute(mall, start.id, "coffee", "stepFree");
+    expect(walk.ok && walk.legs.some((l) => l.kind === "stairs")).toBe(true);
+    expect(free.ok && free.legs.some((l) => l.kind === "lift")).toBe(true);
+    expect(free.ok && free.legs.some((l) => l.kind === "stairs" || l.kind === "escalator")).toBe(false);
+    expect(walk.ok && free.ok && walk.lengthM < free.lengthM).toBe(true);
+  });
+
+  it("step-free goes by ramp to the Store, walk by the short stairs", () => {
+    const walk = findRoute(mall, start.id, "store", "walk");
+    const free = findRoute(mall, start.id, "store", "stepFree");
+    expect(walk.ok && walk.legs.some((l) => l.kind === "stairs")).toBe(true);
+    expect(free.ok && free.legs.some((l) => l.kind === "ramp")).toBe(true);
+    expect(free.ok && free.legs.some((l) => l.kind === "stairs")).toBe(false);
+  });
+
+  it("every place is reachable step-free from the entrance", () => {
+    for (const p of placesOf(mall)) expect(findRoute(mall, start.id, p.id, "stepFree").ok).toBe(true);
+  });
+});
+
+describe("nodeForSign / placesOf", () => {
+  const map = load(base());
+  it("finds the node for a scanned sign code, or null", () => {
+    expect(nodeForSign(map, "t:a")?.id).toBe("a");
+    expect(nodeForSign(map, "t:zz")).toBe(null);
+  });
+  it("lists only places, sorted by label", () => {
+    const m = base() as any;
+    m.nodes.push({ id: "z", floor: 1, x: 3, y: 3, kind: "place", label: "Atm" });
+    m.nodes.push({ id: "y", floor: 1, x: 4, y: 3, kind: "place", label: "Zoo" });
+    m.edges.push({ from: "a", to: "z", kind: "walk" });
+    m.edges.push({ from: "a", to: "y", kind: "walk" });
+    expect(placesOf(load(m)).map((p) => p.id)).toEqual(["z", "c", "y"]);
+  });
+});
