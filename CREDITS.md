@@ -10,6 +10,11 @@ Each adapted file keeps its original header and adds `// Adapted from <repo> (MI
 |---|---|---|---|
 | `Assets/Scripts/core/VoiceMatch.ts` (`normalizeSpeech`, matcher rule) | [mukesh-Guntumadugu/AllergyLens](https://github.com/mukesh-Guntumadugu/AllergyLens) `Assets/Scripts/AllergyLensVoice.ts` @ f627ee1 | MIT | `third_party/allergylens/LICENSE` |
 | `Assets/Scripts/VoiceListener.ts` (ASR / VoiceML wrapper) | same file, `VoiceListener` class @ f627ee1 | MIT | `third_party/allergylens/LICENSE` |
+| `Assets/Scripts/core/Sentences.ts` (`splitSentences`), `Assets/Scripts/core/LlmPort.ts` (`CancelSource` / token) | [theBlackfish01/roomscript](https://github.com/theBlackfish01/roomscript) `Assets/Scripts/Engine/ai/Speech.ts`, `LlmPort.ts` (commit unknown; via our Round 1 inspection copy) | MIT | `third_party/roomscript/LICENSE` |
+
+## Voice clips
+
+`Assets/Audio/voice/*.wav` (80 lines) were rendered offline with **Kokoro-82M v1.0** (hexgrad, voice `af_heart`, Apache-2.0, `third_party/kokoro/LICENSE`) through **kokoro-onnx 0.6.1** (thewh1teagle, MIT, `third_party/kokoro-onnx/LICENSE`; tool only, none of its code ships). Script: `tools/render_voice.py`.
 
 ## 3D models
 
@@ -17,7 +22,7 @@ See [`Assets/models/CREDITS.md`](Assets/models/CREDITS.md) (CC0 and CC-BY 3.0/4.
 
 ## Lens Studio packages
 
-Spectacles Interaction Kit, Spectacles UI Kit, LEAF, Utilities, SnapDecorators: installed from the Lens Studio Asset Library under Snap's terms.
+Spectacles Interaction Kit, Spectacles UI Kit, LEAF, Utilities, SnapDecorators, Remote Service Gateway (+ its Icons and Motion dependencies): installed from the Lens Studio Asset Library under Snap's terms.
 
 ## Dev tooling
 

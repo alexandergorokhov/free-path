@@ -20,6 +20,15 @@ Format: `file:line · mutator · original → mutant · why it is equivalent`
 | `VoiceMatch.ts:56` · EqualityOperator · `a[i] > b[i]` → `>=` | Inside `if (a[i] !== b[i])`, so `>` and `>=` agree. |
 | `VoiceMatch.ts:72` · ArrayDeclaration · `aliases ?? []` → `?? ["Stryker was here"]` | Only observable when someone says the injected words "Stryker was here"; no place has aliases it should not have otherwise. |
 | `VoiceMatch.ts:74` · ConditionalExpression · skip empty names → `if (false)` | An empty name gives share NaN; `NaN < 0.6` is false, but `better()` then compares NaN > 0, which is false, so it is never picked. Kept for clarity. |
+| `CompanionPacer.ts:66` · BooleanLiteral · `trickDone = false` → `true` | `setRoute` always resets it before `update` can act (`update` returns null with no route). |
+| `CompanionPacer.ts:67` · BooleanLiteral · `jumped = false` → `true` | `pose` is null with no route and `setRoute` sets `jumped`. |
+| `CompanionPacer.ts:175` · ConditionalExpression / EqualityOperator · `leg < last` → `true` / `<=` (2) | At the last node `cum[last + 1]` is undefined, so `s >= undefined` is false and the loop stops anyway. |
+| `CompanionPacer.ts:190` · EqualityOperator · `i < last` → `<=` | `geo[last]` is undefined and `undefined > 0` is false. |
+| `Sentences.ts:23` · EqualityOperator · `i < text.length` → `<=` | `text[length]` is undefined, `END.test` fails, the loop exits with the same output. |
+| `ClockFace.ts:14` · EqualityOperator · `a < 0` → `<=` | `a === 0` gives 0 steps, already returned as 12 o'clock. |
+| `CuePhrases.ts:37` · EqualityOperator · `d <= 30` → `<` | At exactly 30 m, rounding to 5 and to 10 both give 30. |
+| `ObstacleDecider.ts:35` · EqualityOperator · `h < best` → `<=` | An equal distance does not change the minimum. |
+| `ObstacleDecider.ts:67` · EqualityOperator · due check `<` → `<=` | Differs only when the gap is exactly 0.1 − 1e-6 s. |
 
 ## Step 0 gate proof (Nov 23)
 Throwaway `GateProbe.clampFloor` with a test that only checked the return type: **0.00%, exit 1** ("under breaking threshold 80"). With a full test, the `if (x < min) return min` version scored 75% (exit 1). `<`→`<=` is equivalent at the boundary, the kind of survivor this file records. Rewritten as `Math.min(max, Math.max(min, x))`: **100%, exit 0**. Probe deleted after the proof.
