@@ -35,6 +35,12 @@ describe("splitSentences", () => {
     expect(splitSentences("Open at 9 a.m. and shut at 5 p.m. Every day.")).toEqual(["Open at 9 a.m. and shut at 5 p.m.", "Every day."]);
   });
 
+  it("a sentence ending followed by lowercase or a number still splits", () => {
+    expect(splitSentences("Woof. then go.")).toEqual(["Woof.", "then go."]);
+    expect(splitSentences("Treats, e.g. bones. 2 is plenty.")).toEqual(["Treats, e.g. bones.", "2 is plenty."]);
+    expect(splitSentences("Hmm... ok. sure.")).toEqual(["Hmm... ok.", "sure."]);
+  });
+
   it("ends a sentence on an abbreviation at the very end", () => {
     expect(splitSentences("See you at 5 p.m.")).toEqual(["See you at 5 p.m."]);
     expect(splitSentences("Ask Dr.")).toEqual(["Ask Dr."]);

@@ -63,7 +63,7 @@ describe("CompanionChat.ask: LLM path", () => {
     const p = chat.ask("How are you, Pip?");
     await flush();
     calls[0].resolve("Woof, great! Ready for a walk?");
-    await expect(p).resolves.toEqual({
+    await expect(p).resolves.toStrictEqual({
       kind: "answer",
       text: "Woof, great! Ready for a walk?",
       sentences: ["Woof, great!", "Ready for a walk?"],
@@ -103,14 +103,17 @@ describe("CompanionChat.ask: LLM path", () => {
     expect(r).toMatchObject({ kind: "answer", source: "llm", text: "Woof! I am fine. One.", sentences: ["Woof!", "I am fine.", "One."] });
   });
 
-  it("keeps an unlabelled reply as is", async () => {
-    const { port, calls } = manualPort();
-    const chat = make(port);
-    const p = chat.ask("How are you?");
-    await flush();
-    calls[0].resolve("Pipes are fun.");
-    expect(await p).toMatchObject({ text: "Pipes are fun." });
-  });
+  it.each(["Pipes are fun.", "Say pip: woof.", "Xpip: woof.", "Pipsqueak: woof.", '"Woof" is my word.', 'I say "woof"'])(
+    "keeps %j as is (only a leading Pip: label and wrapping quotes go)",
+    async (reply) => {
+      const { port, calls } = manualPort();
+      const chat = make(port);
+      const p = chat.ask("How are you?");
+      await flush();
+      calls[0].resolve(reply);
+      expect(await p).toMatchObject({ text: reply });
+    },
+  );
 
   it("passes earlier exchanges as history, capped at HISTORY_TURNS", async () => {
     const { port, calls } = manualPort();
@@ -212,6 +215,7 @@ describe("CompanionChat.ask: cancel on a new question", () => {
 
     calls[0].resolve("OLD");
     await flush();
+    expect(chat.state).toBe("thinking");
     calls[1].resolve("NEW");
     expect(await second).toMatchObject({ source: "llm", text: "NEW" });
     expect(chat.history.map((t) => t.text)).not.toContain("OLD");

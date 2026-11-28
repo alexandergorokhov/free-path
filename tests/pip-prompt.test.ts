@@ -21,6 +21,13 @@ describe("PIP_RULES", () => {
     expect(PIP_RULES).toMatch(/never give directions/i);
     expect(PIP_RULES).toMatch(/never invent/i);
   });
+
+  it("is one rule per line, including the NEXT TURN and no-markdown rules", () => {
+    const lines = PIP_RULES.split("\n");
+    expect(lines).toHaveLength(6);
+    expect(lines).toContain("You may repeat the NEXT TURN line word for word.");
+    expect(lines).toContain("No lists, no markdown, no emojis.");
+  });
 });
 
 describe("buildChatPrompt", () => {
@@ -55,7 +62,7 @@ describe("buildChatPrompt", () => {
   it("says step-free off and leaves out fields that are missing", () => {
     const s = system(buildChatPrompt({ question: "hi", state: { stepFree: false } }));
     expect(s).toContain("Step-free mode: off");
-    expect(s).not.toMatch(/We are at|Going to|NEXT TURN|Open nearby/);
+    expect(s.slice(PIP_RULES.length)).toBe("\nSTATE:\nStep-free mode: off");
   });
 
   it("has no STATE block when there is no state", () => {
@@ -118,6 +125,12 @@ describe("prompt cap: truncation order", () => {
     expect(contents).toContain("new question");
     expect(contents).toContain("new answer");
     expect(promptChars(r)).toBeLessThanOrEqual(cap);
+  });
+
+  it("a prompt exactly at the cap keeps everything", () => {
+    const history = [{ role: "user" as const, text: "hello there" }];
+    const full = buildChatPrompt({ question: "q", history, facts: ["f"], maxChars: 100000 });
+    expect(buildChatPrompt({ question: "q", history, facts: ["f"], maxChars: promptChars(full) })).toEqual(full);
   });
 
   it("drops all history before any fact, then the last facts first", () => {

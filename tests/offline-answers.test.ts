@@ -36,6 +36,12 @@ describe("detectTopic", () => {
     expect(detectTopic(text)).toBe(topic);
   });
 
+  it("copes with leading spaces, hyphens and runs of spaces", () => {
+    expect(detectTopic("   Hi Pip")).toBe("greeting");
+    expect(detectTopic("thank-you!")).toBe("thanks");
+    expect(detectTopic("thank   you")).toBe("thanks");
+  });
+
   it("a joke request beats a greeting", () => {
     expect(detectTopic("hi pip, tell me a joke")).toBe("joke");
   });
@@ -57,6 +63,11 @@ describe("OFFLINE_LINES", () => {
     for (const line of all) {
       expect(line).not.toMatch(/\$|\d|in stock|open until|turn (left|right)|metres|meters|on your (left|right)/i);
     }
+  });
+
+  it("every line is a real, distinct sentence in Pip's voice", () => {
+    expect(new Set(all).size).toBe(all.length);
+    for (const line of all) expect(line).toMatch(/^[A-Z].{10,}[.!?]$/);
   });
 
   it("keeps every line short (1–2 sentences)", () => {
