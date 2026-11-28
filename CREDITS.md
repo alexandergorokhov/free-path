@@ -22,7 +22,7 @@ See [`Assets/models/CREDITS.md`](Assets/models/CREDITS.md) (CC0 and CC-BY 3.0/4.
 
 ## Lens Studio packages
 
-Spectacles Interaction Kit, Spectacles UI Kit, LEAF, Utilities, SnapDecorators, Remote Service Gateway (+ its Icons and Motion dependencies): installed from the Lens Studio Asset Library under Snap's terms.
+Spectacles Interaction Kit, Spectacles UI Kit, LEAF, Utilities, SnapDecorators: installed from the Lens Studio Asset Library under Snap's terms.
 
 ## Dev tooling
 

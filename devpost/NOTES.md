@@ -2,7 +2,7 @@
 
 | # | Check | Answer | How we know |
 |---|---|---|---|
-| 1 | RSG TTS in 5.23.2? RSG or `fetch` in preview? | _pending_ | Needs a probe script in preview |
+| 1 | RSG TTS in 5.23.2? RSG or `fetch` in preview? | **RSG not usable in this project.** The Asset Library's Remote Service Gateway v4.0.0 imports `UIKit.lspkg` / `InteractionKit.lspkg` (newer kits than our SpectaclesUIKit / SIK), so the whole project stopped compiling; installing it also left Lens Studio stuck in an asset operation until a restart. Removed (with its Icons and Motion deps). Chat stays offline (canned, labelled); `LlmPort` + HTTP-proxy shaping is ready for a proxy adapter. `fetch` not probed. | MCP-LOG Nov 28 |
 | 2 | ASR mic in preview? | **Not used in preview.** AllergyLens found that starting ASR crashes the 5.23.2 preview, so `TripController` starts `VoiceListener` only when `deviceInfoSystem.isEditor()` is false; the preview gets the labelled typed box (same `IntentRouter`). Still to try on Specs | AllergyLens `VoiceListener` notes; LEAF `typed-box-route` Nov 28 |
 | 3 | Third-party MIT code OK? | Yes, if licenses kept and we build on it | Rules, Nov 23 |
 | 4 | `MotiRigged.glb` usable rig? | Dropped: companion is now Quaternius Shiba Inu / Robot Expressive (CC0) | BUILD-PLAN § 5 (Nov 23 pick) |

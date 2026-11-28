@@ -46,3 +46,20 @@ What each MCP call built or checked. One line per action. Newest last.
 | 2026-11-28 | run_leaf_scenario | smoke, scan-mode-route, route-ride-arrive re-run one at a time | **6 of 6 succeeded** |
 | 2026-11-28 | CapturePanelScreenshotTool | Preview: panel with typed box, Go, "Voice is Specs-only" note | ok |
 | 2026-11-28 | ExecuteEditorCode | `project.save()` | saved |
+| 2026-11-28 | asset-graphql | Found the Shiba Inu prefab and its 24 animation assets | ok |
+| 2026-11-28 | scene-graphql | Created `Trip/Companion`, instantiated the Shiba prefab under it | ok |
+| 2026-11-28 | scene-graphql | AnimationPlayer `autoplay` off (CompanionView plays one clip at a time) | ok |
+| 2026-11-28 | GetBoundingBox | Shiba bounds (skinned mesh: ±86 m, not usable) | bogus |
+| 2026-11-28 | SearchLensStudioAssetLibrary | Remote Service Gateway | v4.0.0 found |
+| 2026-11-28 | InstallLensStudioPackage | Remote Service Gateway v4.0.0 | timed out; Lens Studio stuck in an asset operation (~2 h) until restart |
+| 2026-11-28 | ExecuteEditorCode | `project.save()` retries | "asset operation in progress" until restart |
+| 2026-11-28 | RunAndCollectLogsTool | After restart: RSG v4 needs `UIKit.lspkg` / `InteractionKit.lspkg` → whole project failed to compile | diagnosed |
+| 2026-11-28 | ExecuteEditorCode | `assetManager.remove` for Remote Service Gateway, Icons, Motion packages | removed |
+| 2026-11-28 | RecompileTypeScriptTool | Lens compile: two union-narrowing errors in VenueValidator / LlmProxy (stricter than our tsc) → fixed | succeeded |
+| 2026-11-28 | ExecuteEditorCode | CompanionView on `Trip/Companion` (camera), new `Trip/ItemPeek` (24 item prefabs), TripController `voiceClips` (80 clips), save | wired |
+| 2026-11-28 | QueryRuntimeSceneTool | Shiba runtime bounds ≈ 3 cm tall → `modelScale` 13 (≈ 40 cm) | fixed |
+| 2026-11-28 | QueryRuntimeSceneTool | Item sizes vary 34 cm (mug) to 240 m (umbrella) → ItemPeek scales each to 18 cm from mesh bounds | fixed |
+| 2026-11-28 | run_leaf_scenario | companion failed ("dog ahead": test assumed demo walk slower than the dog) → scenario fixed | then passed |
+| 2026-11-28 | run_leaf_scenario | One at a time: companion, chat, store-ask, voice-guide, smoke, scan-mode-route, route-floor, route-ride-arrive, lift-out, typed-box-route (results read from the log; the MCP call times out while the run continues) | **10 of 10 passed** |
+| 2026-11-28 | CaptureRuntimeViewTool | Pip on the thread at the lift | ok |
+| 2026-11-28 | MovePreviewCamera | Look down at the floor route; reset | ok |
