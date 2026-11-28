@@ -206,3 +206,84 @@ describe("TripFlow re-route (B4)", () => {
     expect(t.replanFrom("j")).toEqual({ ok: false, error: "wrong-step" });
   });
 });
+
+describe("TripFlow: a place asked for by voice or typing", () => {
+  it("before a mode is picked, remembers the place and still asks how you get around", () => {
+    const t = new TripFlow(mall());
+    t.scan("fywi:demo-mall:entrance");
+    expect(t.wantPlace("coffee")).toEqual({ ok: true });
+    expect(t.step).toBe("pickMode");
+    expect(t.destination?.id).toBe("coffee");
+    expect(t.route).toBe(null);
+    t.chooseMode("stepFree");
+    expect(t.step).toBe("routing");
+    expect(t.route?.ok).toBe(true);
+  });
+
+  it("after a mode is picked, routes straight away (also mid-trip)", () => {
+    const t = new TripFlow(mall());
+    t.scan("fywi:demo-mall:entrance");
+    t.chooseMode("walk");
+    expect(t.wantPlace("store")).toEqual({ ok: true });
+    expect(t.step).toBe("routing");
+    expect(t.wantPlace("restroom")).toEqual({ ok: true });
+    expect(t.destination?.id).toBe("restroom");
+    expect(t.route?.ok && t.route.nodes[t.route.nodes.length - 1].id).toBe("restroom");
+  });
+
+  it("needs a scan first and a real place", () => {
+    const t = new TripFlow(mall());
+    expect(t.wantPlace("coffee")).toEqual({ ok: false, error: "wrong-step" });
+    expect(t.destination).toBe(null);
+    t.scan("fywi:demo-mall:entrance");
+    expect(t.wantPlace("hall")).toEqual({ ok: false, error: "unknown-place" });
+    expect(t.wantPlace("nowhere")).toEqual({ ok: false, error: "unknown-place" });
+    expect(t.destination).toBe(null);
+    expect(t.step).toBe("pickMode");
+  });
+});
+
+describe("TripFlow: cancel", () => {
+  it("stops a trip and goes back to picking a place, keeping lifts out of service", () => {
+    const t = new TripFlow(mall());
+    t.scan("fywi:demo-mall:entrance");
+    t.chooseMode("stepFree");
+    t.choosePlace("coffee");
+    t.setOutOfService("liftF1", true, "entrance");
+    expect(t.cancel()).toEqual({ ok: true });
+    expect(t.step).toBe("pickPlace");
+    expect(t.destination).toBe(null);
+    expect(t.route).toBe(null);
+    expect(t.mode).toBe("stepFree");
+    expect(t.outOfService).toEqual(["liftF1"]);
+  });
+
+  it("from ask staff, also back to picking a place", () => {
+    const t = new TripFlow(mall());
+    t.scan("fywi:demo-mall:entrance");
+    t.chooseMode("stepFree");
+    t.choosePlace("coffee");
+    t.setOutOfService("liftF1", true, "entrance");
+    t.setOutOfService("liftEastF1", true, "entrance");
+    expect(t.step).toBe("askStaff");
+    t.cancel();
+    expect(t.step).toBe("pickPlace");
+  });
+
+  it("before a mode, forgets a wanted place and keeps asking for the mode", () => {
+    const t = new TripFlow(mall());
+    t.scan("fywi:demo-mall:entrance");
+    t.wantPlace("coffee");
+    expect(t.cancel()).toEqual({ ok: true });
+    expect(t.step).toBe("pickMode");
+    expect(t.destination).toBe(null);
+    t.chooseMode("walk");
+    expect(t.step).toBe("pickPlace");
+  });
+
+  it("before a scan there is nothing to cancel", () => {
+    const t = new TripFlow(mall());
+    expect(t.cancel()).toEqual({ ok: false, error: "wrong-step" });
+    expect(t.step).toBe("awaitScan");
+  });
+});
