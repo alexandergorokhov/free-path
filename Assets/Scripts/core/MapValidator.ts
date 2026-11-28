@@ -40,6 +40,9 @@ export function validateMap(raw: unknown): ValidateResult {
     if (!isFiniteNumber(n.x) || !isFiniteNumber(n.y)) fail("x and y must be finite numbers");
     if (!NODE_KINDS.includes(n.kind)) fail(`unknown kind ${n.kind}`);
     else if (n.kind === "place" && !isText(n.label)) fail("a place needs a label");
+    const aliases = n.aliases;
+    const aliasesOk = aliases === undefined || (Array.isArray(aliases) && aliases.every(isText));
+    if (!aliasesOk) fail("aliases must be a list of names");
     if (isText(n.signCode)) {
       if (signCodes.has(n.signCode)) errors.push(`duplicate sign code ${n.signCode}`);
       signCodes.add(n.signCode);
@@ -47,6 +50,7 @@ export function validateMap(raw: unknown): ValidateResult {
     const node: MapNode = { id, floor: n.floor, x: n.x, y: n.y, kind: n.kind };
     if (isText(n.label)) node.label = n.label;
     if (isText(n.signCode)) node.signCode = n.signCode;
+    if (aliasesOk && aliases !== undefined && aliases.length > 0) node.aliases = [...aliases];
     nodes.push(node);
     byId.set(id, node);
   });

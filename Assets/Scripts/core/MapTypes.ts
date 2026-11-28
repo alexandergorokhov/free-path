@@ -13,6 +13,8 @@ export interface MapNode {
   y: number;
   kind: NodeKind;
   label?: string;
+  /** Other names people say for it ("cafe", "toilet"); used by the voice / typed matcher. */
+  aliases?: string[];
   /** QR payload printed on a "You are here" sign at this node. */
   signCode?: string;
 }

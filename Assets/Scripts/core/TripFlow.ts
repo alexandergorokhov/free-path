@@ -1,4 +1,4 @@
-// Owns: the trip steps scan sign → pick mode → pick place → route (or ask staff), out-of-service nodes, re-plans.  Talks to: RouteModel, MapTypes.  Must not: draw, use AI, or touch Lens.
+// Owns: the trip steps scan sign → pick mode → pick place → route (or ask staff), places asked for by voice, cancel, out-of-service nodes, re-plans.  Talks to: RouteModel, MapTypes.  Must not: draw, use AI, or touch Lens.
 import { MapNode, Mode, VenueMap } from "./MapTypes";
 import { Route, findRoute, nodeForSign, placesOf } from "./RouteModel";
 
@@ -65,6 +65,29 @@ export class TripFlow {
     if (!place) return { ok: false, error: "unknown-place" };
     this._destination = place;
     this.plan();
+    return { ok: true };
+  }
+
+  /**
+   * A place asked for by voice or typing, at any step after a scan. Before a mode is picked
+   * it is remembered and the mode is still asked for; after, it routes (also mid-trip).
+   */
+  wantPlace(id: string): TripResult {
+    if (this._start === null) return { ok: false, error: "wrong-step" };
+    const place = placesOf(this.map).find((p) => p.id === id);
+    if (!place) return { ok: false, error: "unknown-place" };
+    this._destination = place;
+    if (this._mode === null) return { ok: true };
+    this.plan();
+    return { ok: true };
+  }
+
+  /** Stop the trip (or forget a wanted place): back to picking a place, or the mode if none yet. Lifts stay out of service. */
+  cancel(): TripResult {
+    if (this._start === null) return { ok: false, error: "wrong-step" };
+    this._destination = null;
+    this._route = null;
+    this._step = this._mode === null ? "pickMode" : "pickPlace";
     return { ok: true };
   }
 

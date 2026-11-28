@@ -8,7 +8,7 @@ Each adapted file keeps its original header and adds `// Adapted from <repo> (MI
 
 | Our file | Adapted from | License | License file |
 |---|---|---|---|
-| _(none yet: rows are added in the same commit as the adapted code)_ | | | |
+| `Assets/Scripts/core/VoiceMatch.ts` (`normalizeSpeech`, matcher rule) | [mukesh-Guntumadugu/AllergyLens](https://github.com/mukesh-Guntumadugu/AllergyLens) `Assets/Scripts/AllergyLensVoice.ts` @ f627ee1 | MIT | `third_party/allergylens/LICENSE` |
 
 ## 3D models
 
