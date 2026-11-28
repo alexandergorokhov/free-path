@@ -135,8 +135,8 @@ describe("lead and speed", () => {
     expect(last.state).toBe("walk");
     expect(last.facePerson).toBe(false);
     // Once caught up it moves exactly as far as you do each frame.
-    const a = poses[poses.length - 2].progressM;
-    expect(last.progressM - a).toBeCloseTo(1.2 * DT, 9);
+    const k = poses.length - 10;
+    expect(poses[k].progressM - poses[k - 1].progressM).toBeCloseTo(1.2 * DT, 9);
   });
 
   it("hurries at 2.5 m/s when more than 2 m behind its spot, then walks at 1.4 m/s", () => {
@@ -403,8 +403,8 @@ describe("re-route", () => {
     const p = new CompanionPacer();
     p.setRoute(straight(20));
     walk(p, 0, 17);
-    p.update(DT, at(17, 1, true));
-    expect(p.state).toBe("atDestination");
+    expect(p.update(DT, at(17, 1, true))!.state).toBe("trick");
+    expect(p.update(DT, at(17, 1, true))!.state).toBe("atDestination");
     const r2 = route(line([[5, 5], [25, 5]]), "n0", "n1");
     p.setRoute(r2);
     expect(p.pose).toEqual({
