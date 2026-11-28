@@ -84,7 +84,7 @@ export function validateVenue(raw: unknown, map: VenueMap, models: readonly stri
     }
 
     const hours = parseHours(s.hours);
-    if (!hours.ok) hours.errors.forEach(fail);
+    if (!hours.ok) (hours as { errors: string[] }).errors.forEach(fail);
     if (s.accessibility !== undefined && !(isObject(s.accessibility) && typeof s.accessibility.stepFree === "boolean")) {
       fail("accessibility needs stepFree (true/false)");
     }

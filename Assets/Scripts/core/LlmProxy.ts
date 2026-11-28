@@ -43,7 +43,7 @@ export function proxyPort(send: ProxySend, model: string): LlmPort {
     async complete(request, cancel) {
       const res = await send(proxyRequestBody(request, model), cancel);
       const reply = parseProxyReply(res.status, res.body);
-      if (!reply.ok) throw new Error(reply.error);
+      if (!reply.ok) throw new Error((reply as { error: string }).error);
       return reply.text;
     },
   };
