@@ -151,3 +151,9 @@ describe("formatTime (what we say)", () => {
     expect(formatTime(m)).toBe(text);
   });
 });
+
+describe("StoreHours: edges (mutation)", () => {
+  it("10 minutes past is :10", () => {
+    expect(formatTime(550)).toBe("9:10 am");
+  });
+});

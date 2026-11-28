@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { validateMap } from "../Assets/Scripts/core/MapValidator";
 import { askStore, storeTargets } from "../Assets/Scripts/core/StoreQuery";
-import { formatPrice, pluralOf } from "../Assets/Scripts/core/StoreTemplates";
+import { formatPrice, nextOpening, pluralOf } from "../Assets/Scripts/core/StoreTemplates";
 import { validateVenue } from "../Assets/Scripts/core/VenueValidator";
 import { ITEM_MODEL_KEYS, Venue } from "../Assets/Scripts/core/VenueTypes";
 import { matchByVoice } from "../Assets/Scripts/core/VoiceMatch";
@@ -379,5 +379,108 @@ describe("storeTargets (route by voice to a store)", () => {
     const out = storeTargets(t, m.map);
     expect(out).toHaveLength(11);
     expect(out.find((n) => n.id === "pageTurnerDoor")!.aliases).toBeUndefined();
+  });
+});
+
+describe("StoreQuery: edges (mutation)", () => {
+  const item = (name: string, stock = "in", extra: object = {}) => ({ item: name, stock, updated: "2026-11-27", ...extra });
+  function shops(...stores: Array<{ name: string; aliases?: string[]; items: any[]; hours?: Record<string, string> }>): Venue {
+    return {
+      venue: { id: "t", name: "T", updated: "2026-11-28" },
+      stores: stores.map((s, i) => ({ id: `s${i}`, name: s.name, aliases: s.aliases, category: "misc", floor: 1, entranceNode: `d${i}`, hours: s.hours ?? { daily: "09:00-17:00" }, inventory: s.items })),
+    } as Venue;
+  }
+  const q = (venue: Venue, query: string) => askStore(venue, { query }, SAT_2PM);
+
+  it.each(["the", "a", "an", "any", "some", "please", "here", "at", "in", "from", "this", "mall", "today", "now"])("'%s' is a filler word", (w) => {
+    expect(ask(`${w} surfboards`).text).toBe("I couldn't find surfboards in this mall.");
+  });
+
+  it.each([["kicks", "running trainer"], ["cellphone", "smartphone"], ["candy", "snack bar"], ["sweets", "snack bar"]])("synonym %s → %s", (word, found) => {
+    expect(ask(word).facts[0]).toMatchObject({ kind: "item", item: found });
+  });
+
+  it("several words are kept in the not-found and doesn't-list text; apostrophes and punctuation are dropped", () => {
+    expect(ask("pencil cases").text).toBe("I couldn't find pencil cases in this mall.");
+    expect(ask("surf boards at voltbox").text).toBe("Voltbox Electronics doesn't list surf boards. I couldn't find surf boards in this mall.");
+    expect(ask("surfboards?!").text).toBe("I couldn't find surfboards in this mall.");
+    expect(ask("northwind's umbrellas").facts.map((f) => f.store.id)).toEqual(["northwind"]);
+    expect(ask("northwind's umbrellas").facts[0].kind).toBe("item");
+  });
+
+  it("plural words: -es after x, -ies, and short words stay as they are", () => {
+    const v = shops({ name: "Alpha", items: [item("gift box"), item("toy buses"), item("berry")] });
+    expect(q(v, "gift boxes").facts[0]).toMatchObject({ item: "gift box" });
+    expect(q(v, "bus").facts[0]).toMatchObject({ item: "toy buses" });
+    expect(q(v, "berries").facts[0]).toMatchObject({ item: "berry" });
+  });
+
+  it("typos need 4 letters in the shorter word", () => {
+    expect(ask("bagl").facts[0]).toMatchObject({ item: "bagel" });
+    expect(ask("cak").found).toBe(false);
+  });
+
+  it("a name list falls back to nothing, never to a made-up name", () => {
+    const v = shops({ name: "Alpha", items: [item("mug")] });
+    expect(q(v, "stryker was here").found).toBe(false);
+    expect(askStore(v, { query: "stryker was here", ask: "open-now" }, SAT_2PM).found).toBe(false);
+    expect(ask("Stryker was here").found).toBe(false);
+  });
+
+  it("an item's best name counts, wherever it is in the list", () => {
+    const first = shops({ name: "Alpha", items: [item("mug", "in", { aliases: ["mug tree"] })] }, { name: "Beta", items: [item("mug")] });
+    expect(q(first, "mug").facts.map((f) => f.store.id)).toEqual(["s0", "s1"]);
+    const later = shops({ name: "Alpha", items: [item("mug tree", "in", { aliases: ["mug"] })] }, { name: "Beta", items: [item("mug")] });
+    expect(q(later, "mug").facts.map((f) => f.store.id)).toEqual(["s0", "s1"]);
+  });
+
+  it("X at <store>: only that store's items, the store's tags do not count", () => {
+    expect(ask("rain gear at northwind").facts[0]).toMatchObject({ kind: "item", item: "compact umbrella" });
+  });
+
+  it("X at <store> when out: the other store's in-stock item, never more of the same store, never another out", () => {
+    const same = shops({ name: "Alpha Mugs", items: [item("mug", "out"), item("travel mug")] });
+    expect(q(same, "mug at alpha mugs").facts.map((f) => [f.store.id, f.kind === "item" && f.item])).toEqual([["s0", "mug"]]);
+    const allOut = shops({ name: "Alpha Shop", items: [item("mug", "out")] }, { name: "Beta Shop", items: [item("mug", "out")] });
+    expect(q(allOut, "mug at alpha shop").facts.map((f) => f.store.id)).toEqual(["s0"]);
+  });
+
+  it("the longest store name in the question wins; on a tie the first", () => {
+    const v = shops({ name: "Corner Mugs", aliases: ["corner"], items: [item("mug")] }, { name: "Daily Corner Market", items: [item("mug")] });
+    expect(q(v, "mugs at daily corner market").storeId).toBe("s1");
+    const tie = shops({ name: "Alpha", aliases: ["corner"], items: [item("mug")] }, { name: "Beta", aliases: ["corner"], items: [item("mug")] });
+    expect(q(tie, "mug at the corner").storeId).toBe("s0");
+  });
+
+  it("an hours question picks the best-matching store, first on a tie", () => {
+    const hours = (venue: Venue, query: string) => askStore(venue, { query, ask: "open-now" }, SAT_2PM).storeId;
+    expect(hours(venue, "corner market")).toBe("cornermarket");
+    expect(hours(shops({ name: "Harbor Point", items: [] }, { name: "Harbor", items: [] }), "harbor")).toBe("s1");
+    expect(hours(shops({ name: "Harbor", items: [] }, { name: "Harbor Point", items: [] }), "harbor")).toBe("s0");
+    expect(hours(shops({ name: "Blue Harbor Point", items: [] }, { name: "Harbor Point", items: [] }), "harbor point")).toBe("s1");
+    expect(askStore(venue, { query: "the moon store", ask: "open-now" }, SAT_2PM).found).toBe(false);
+  });
+
+  it.each(["it", "they", "them", "there", "that", "that store", "that shop", "this store", "this shop", "that place", "It?", "  That  store "])("'%s' means the last store", (word) => {
+    expect(askStore(venue, { query: word, ask: "open-now" }, SAT_2PM, { lastStoreId: "aurora" }).storeId).toBe("aurora");
+  });
+
+  it("the store-not-found text cleans the words", () => {
+    expect(askStore(venue, { query: "  The   Moon's shop! ", ask: "open-now" }, SAT_2PM).text).toBe("I couldn't find a store called the moons shop in this mall.");
+  });
+
+  it("hours that do not parse count as never open", () => {
+    const v = shops({ name: "Alpha", items: [], hours: { funday: "x" } });
+    expect(askStore(v, { query: "alpha", ask: "open-now" }, SAT_2PM).text).toBe("No, Alpha is closed now.");
+  });
+});
+
+describe("StoreTemplates: edges (mutation)", () => {
+  it("only a final s keeps the word as is; only a final consonant + y becomes ies", () => {
+    expect(pluralOf({ item: "scarf", stock: "in", updated: "2026-11-27" })).toBe("scarfs");
+    expect(pluralOf({ item: "dryer", stock: "in", updated: "2026-11-27" })).toBe("dryers");
+  });
+  it.each([[0, "Sunday"], [1, "Monday"], [2, "Tuesday"], [3, "Wednesday"], [4, "Thursday"], [5, "Friday"], [6, "Saturday"]])("next opening on day %i says %s", (day, name) => {
+    expect(nextOpening({ inDays: 2, day, opensAt: 600 })).toBe(`10 am on ${name}`);
   });
 });

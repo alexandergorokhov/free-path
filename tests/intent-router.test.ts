@@ -191,3 +191,9 @@ describe("IntentRouter: echo guard", () => {
     expect(r.guarding(2 + ECHO_TAIL_S + 0.01)).toBe(false);
   });
 });
+
+describe("IntentRouter: opening-hours phrases are whole sentences (mutation)", () => {
+  it.each(["so is northwind open", "is northwind open or not", "when does the bakery close on sunday", "tell me the hours of voltbox", "so what are northwinds hours", "what are northwinds hours like"])("%s is chat", (text) => {
+    expect(typed(new IntentRouter(), text).kind).toBe("chat");
+  });
+});

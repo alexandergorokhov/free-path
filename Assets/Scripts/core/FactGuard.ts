@@ -67,7 +67,7 @@ export function checkReply(reply: string, facts: StoreFact[], venue: Venue): Gua
   const known = venue.stores.filter((s) => factStores.has(s.id)).flatMap((s) => [s.name, ...(s.aliases ?? [])].map(normalizeSpeech));
   for (const m of reply.match(STORE_NAME) ?? []) {
     const words = normalizeSpeech(m).split(" ");
-    while (words.length > 1 && LEAD_WORDS.has(words[0])) words.shift();
+    while (LEAD_WORDS.has(words[0])) words.shift(); // stops at the store word, never a lead word
     const phrase = words.join(" ");
     if (words.length > 1 && !known.some((k) => phrase === k || phrase.endsWith(` ${k}`))) return no("store", m);
   }
@@ -75,7 +75,7 @@ export function checkReply(reply: string, facts: StoreFact[], venue: Venue): Gua
   const low = reply.toLowerCase();
   if (DEAL.test(low) && !facts.some((f) => f.kind !== "absent" && f.deal)) return no("deal", low.match(DEAL)![0]);
 
-  const allowed = new Set(numbersIn(factLines(facts).join(" ")).map(Number));
+  const allowed = new Set(factLines(facts).flatMap(numbersIn).map(Number));
   for (const n of numbersIn(low)) if (!allowed.has(Number(n))) return no("number", n);
 
   const stocks = new Set(facts.map((f) => (f.kind === "item" ? f.stock : null)));

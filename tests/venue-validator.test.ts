@@ -178,7 +178,7 @@ describe("validateVenue: rejects", () => {
 
   it("lists of names: aliases, tags, services, payment", () => {
     for (const field of ["aliases", "tags", "services", "payment"]) {
-      for (const bad of ["x", [""], [3], [null]]) {
+      for (const bad of ["x", [""], [3], [null], ["cafe", ""]]) {
         const v = tiny();
         store(v)[field] = bad;
         expect(errorsOf(v), `${field} ${JSON.stringify(bad)}`).toEqual([`store s1: ${field} must be a list of names`]);
@@ -209,7 +209,7 @@ describe("validateVenue: rejects", () => {
   });
 
   it("faq must be a list of {q, a}", () => {
-    for (const bad of ["x", [{ q: "Q?" }], [{ q: "", a: "A" }], [7]]) {
+    for (const bad of ["x", [{ q: "Q?" }], [{ q: "", a: "A" }], [7], [{ q: "Q?", a: "A" }, { q: "Q2?" }]]) {
       const v = tiny();
       store(v).faq = bad;
       expect(errorsOf(v)).toEqual(["store s1: faq must be a list of {q, a}"]);
@@ -238,7 +238,7 @@ describe("validateVenue: rejects", () => {
   });
 
   it("every item has an updated date", () => {
-    for (const bad of [undefined, "", "yesterday", "2026-13-01", "2026-11-32", "2026-00-10", "2026-1-1", "26-11-27"]) {
+    for (const bad of [undefined, "", "x2026-11-27", "2026-11-277", "yesterday", "2026-13-01", "2026-11-32", "2026-00-10", "2026-1-1", "26-11-27"]) {
       const v = tiny();
       item(v).updated = bad;
       expect(errorsOf(v), String(bad)).toEqual(["store s1 item mug: updated must be a date (YYYY-MM-DD)"]);

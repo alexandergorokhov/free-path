@@ -167,3 +167,51 @@ describe("replyGuard (the callback the chat gets)", () => {
     expect(guard("Northwind Outdoor has umbrellas, $9.")).toBe(false);
   });
 });
+
+describe("checkReply: edges (mutation)", () => {
+  it("a made-up name with extra spaces is still caught; a known name after a word is fine", () => {
+    expect(check("Rainy  Days  Shop has umbrellas.")).toMatchObject({ ok: false, reason: "store" });
+    expect(check("Yes Northwind Outdoor has umbrellas.")).toEqual({ ok: true });
+  });
+
+  it.each(["The", "A", "An", "This", "That", "Our", "Your", "Try", "Visit"])("'%s Store' is not a store name", (lead) => {
+    expect(check(`${lead} Store is near Northwind Outdoor.`)).toEqual({ ok: true });
+  });
+
+  it("stores without aliases: named in a reply, or the only fact", () => {
+    const bare: any = JSON.parse(JSON.stringify(venue));
+    for (const s of bare.stores) delete s.aliases;
+    const f = askStore(bare, { query: "umbrellas" }, SAT_2PM).facts;
+    expect(checkReply("Voltbox Electronics has some.", f, bare)).toMatchObject({ ok: false, reason: "store" });
+    expect(checkReply("Northwind Outdoor has some.", f, bare)).toEqual({ ok: true });
+  });
+
+  it("an item with no price", () => {
+    const bare: any = JSON.parse(JSON.stringify(venue));
+    delete bare.stores[0].inventory[0].price;
+    expect(factLines(askStore(bare, { query: "umbrellas" }, SAT_2PM).facts)[0]).toBe("Northwind Outdoor (floor 1) has compact umbrellas: in stock.");
+  });
+
+  it("don't have any (with or without the apostrophe) is an out-of-stock claim", () => {
+    expect(check("Sorry, they don't have any umbrellas.")).toMatchObject({ ok: false, reason: "stock" });
+    expect(check("Sorry, they dont have any umbrellas.")).toMatchObject({ ok: false, reason: "stock" });
+  });
+
+  it("'is open' only claims open at the end of a phrase", () => {
+    const closed = facts("northwind", SUN_7PM);
+    expect(check("Northwind Outdoor is open", closed)).toMatchObject({ ok: false, reason: "hours" });
+    expect(check("Northwind Outdoor is open.", closed)).toMatchObject({ ok: false, reason: "hours" });
+    expect(check("Northwind Outdoor is open 10 am to 6 pm today.", closed)).toEqual({ ok: true });
+  });
+
+  it("says which claim was wrong", () => {
+    const open = facts("northwind");
+    const closed = facts("northwind", SUN_7PM);
+    expect(check("Umbrellas are sold out.")).toEqual({ ok: false, reason: "stock", detail: "out" });
+    expect(check("Only a few left.")).toEqual({ ok: false, reason: "stock", detail: "low" });
+    expect(check("Headlamps are in stock.", facts("headlamp"))).toEqual({ ok: false, reason: "stock", detail: "in" });
+    expect(check("It's open now.", closed)).toEqual({ ok: false, reason: "hours", detail: "open" });
+    expect(check("It's closed.", open)).toEqual({ ok: false, reason: "hours", detail: "closed" });
+    expect(check("Headlamps are on sale!", facts("headlamp"))).toEqual({ ok: false, reason: "deal", detail: "sale" });
+  });
+});

@@ -65,12 +65,11 @@ function sentence(f: StoreFact): string {
 export function hoursText(f: StoreInfoFact, ask: StoreAsk): string {
   const name = f.store.name;
   const o = f.open;
-  const until = o.open ? formatTime(o.closesAt!) : "";
   const opens = o.next ? ` It opens at ${nextOpening(o.next)}.` : "";
-  if (ask === "open-now") return o.open ? `Yes, ${name} is open now, until ${until}.` : `No, ${name} is closed now.${opens}`;
-  if (ask === "closes") return o.open ? `${name} closes at ${until} today.` : `${name} is closed now.${opens}`;
+  if (ask === "open-now") return o.open ? `Yes, ${name} is open now, until ${formatTime(o.closesAt!)}.` : `No, ${name} is closed now.${opens}`;
+  if (ask === "closes") return o.open ? `${name} closes at ${formatTime(o.closesAt!)} today.` : `${name} is closed now.${opens}`;
   if (ask === "opens") {
-    if (o.open) return `${name} is open now, until ${until}.`;
+    if (o.open) return `${name} is open now, until ${formatTime(o.closesAt!)}.`;
     return o.next ? `${name} opens at ${nextOpening(o.next)}.` : `${name} has no opening hours listed.`;
   }
   return f.today ? `${name} is open ${formatTime(f.today.open)} to ${formatTime(f.today.close)} today.` : `${name} is closed today.${opens}`;

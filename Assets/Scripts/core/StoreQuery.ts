@@ -33,10 +33,9 @@ const SYNONYMS: Array<[string, string]> = [
   ["parasol", "umbrella"],
   ["sneaker", "trainer"],
   ["kicks", "trainer"],
-  ["shades", "sunglasses"],
+  ["shades", "sunglasses"], // else "shades" is one letter off "shake"
   ["cologne", "perfume"],
   ["earphones", "headphones"],
-  ["mobile", "phone"],
   ["cellphone", "phone"],
   ["candy", "snack"],
   ["sweets", "snack"],
@@ -69,8 +68,8 @@ interface Term {
 /** Words that matter, each with its match key (normalized, singular, synonym applied). */
 function terms(s: string): Term[] {
   const out: Term[] = [];
-  for (const word of clean(s).split(" ")) {
-    if (word === "" || STOP.has(normalizeSpeech(word))) continue;
+  for (const word of s.toLowerCase().replace(/'/g, "").match(/[a-z0-9]+/g) ?? []) {
+    if (STOP.has(normalizeSpeech(word))) continue;
     const key = baseKey(word);
     out.push({ word, key: SYNONYM.get(key) ?? key });
   }
@@ -90,10 +89,10 @@ function share(query: string[], name: string[]): [number, number] {
 }
 
 /** Best [q, n] over the names, or null if none passes. */
-function bestMatch(query: string[], names: string[], minShare: number, generic = true): [number, number] | null {
+function bestMatch(query: string[], names: string[], minShare: number): [number, number] | null {
   let best: [number, number] | null = null;
   for (const name of names) {
-    const s = share(query, keys(name).filter((k) => generic || !GENERIC.has(k)));
+    const s = share(query, keys(name));
     if (s[0] < minShare || !(s[1] >= NAME_MIN_SHARE)) continue;
     if (best === null || s[0] > best[0] || (s[0] === best[0] && s[1] > best[1])) best = s;
   }
@@ -216,7 +215,7 @@ function findStore(venue: Venue, query: string, ctx: StoreContext): Store | null
   const q = keys(query).filter((k) => !GENERIC.has(k));
   let best: { s: Store; m: [number, number] } | null = null;
   for (const s of venue.stores) {
-    const m = bestMatch(q, [s.name, ...(s.aliases ?? [])], STORE_MIN_SHARE, false);
+    const m = bestMatch(q, [s.name, ...(s.aliases ?? [])], STORE_MIN_SHARE);
     if (m && (best === null || m[0] > best.m[0] || (m[0] === best.m[0] && m[1] > best.m[1]))) best = { s, m };
   }
   return best?.s ?? null;
