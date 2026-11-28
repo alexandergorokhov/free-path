@@ -1,9 +1,12 @@
-// Owns: wiring the sign, trip panel and route view to core (TripFlow, RouteCursor, PlanFrame, FloorLevel); feeding your position each frame; preview stand-ins (floor height, demo walk, ride button, lift-out control).  Talks to: core/*, YouAreHereSign, TripPanelUI, RouteView (children), the camera.  Must not: route, measure progress or decide arrival itself; all of that lives in core.
+// Owns: wiring the sign, trip panel and route view to core (TripFlow, RouteCursor, PlanFrame, FloorLevel, IntentRouter, KeepAlive); feeding your position each frame; voice in (Specs) and the typed box (preview); preview stand-ins (floor height, demo walk, ride button, lift-out control).  Talks to: core/*, YouAreHereSign, TripPanelUI, RouteView (children), VoiceListener, the camera.  Must not: route, match phrases, measure progress or decide arrival itself; all of that lives in core.
 import {validateMap} from "./core/MapValidator"
 import {DEMO_MALL} from "./core/maps/demoMall"
 import {TripFlow} from "./core/TripFlow"
 import {MapNode, Mode, VenueMap} from "./core/MapTypes"
-import {nearestNode} from "./core/RouteModel"
+import {nearestNode, placesOf} from "./core/RouteModel"
+import {Command, IntentRouter} from "./core/IntentRouter"
+import {KeepAlive} from "./core/KeepAlive"
+import {VoiceListener} from "./VoiceListener"
 import {Ahead, OkRoute, RouteCursor} from "./core/RouteCursor"
 import {PlanFrame} from "./core/PlanFrame"
 import {FloorLevel} from "./core/FloorLevel"
@@ -18,6 +21,8 @@ const FLOOR_SAMPLE_S = 0.2
 const DEMO_WALK_MPS = 2
 /** Ride notice + chime when the next ride is this close. */
 const RIDE_NOTICE_M = 5
+/** Wait before restarting a dropped speech-to-text stream. */
+const VOICE_RETRY_S = 1
 
 @component
 export class TripController extends BaseScriptComponent {
@@ -42,6 +47,11 @@ export class TripController extends BaseScriptComponent {
   private simPos: P2 | null = null
   private chimedFor = ""
   private audio: AudioComponent | null = null
+  private router = new IntentRouter()
+  private keepAlive = new KeepAlive()
+  private listener: VoiceListener | null = null
+  private _muted = false
+  private _lastIntent = ""
 
   /** Read by LEAF scenarios; null if the map failed validation. */
   get flow(): TripFlow | null {
@@ -55,6 +65,13 @@ export class TripController extends BaseScriptComponent {
   }
   get demoWalking(): boolean {
     return this._demoWalk
+  }
+  /** Kind of the last phrase heard or typed ("route", "store", "command", …). Read by LEAF. */
+  get lastIntent(): string {
+    return this._lastIntent
+  }
+  get muted(): boolean {
+    return this._muted
   }
   /** Where the trip thinks you are (plan metres), or null. */
   get you(): P2 | null {
@@ -99,6 +116,8 @@ export class TripController extends BaseScriptComponent {
     this.panel.onRide.add(() => this.onRide())
     this.panel.onDemoWalk.add(() => this.onDemoWalk())
     this.panel.onLiftOut.add(() => this.onLiftOut())
+    this.panel.onTyped.add((text) => this.onHeard(text, "typed"))
+    this.startVoice()
     // Hide the panel one frame later, after every UI Kit element has run its OnStart init.
     const once = this.createEvent("UpdateEvent")
     once.bind(() => {
@@ -188,6 +207,102 @@ export class TripController extends BaseScriptComponent {
     this._demoWalk = false
     this.simPos = null
     this.view?.hide()
+  }
+
+  // ---- voice and typed box ------------------------------------------------
+
+  /** ASR runs on Specs only; the preview gets the labelled typed box (NOTES day-1 #2). */
+  private startVoice(): void {
+    if (global.deviceInfoSystem.isEditor()) {
+      this.panel!.setVoiceNote("Voice is Specs-only. Preview stand-in: type here")
+      return
+    }
+    this.listener = new VoiceListener(
+      (text) => this.onHeard(text, "voice"),
+      () => this.onVoiceDropped(),
+    )
+    this.panel!.setVoiceNote(`Say "Take me to …", or type`)
+    this.listener.start()
+  }
+
+  private onVoiceDropped(): void {
+    if (this.keepAlive.fail(getTime()) === "giveUp") {
+      this.panel!.setVoiceNote("Voice off (3 drops in a minute). Typing and pinch still work")
+      print("[Trip] voice: giving up after 3 drops in 60 s")
+      return
+    }
+    const later = this.createEvent("DelayedCallbackEvent")
+    later.bind(() => this.listener?.start())
+    later.reset(VOICE_RETRY_S)
+  }
+
+  /** One phrase from voice or the typed box. Core decides what it means; this only acts on it. */
+  private onHeard(text: string, source: "voice" | "typed"): void {
+    const flow = this._flow
+    const panel = this.panel
+    if (!flow || !panel || !this.map) return
+    const intent = this.router.handle(text, placesOf(this.map), {source, nowS: getTime()})
+    this._lastIntent = intent.kind
+    print(`[Trip] heard (${source}) "${text}" → ${intent.kind}`)
+    switch (intent.kind) {
+      case "ignored":
+        return
+      case "route":
+        this.goTo(intent.place)
+        return
+      case "route-unknown":
+        panel.setStatus(`No "${intent.heard}" here. Try ${placesOf(this.map).map((p) => p.label).join(", ")}.`)
+        return
+      case "store":
+        panel.setStatus(`Store questions are not ready yet ("${intent.query}").`)
+        return
+      case "chat":
+        panel.setStatus(`Chat is not ready yet. Try "Take me to the cafe".`)
+        return
+      case "command":
+        this.onCommand(intent.command)
+        return
+    }
+  }
+
+  /** A place asked for by name: before a mode, ask for the mode; mid-trip, re-plan from where you are. */
+  private goTo(place: MapNode): void {
+    const flow = this._flow!
+    const panel = this.panel!
+    const here = this.frame !== null ? this.hereNode() : null
+    const r = flow.wantPlace(place.id)
+    if (!r.ok) {
+      panel.setStatus("Scan the sign first, then say where to.")
+      return
+    }
+    if (flow.step === "pickMode") {
+      panel.setStatus(`${place.label}: how do you get around?`)
+      panel.showSection("mode")
+      return
+    }
+    if (here !== null && flow.replanFrom(here.id).ok) this.useRoute("Now to ")
+    else this.startRoute()
+  }
+
+  private onCommand(command: Command): void {
+    const flow = this._flow!
+    const panel = this.panel!
+    if (command === "stop") {
+      if (!flow.cancel().ok) return
+      this.endTrip()
+      if (flow.step === "pickPlace") {
+        panel.setStatus("Stopped. Pick a place, or say where to.")
+        panel.showSection("places")
+      } else {
+        panel.setStatus("Stopped. How do you get around?")
+        panel.showSection("mode")
+      }
+    } else if (command === "repeat") {
+      if (panel.nextStep !== "") panel.setStatus(`Next: ${panel.nextStep}`)
+    } else {
+      this._muted = !this._muted
+      panel.setStatus(this._muted ? `Sounds off. Say "mute" again to turn them on.` : "Sounds on.")
+    }
   }
 
   // ---- buttons -----------------------------------------------------------
@@ -328,8 +443,11 @@ export class TripController extends BaseScriptComponent {
     return this._flow!.outOfService.length > 0 ? "Lifts back" : ""
   }
 
+  /** Plays the chime; voice heard while it plays is dropped as echo. */
   private playChime(): void {
-    if (this.audio) this.audio.play(1)
+    if (!this.audio || this._muted) return
+    this.audio.play(1)
+    this.router.clipStarted(getTime(), this.audio.duration > 0 ? this.audio.duration : 2)
   }
 }
 

@@ -6,6 +6,7 @@ import {SmokeScenario} from "./SmokeScenario"
 import {RouteFloorScenario} from "./RouteFloorScenario"
 import {RouteRideArriveScenario} from "./RouteRideArriveScenario"
 import {LiftOutScenario} from "./LiftOutScenario"
+import {TypedBoxRouteScenario} from "./TypedBoxRouteScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -16,5 +17,6 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "route-floor", typename: RouteFloorScenario.getTypeName()},
     {id: "route-ride-arrive", typename: RouteRideArriveScenario.getTypeName()},
     {id: "lift-out", typename: LiftOutScenario.getTypeName()},
+    {id: "typed-box-route", typename: TypedBoxRouteScenario.getTypeName()},
   ]
 }

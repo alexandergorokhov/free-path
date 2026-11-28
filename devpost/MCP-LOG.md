@@ -38,3 +38,11 @@ What each MCP call built or checked. One line per action. Newest last.
 | 2026-11-28 | scene-graphql | TripController `chime` = route_chime | ok |
 | 2026-11-28 | run_leaf_scenario | Full suite: smoke, scan-mode-route, route-floor, route-ride-arrive, lift-out | **5 of 5 succeeded** |
 | 2026-11-28 | ExecuteEditorCode | `project.save()` | saved |
+| 2026-11-28 | RecompileTypeScriptTool | Step 3: VoiceListener, typed box, TripController voice wiring, TypedBoxRouteScenario | succeeded |
+| 2026-11-28 | RunAndCollectLogsTool | refresh timed out; tail: 6 scenarios registered, no runtime errors | ok |
+| 2026-11-28 | open_leaf_panel | LEAF panel | opened |
+| 2026-11-28 | run_leaf_scenario | typed-box-route | succeeded |
+| 2026-11-28 | run_leaf_scenario | smoke, scan-mode-route, route-ride-arrive run in parallel: timed out (one LEAF bridge); route-floor, lift-out succeeded | 3 timeouts |
+| 2026-11-28 | run_leaf_scenario | smoke, scan-mode-route, route-ride-arrive re-run one at a time | **6 of 6 succeeded** |
+| 2026-11-28 | CapturePanelScreenshotTool | Preview: panel with typed box, Go, "Voice is Specs-only" note | ok |
+| 2026-11-28 | ExecuteEditorCode | `project.save()` | saved |

@@ -3,7 +3,7 @@
 | # | Check | Answer | How we know |
 |---|---|---|---|
 | 1 | RSG TTS in 5.23.2? RSG or `fetch` in preview? | _pending_ | Needs a probe script in preview |
-| 2 | ASR mic in preview? | _pending_ (expect no → typed box) | |
+| 2 | ASR mic in preview? | **Not used in preview.** AllergyLens found that starting ASR crashes the 5.23.2 preview, so `TripController` starts `VoiceListener` only when `deviceInfoSystem.isEditor()` is false; the preview gets the labelled typed box (same `IntentRouter`). Still to try on Specs | AllergyLens `VoiceListener` notes; LEAF `typed-box-route` Nov 28 |
 | 3 | Third-party MIT code OK? | Yes, if licenses kept and we build on it | Rules, Nov 23 |
 | 4 | `MotiRigged.glb` usable rig? | Dropped: companion is now Quaternius Shiba Inu / Robot Expressive (CC0) | BUILD-PLAN § 5 (Nov 23 pick) |
 | 5 | Lens compiles with `tests/`, `node_modules/`, `stryker.config.json` at root? | **Yes.** Clean compile (0 errors) after the LEAF fix | MCP-LOG Nov 24 |

@@ -9,6 +9,7 @@ Each adapted file keeps its original header and adds `// Adapted from <repo> (MI
 | Our file | Adapted from | License | License file |
 |---|---|---|---|
 | `Assets/Scripts/core/VoiceMatch.ts` (`normalizeSpeech`, matcher rule) | [mukesh-Guntumadugu/AllergyLens](https://github.com/mukesh-Guntumadugu/AllergyLens) `Assets/Scripts/AllergyLensVoice.ts` @ f627ee1 | MIT | `third_party/allergylens/LICENSE` |
+| `Assets/Scripts/VoiceListener.ts` (ASR / VoiceML wrapper) | same file, `VoiceListener` class @ f627ee1 | MIT | `third_party/allergylens/LICENSE` |
 
 ## 3D models
 

@@ -1,9 +1,10 @@
-// Owns: the trip panel (status line, Walk / Step-free buttons, list of places, trip section: pill, next step, Ride / Demo walk / Lift out) built with UI Kit.  Talks to: TripController via events + setters.  Must not: route, hold trip state, or read the map.
+// Owns: the trip panel (status line, Walk / Step-free buttons, list of places, trip section: pill, next step, Ride / Demo walk / Lift out, typed box + voice note) built with UI Kit.  Talks to: TripController via events + setters.  Must not: route, hold trip state, or read the map.
 import {BackPlate} from "SpectaclesUIKit.lspkg/Scripts/BackPlate"
 import {Button} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/Button"
 import {FlexItem} from "SpectaclesUIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexItem"
 import {FlexLayout} from "SpectaclesUIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexLayout"
 import {FlexAlign, FlexAlignSelf, FlexDirection, FlexJustify} from "SpectaclesUIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexTypes"
+import {TextInputField} from "SpectaclesUIKit.lspkg/Scripts/Components/TextInputField/TextInputField"
 import Event, {PublicApi} from "SpectaclesInteractionKit.lspkg/Utils/Event"
 
 type TextRole = "Headline2" | "Subheadline" | "Button" | "Body" | "Caption"
@@ -54,6 +55,22 @@ export class TripPanelUI extends BaseScriptComponent {
   private _onRide = new Event<void>()
   private _onDemoWalk = new Event<void>()
   private _onLiftOut = new Event<void>()
+  private _onTyped = new Event<string>()
+  private askCol!: SceneObject
+  private typedBox!: TextInputField
+  private voiceNote!: Text
+
+  /** A phrase typed in the box (Go or the return key). Same router as voice. */
+  get onTyped(): PublicApi<string> {
+    return this._onTyped.publicApi()
+  }
+  setVoiceNote(text: string): void {
+    this.voiceNote.text = text
+  }
+  /** Read by LEAF. */
+  get voiceNoteText(): string {
+    return this.voiceNote.text
+  }
 
   get onRide(): PublicApi<void> {
     return this._onRide.publicApi()
@@ -96,6 +113,7 @@ export class TripPanelUI extends BaseScriptComponent {
     this.modeRow.enabled = section === "mode"
     this.placeCol.enabled = section === "places"
     this.tripCol.enabled = section === "trip"
+    this.askCol.enabled = section !== "none"
     // FlexLayout skips disabled children only when it rescans: drop hidden sections from the height.
     this.contentFlex.refreshChildren()
   }
@@ -196,6 +214,58 @@ export class TripPanelUI extends BaseScriptComponent {
     const note = this.addColumnText(this.tripCol, "Preview stand-ins: Ride, Demo walk, Lift out", "Caption", 1.6)
     note.size = note.size * 0.7
     note.textFill.color = new vec4(1, 0.85, 0.4, 1)
+
+    this.buildAskBox(content)
+  }
+
+  /** Typed box + Go: the preview stand-in for voice ("Take me to …", "stop", "do you have …"). */
+  private buildAskBox(content: SceneObject): void {
+    this.askCol = global.scene.createSceneObject("AskBox")
+    this.askCol.setParent(content)
+    const askFlex = this.askCol.createComponent(FlexLayout.getTypeName()) as FlexLayout
+    askFlex.direction = FlexDirection.Column
+    askFlex.alignItems = FlexAlign.Center
+    askFlex.rowGap = 0.6
+    askFlex.width = -1
+    askFlex.height = -1
+    this.askCol.createComponent(FlexItem.getTypeName())
+
+    const row = global.scene.createSceneObject("AskRow")
+    row.setParent(this.askCol)
+    const rowFlex = row.createComponent(FlexLayout.getTypeName()) as FlexLayout
+    rowFlex.direction = FlexDirection.Row
+    rowFlex.justifyContent = FlexJustify.SpaceBetween
+    rowFlex.alignItems = FlexAlign.Center
+    rowFlex.width = this.panelWidth - 4
+    rowFlex.height = 3.6
+    const rowItem = row.createComponent(FlexItem.getTypeName()) as FlexItem
+    rowItem.overrideHeight = 3.6
+    rowItem.overrideWidth = this.panelWidth - 4
+
+    const goW = 6
+    const boxW = this.panelWidth - 4 - goW - 1
+    const boxSo = global.scene.createSceneObject("TypedBox")
+    boxSo.setParent(row)
+    this.typedBox = boxSo.createComponent(TextInputField.getTypeName()) as TextInputField
+    this.typedBox.size = new vec3(boxW, 3.4, 0)
+    this.typedBox.placeholderText = "Take me to the cafe"
+    this.typedBox.onReturnKeyPressed.add(() => this.submitTyped())
+    const boxItem = boxSo.createComponent(FlexItem.getTypeName()) as FlexItem
+    boxItem.overrideWidth = boxW
+    boxItem.overrideHeight = 3.4
+    this.addButton(row, "TypedGo", "Go", goW, 3.4, () => this.submitTyped())
+
+    this.voiceNote = this.addColumnText(this.askCol, "", "Caption", 1.6)
+    this.voiceNote.size = this.voiceNote.size * 0.7
+    this.voiceNote.textFill.color = new vec4(1, 0.85, 0.4, 1)
+    this.askCol.enabled = false
+  }
+
+  private submitTyped(): void {
+    const text = this.typedBox.text ?? ""
+    if (text.trim() === "") return
+    this.typedBox.text = ""
+    this._onTyped.invoke(text)
   }
 
   private buttonLabel(button: SceneObject): Text {
