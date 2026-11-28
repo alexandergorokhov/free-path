@@ -61,6 +61,38 @@ describe("IntentRouter: store questions", () => {
   });
 });
 
+describe("IntentRouter: store opening hours", () => {
+  it.each([
+    ["Is Northwind open?", "northwind", "open-now"],
+    ["is northwind open now", "northwind", "open-now"],
+    ["Is the bakery still open?", "the bakery", "open-now"],
+    ["is golden crust open today", "golden crust", "open-now"],
+    ["is Voltbox open right now", "voltbox", "open-now"],
+    ["When does the bakery close?", "the bakery", "closes"],
+    ["when does northwind close today", "northwind", "closes"],
+    ["What time does Aurora Beauty close tonight", "aurora beauty", "closes"],
+    ["when is the pizza place closing", "the pizza place", "closes"],
+    ["What time does Northwind open?", "northwind", "opens"],
+    ["when does the bakery open tomorrow", "the bakery", "opens"],
+    ["when do the gelato people open", "the gelato people", "opens"],
+    ["What are Northwind's hours?", "northwinds", "hours"],
+    ["what are the opening hours of the bakery", "the bakery", "hours"],
+    ["opening hours for voltbox", "voltbox", "hours"],
+    ["hours of page turner books", "page turner books", "hours"],
+  ])("%s → %s (%s)", (text, query, ask) => {
+    expect(typed(new IntentRouter(), text)).toEqual({ kind: "store", query, ask });
+  });
+
+  it("item questions carry no ask field", () => {
+    expect(typed(new IntentRouter(), "Does anyone sell umbrellas?")).toStrictEqual({ kind: "store", query: "umbrellas" });
+  });
+
+  it("an opening phrase inside a longer sentence is chat", () => {
+    expect(typed(new IntentRouter(), "I wonder when does the bakery close").kind).toBe("chat");
+    expect(typed(new IntentRouter(), "is it open").kind).toBe("store");
+  });
+});
+
 describe("IntentRouter: commands", () => {
   it.each([
     ["stop", "stop"],
