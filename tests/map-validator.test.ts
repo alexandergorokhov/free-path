@@ -163,6 +163,19 @@ describe("validateMap", () => {
     }
   });
 
+  it("accepts a shop node (a store entrance) with a label; a shop needs a label", () => {
+    const m = base() as any;
+    m.nodes.push({ id: "door", floor: 1, x: 2, y: 2, kind: "shop", label: "Northwind Outdoor" });
+    const r = validateMap(m);
+    if (!r.ok) throw new Error(r.errors.join());
+    expect(r.map.nodes.find((n) => n.id === "door")).toStrictEqual({ id: "door", floor: 1, x: 2, y: 2, kind: "shop", label: "Northwind Outdoor" });
+
+    const n = base() as any;
+    n.nodes.push({ id: "d1", floor: 1, x: 2, y: 2, kind: "shop" });
+    n.nodes.push({ id: "d2", floor: 1, x: 2, y: 2, kind: "shop", label: "" });
+    expect(errorsOf(n)).toEqual(["node d1: a shop needs a label", "node d2: a shop needs a label"]);
+  });
+
   it("the demo mall keeps its aliases", () => {
     const r = validateMap(DEMO_MALL);
     if (!r.ok) throw new Error(r.errors.join());

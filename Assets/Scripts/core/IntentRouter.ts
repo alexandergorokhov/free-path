@@ -1,4 +1,4 @@
-// Owns: sorting one spoken or typed phrase into route / store question / command / companion chat, and the echo guard (voice heard while our own clip plays is dropped).  Talks to: VoiceMatch, MapTypes.  Must not: route, answer, use AI, or touch Lens.
+// Owns: sorting one spoken or typed phrase into route / store question (items, or opening hours) / command / companion chat, and the echo guard (voice heard while our own clip plays is dropped).  Talks to: VoiceMatch, MapTypes.  Must not: route, answer, use AI, or touch Lens.
 import { MapNode } from "./MapTypes";
 import { matchByVoice } from "./VoiceMatch";
 
@@ -8,10 +8,12 @@ export const ECHO_TAIL_S = 0.5;
 const BARE_MAX_WORDS = 3;
 
 export type Command = "stop" | "repeat" | "mute";
+/** An opening-hours question about a store; item questions ("who sells X") have no ask. */
+export type StoreAsk = "open-now" | "opens" | "closes" | "hours";
 export type Intent =
   | { kind: "route"; place: MapNode }
   | { kind: "route-unknown"; heard: string }
-  | { kind: "store"; query: string }
+  | { kind: "store"; query: string; ask?: StoreAsk }
   | { kind: "command"; command: Command }
   | { kind: "chat"; text: string }
   | { kind: "ignored"; reason: "echo" | "empty" };
@@ -25,6 +27,9 @@ const COMMANDS: [RegExp, Command][] = [
   [/^(?:please )?(?:repeat|again|say (?:that|it) again)(?: (?:that|it|please))*$/, "repeat"],
   [/^(?:please )?(?:mute|be quiet|quiet)(?: (?:please|now))*$/, "mute"],
 ];
+const OPEN_NOW = /^is (.+?) (?:still )?open(?: (?:now|today|right now))?$/;
+const OPEN_CLOSE = /^(?:when|what time) (?:does|do|is) (.+?) (open|clos)(?:e|ing)?(?: (?:today|tonight|tomorrow))?$/;
+const HOURS = [/^(?:what are )?(?:the )?(?:opening )?hours (?:for|of) (.+)$/, /^what are (.+?) (?:opening )?hours$/];
 const STORE = /^(?:do (?:you|they) have|does anyone sell|who sells|where can i (?:buy|get)) (?:(?:any|some|a|an) )?(.+)$/;
 const ROUTE = /^(?:(?:please|can you|could you) )*(?:take me to|bring me to|guide me to|navigate to|go to|how do i get to|where is|wheres|where are|find) (.+?)(?: please)?$/;
 
@@ -56,6 +61,14 @@ export class IntentRouter {
     const text = clean(phrase);
     if (text === "") return { kind: "ignored", reason: "empty" };
     for (const [re, command] of COMMANDS) if (re.test(text)) return { kind: "command", command };
+    const now = text.match(OPEN_NOW);
+    if (now) return { kind: "store", query: now[1], ask: "open-now" };
+    const when = text.match(OPEN_CLOSE);
+    if (when) return { kind: "store", query: when[1], ask: when[2] === "open" ? "opens" : "closes" };
+    for (const re of HOURS) {
+      const hours = text.match(re);
+      if (hours) return { kind: "store", query: hours[1], ask: "hours" };
+    }
     const store = text.match(STORE);
     if (store) return { kind: "store", query: store[1] };
     const route = text.match(ROUTE);

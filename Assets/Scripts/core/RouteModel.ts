@@ -1,5 +1,5 @@
 // Owns: routing on a VenueMap (Dijkstra; step-free drops stairs and escalators; closed nodes are skipped), sign lookup, place list, nearest node.  Talks to: MapTypes.  Must not: use AI, throw, or touch Lens.
-import { EdgeKind, MapNode, Mode, VenueMap } from "./MapTypes";
+import { EdgeKind, MapNode, Mode, NodeKind, VenueMap } from "./MapTypes";
 
 export interface RouteLeg {
   from: string;
@@ -74,9 +74,18 @@ export function nodeForSign(map: VenueMap, code: string): MapNode | null {
   return map.nodes.find((n) => n.signCode === code) ?? null;
 }
 
-/** Places a person can pick, sorted by label. */
+function labelled(map: VenueMap, kind: NodeKind): MapNode[] {
+  return map.nodes.filter((n) => n.kind === kind).sort((a, b) => a.label!.localeCompare(b.label!));
+}
+
+/** Places a person can pick (the place panel), sorted by label. Never includes shops. */
 export function placesOf(map: VenueMap): MapNode[] {
-  return map.nodes.filter((n) => n.kind === "place").sort((a, b) => a.label!.localeCompare(b.label!));
+  return labelled(map, "place");
+}
+
+/** Store entrances, sorted by label: routed to from a store answer ("Take me there"). */
+export function shopsOf(map: VenueMap): MapNode[] {
+  return labelled(map, "shop");
 }
 
 /** The closest node on this floor to a plan point (skipping closed nodes), or null. */

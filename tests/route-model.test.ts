@@ -1,7 +1,7 @@
 // Owns: tests for RouteModel (Dijkstra, Walk / Step-Free).  Talks to: RouteModel, MapValidator, fixtures, demo map.  Must not: touch Lens.
 import { describe, expect, it } from "vitest";
 import { validateMap } from "../Assets/Scripts/core/MapValidator";
-import { findRoute, placesOf, nodeForSign, nearestNode } from "../Assets/Scripts/core/RouteModel";
+import { findRoute, placesOf, shopsOf, nodeForSign, nearestNode } from "../Assets/Scripts/core/RouteModel";
 import { DEMO_MALL } from "../Assets/Scripts/core/maps/demoMall";
 import type { VenueMap } from "../Assets/Scripts/core/MapTypes";
 import { base, lShape } from "./fixtures/maps";
@@ -180,6 +180,48 @@ describe("demo mall", () => {
 
   it("every place is reachable step-free from the entrance", () => {
     for (const p of placesOf(mall)) expect(findRoute(mall, start.id, p.id, "stepFree").ok).toBe(true);
+  });
+});
+
+describe("demo mall shops (store entrances)", () => {
+  const mall = load(DEMO_MALL);
+  const shops = shopsOf(mall);
+
+  it("has 12 shops, 6 on each floor, sorted by label, none in the place list", () => {
+    expect(shops).toHaveLength(12);
+    expect(shops.filter((s) => s.floor === 1)).toHaveLength(6);
+    expect(shops.filter((s) => s.floor === 2)).toHaveLength(6);
+    expect(shops.every((s) => s.kind === "shop")).toBe(true);
+    const labels = shops.map((s) => s.label!);
+    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b)));
+    expect(placesOf(mall).some((p) => p.kind === "shop")).toBe(false);
+  });
+
+  it("every shop is reachable step-free from the entrance, also with the main lift out", () => {
+    for (const s of shops) {
+      const r = findRoute(mall, "entrance", s.id, "stepFree");
+      expect(r.ok, s.id).toBe(true);
+      expect(r.ok && r.legs.some((l) => l.kind === "stairs" || l.kind === "escalator")).toBe(false);
+      expect(findRoute(mall, "entrance", s.id, "stepFree", new Set(["liftF1"])).ok, s.id).toBe(true);
+    }
+  });
+
+  it("the old routes are unchanged by the shops", () => {
+    expect(ids(findRoute(mall, "entrance", "coffee", "stepFree"))).toEqual(["entrance", "hall", "liftF1", "liftF2", "coffee"]);
+    expect(ids(findRoute(mall, "entrance", "coffee", "walk"))).toEqual(["entrance", "hall", "stairsF1", "stairsF2", "coffee"]);
+    expect(ids(findRoute(mall, "entrance", "store", "stepFree"))).toEqual(["entrance", "hall", "east", "rampFoot", "storeLanding", "store"]);
+    expect(ids(findRoute(mall, "entrance", "store", "walk"))).toEqual(["entrance", "hall", "east", "stairsLow", "storeLanding", "store"]);
+    expect(ids(findRoute(mall, "entrance", "restroom", "walk"))).toEqual(["entrance", "hall", "restroom"]);
+  });
+});
+
+describe("shopsOf", () => {
+  it("lists only shop nodes, sorted by label", () => {
+    const m = base() as any;
+    m.nodes.push({ id: "z", floor: 1, x: 3, y: 3, kind: "shop", label: "Zed Books" });
+    m.nodes.push({ id: "y", floor: 1, x: 4, y: 3, kind: "shop", label: "Acorn Toys" });
+    expect(shopsOf(load(m)).map((p) => p.id)).toEqual(["y", "z"]);
+    expect(shopsOf(load(base()))).toEqual([]);
   });
 });
 

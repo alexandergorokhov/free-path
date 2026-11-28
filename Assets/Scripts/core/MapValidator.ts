@@ -3,7 +3,7 @@ import { EdgeKind, MapEdge, MapNode, NodeKind, VenueMap } from "./MapTypes";
 
 export type ValidateResult = { ok: true; map: VenueMap } | { ok: false; errors: string[] };
 
-const NODE_KINDS: NodeKind[] = ["sign", "junction", "place", "lift", "staff"];
+const NODE_KINDS: NodeKind[] = ["sign", "junction", "place", "lift", "staff", "shop"];
 const EDGE_KINDS: EdgeKind[] = ["walk", "stairs", "escalator", "lift", "ramp"];
 
 function isObject(v: unknown): v is Record<string, any> {
@@ -39,7 +39,7 @@ export function validateMap(raw: unknown): ValidateResult {
     if (!Number.isInteger(n.floor)) fail("floor must be a whole number");
     if (!isFiniteNumber(n.x) || !isFiniteNumber(n.y)) fail("x and y must be finite numbers");
     if (!NODE_KINDS.includes(n.kind)) fail(`unknown kind ${n.kind}`);
-    else if (n.kind === "place" && !isText(n.label)) fail("a place needs a label");
+    else if ((n.kind === "place" || n.kind === "shop") && !isText(n.label)) fail(`a ${n.kind} needs a label`);
     const aliases = n.aliases;
     const aliasesOk = aliases === undefined || (Array.isArray(aliases) && aliases.every(isText));
     if (!aliasesOk) fail("aliases must be a list of names");
