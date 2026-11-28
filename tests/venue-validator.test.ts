@@ -1,5 +1,5 @@
 // Owns: validate-venue tests (demo venue passes; each bad case is rejected; stores are on the map, step-free).  Talks to: VenueValidator, VenueTypes, MapValidator, RouteModel, demo map + venue, the item GLB folder (names only).  Must not: touch Lens.
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { validateMap } from "../Assets/Scripts/core/MapValidator";
@@ -82,8 +82,10 @@ describe("validateVenue: the demo venue", () => {
     expect(placesOf(map).some((p) => doors.has(p.id))).toBe(false);
   });
 
-  it("the known model keys are exactly the item GLBs we ship", () => {
-    const dir = join(process.cwd(), "Assets", "models", "items");
+  // The Stryker sandbox does not copy Assets/models, so this runs in npm test only.
+  const ITEMS_DIR = join(process.cwd(), "Assets", "models", "items");
+  it.runIf(existsSync(ITEMS_DIR))("the known model keys are exactly the item GLBs we ship", () => {
+    const dir = ITEMS_DIR;
     const glbs = (readdirSync(dir, { recursive: true }) as string[])
       .filter((f) => f.endsWith(".glb"))
       .map((f) => f.replace(/^.*[\\/]/, "").replace(/\.glb$/, ""));
