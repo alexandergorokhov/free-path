@@ -243,6 +243,35 @@ describe("TripFlow: a place asked for by voice or typing", () => {
   });
 });
 
+describe("TripFlow: a shop asked for (\"Take me there\" after a store answer)", () => {
+  it("wantPlace also takes a shop entrance and routes there step-free", () => {
+    const t = new TripFlow(mall());
+    t.scan("fywi:demo-mall:entrance");
+    t.chooseMode("stepFree");
+    expect(t.wantPlace("northwindDoor")).toEqual({ ok: true });
+    expect(t.step).toBe("routing");
+    expect(t.destination?.id).toBe("northwindDoor");
+    expect(t.route?.ok && t.route.nodes[t.route.nodes.length - 1].id).toBe("northwindDoor");
+  });
+
+  it("a shop on floor 2 goes by lift in step-free mode", () => {
+    const t = new TripFlow(mall());
+    t.scan("fywi:demo-mall:entrance");
+    t.chooseMode("stepFree");
+    t.wantPlace("goldenCrustDoor");
+    expect(t.route?.ok && t.route.legs.some((l) => l.kind === "lift")).toBe(true);
+  });
+
+  it("the place panel (choosePlace, places) still has no shops; junctions are still refused", () => {
+    const t = new TripFlow(mall());
+    t.scan("fywi:demo-mall:entrance");
+    t.chooseMode("walk");
+    expect(t.places.map((p) => p.id)).toEqual(["coffee", "restroom", "store"]);
+    expect(t.choosePlace("northwindDoor")).toEqual({ ok: false, error: "unknown-place" });
+    expect(t.wantPlace("westF1")).toEqual({ ok: false, error: "unknown-place" });
+  });
+});
+
 describe("TripFlow: cancel", () => {
   it("stops a trip and goes back to picking a place, keeping lifts out of service", () => {
     const t = new TripFlow(mall());
