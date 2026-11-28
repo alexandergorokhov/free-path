@@ -40,3 +40,4 @@ reports/
 # Added by Lens Studio (LEAF plugin)
 leaf_plugin_settings.json
 .claude/worktrees/
+Packages/AiPreviewAgentInspect.lspkg*
