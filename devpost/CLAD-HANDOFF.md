@@ -8,7 +8,7 @@ Build **Find Your Way Inside v2** for Round 2 of *Learn AR with SPECS* (Devpost)
 - 🐶 **Fun:** talk freely to the companion (any LLM, 6 s timeout, offline answers).
 - ♿ **Accessibility:** step-free routes, voice-only guide for blind users, obstacle heads-up.
 
-Freeze **Dec 2, 2026**. Alex submits Dec 6 (deadline Dec 7, 5 PM EST).
+No dates: work in the order below. Hero (Maya, step-free, live lift-out re-route) comes first; the current prompts are in `devpost/CLAD-PROMPTS.md`.
 
 ## Paths
 | What | Path |
@@ -42,18 +42,18 @@ Freeze **Dec 2, 2026**. Alex submits Dec 6 (deadline Dec 7, 5 PM EST).
 
 | Step | Work (§ in BUILD-PLAN) | Done when |
 |---|---|---|
-| **0. Setup** | Alex creates the fresh 5.23.2 Specs project. **Run plan-lens** (skill pack) so `devpost/` has its generated docs (Stage 1 rule). Add Vitest + Stryker (§ 6 config), `Assets/Scripts/core/`, `tests/`, `third_party/`, `CREDITS.md`, `AGENTS.md`, `devpost/MCP-LOG.md`, `devpost/MUTANTS.md`, LEAF index. Day-1 checks. | plan-lens docs in `devpost/` · `npm test` runs 1 test (`core-is-pure`) · `npm run mutate` runs and **fails on a deliberately weak test** (proves `break: 80` works), then passes · Lens compiles with tests at root · LEAF smoke passes · `/mcp` shows Lens Studio · day-1 answers in `devpost/NOTES.md` · first commit. |
+| **0. Setup** | Alex creates the fresh 5.23.2 Specs project. **Run plan-lens** (skill pack) so `devpost/` has its generated docs (Stage 1 rule). Add Vitest + Stryker (§ 6 config), `Assets/Scripts/core/`, `tests/`, `third_party/`, `CREDITS.md`, `AGENTS.md`, `devpost/MCP-LOG.md`, `devpost/MUTANTS.md`, LEAF index. Setup checks. | plan-lens docs in `devpost/` · `npm test` runs 1 test (`core-is-pure`) · `npm run mutate` runs and **fails on a deliberately weak test** (proves `break: 80` works), then passes · Lens compiles with tests at root · LEAF smoke passes · `/mcp` shows Lens Studio · setup-check answers in `devpost/NOTES.md` · first commit. |
 | **1. Baseline B1–B3** | Map JSON graph + validator, Walk/Step-Free, Dijkstra, scan-sign start (§ Day 0) | **Gate** + tests: shortest path, step-free never uses stairs/escalators, unreachable → "ask staff", validator rejects bad map. LEAF: scan → mode picked → route exists. Stryker ≥ 80% `RouteModel`, `MapValidator`. |
 | **2. Floor route + B4, B6, B7** | FloorLevel → thread → chevrons (3 m) → off-view arrow; re-route, lift out, floors, ride buttons, arrival card (§ 1a) | **Gate** + tests: `RouteCursor` slice / next turn / off-route > 4 m for 3 s (fake clock), lift-out re-route. Stryker ≥ 80% `RouteCursor`. LEAF: thread hidden until floor found, chevrons ≤ 3 m, arrow only when turn out of view, arrival within 3 m. |
 | **3. Voice in** | allergylens `VoiceListener`, `matchByVoice` with aliases, `IntentRouter`, typed box (§ 1b). B5 multi-stop = stretch | **Gate** + tests: matcher (aliases, typos), each intent, echo guard, keepAlive give-up. Stryker ≥ 80% `IntentRouter`, `matchByVoice`. LEAF: typed box → route. |
-| **4. Companion B8–B9 + model** | Companion 7 m ahead, waits at lifts / if you lag, no wall cutting; voice lines + caption; robot/dog import, 6 anims (§ 1c, § 5) | **Gate** + tests: lead distance, wait rules (pure `CompanionPacer`). Stryker ≥ 80%. LEAF: companion on floorY with all anim clips. Model meets quality bar or timebox (1 day) → fallback. |
+| **4. Companion B8–B9 + model** | Companion 7 m ahead, waits at lifts / if you lag, no wall cutting; voice lines + caption; robot/dog import, 6 anims (§ 1c, § 5) | **Gate** + tests: lead distance, wait rules (pure `CompanionPacer`). Stryker ≥ 80%. LEAF: companion on floorY with all anim clips. Model meets quality bar or timebox → fallback. |
 | **5. Commercial** | `venue.json` (12 stores), `StoreQuery`, `FactGuard`, template answers, deals, item peeks (§ 2). B10 = stretch | **Gate** + tests: found / not found / out of stock / who sells / open now / invented store or price rejected; venue validator. Stryker ≥ 80% `StoreQuery`, `FactGuard`, `VenueValidator`. LEAF: ask → answer card + item peek + "Take me there" routes. |
 | **6. Fun** | `LlmPort` + Gemini/OpenAI RSG + HTTP proxy adapters, 6 s deadline, offline answers, persona, anims tied to chat (§ 3) | **Gate** + tests (fake `LlmPort` + fake timers): deadline, cancel, offline path, prompt cap, route questions never reach the LLM. Stryker ≥ 80% `CompanionChat`. Preview shows canned answer + "Live on Specs" chip. |
 | **7. Accessibility** | Step-free + lift re-route, voice-only guide (clips). Stretch: spatial tick, B11, obstacle heads-up via `HitSource` (§ 4) | **Gate** + tests: cue scheduler, clock-face, `clips-complete`, `ObstacleDecider` (fake hits). Stryker ≥ 80%. LEAF: voice guide plays turn cues; fake hit triggers heads-up + label "Heads-up only. Keep your cane or guide dog." |
 | **8. Polish** | Kokoro voice clips, demo controls, ≤ 2 things in view, Stryker ≥ 80% on core (§ 6) | All LEAF pass ("N of N"), `npm test` green, full Stryker ≥ 80% per module (report saved), every survivor tested or in `MUTANTS.md`, CREDITS complete. |
-| **9. Freeze (Dec 2)** | README with disclosure, credits, test + mutation claims, demo story (§ 7), `MCP-LOG.md`, repo public | Alex reviews; nothing new after this. |
+| **9. Freeze** | README with disclosure, credits, test + mutation claims, demo story (§ 7), `MCP-LOG.md`, repo public | Alex reviews; nothing new after this. |
 
-Checkpoint **Nov 26**: scan → route → companion works in preview, else cut all Stretch (BUILD-PLAN § Review). Cut order if late: Stretch (4c first) → robot (keep dog) → item peeks beyond 6 → spoken LLM replies. Never cut the gate. Extras only after Dec 1: seated play → map builder → my-flight gate change → A* → Peek ahead.
+Checkpoint after step 4: scan → route → companion works in preview, else cut all Stretch (BUILD-PLAN § Review). Cut order if late: Stretch → robot (keep dog) → item peeks beyond 6 → spoken LLM replies. Never cut the gate. Extras only after step 9 is ready: seated play → map builder → my-flight gate change → A* → Peek ahead.
 
 ## First prompt to paste
 
@@ -63,7 +63,7 @@ Confirm /mcp shows the Lens Studio MCP; if not, stop and tell me.
 Then do Step 0 only: run plan-lens for this idea (keep its devpost/ output), set up Vitest + Stryker
 (BUILD-PLAN § 6), Assets/Scripts/core/, tests/, third_party/, CREDITS.md, AGENTS.md (copy the Rules
 section), MCP-LOG.md, MUTANTS.md, one LEAF smoke scenario. Prove the Stryker gate fails on a weak
-test, then passes. Run the Day-1 checks (BUILD-PLAN § Day-1 checks) and write the answers
+test, then passes. Run the Setup checks (BUILD-PLAN § Setup checks) and write the answers
 to devpost/NOTES.md. Show me the results and the Step 0 "done when" checklist before Step 1.
 ```
 
