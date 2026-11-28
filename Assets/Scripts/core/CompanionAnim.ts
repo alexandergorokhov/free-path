@@ -26,8 +26,8 @@ export const SHIBA_CLIP_NAMES: readonly string[] = [
   "Idle",
   "Idle_2",
   "Idle_2_HeadLow",
-  "Idle_HitReact1",
-  "Idle_HitReact2",
+  "Idle_HitReact_Left",
+  "Idle_HitReact_Right",
   "Jump_ToIdle",
   "Walk",
 ];
