@@ -113,6 +113,8 @@ export class CompanionPacer {
   update(dtS: number, person: PersonInput): CompanionPose | null {
     const t = this.t;
     if (t === null) return null;
+    // A bad tracking frame (NaN / Infinity) must not move the dog or hang the loop below.
+    if (!Number.isFinite(person.progressM)) return this.pose;
     this.jumped = false;
     const you = this.clamp(person.progressM);
     const first = this.stretchOf(person);

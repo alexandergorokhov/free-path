@@ -30,8 +30,8 @@ const COMMANDS: [RegExp, Command][] = [
 const OPEN_NOW = /^is (.+?) (?:still )?open(?: (?:now|today|right now))?$/;
 const OPEN_CLOSE = /^(?:when|what time) (?:does|do|is) (.+?) (open|clos)(?:e|ing)?(?: (?:today|tonight|tomorrow))?$/;
 const HOURS = [/^(?:what are )?(?:the )?(?:opening )?hours (?:for|of) (.+)$/, /^what are (.+?) (?:opening )?hours$/];
-const STORE = /^(?:do (?:you|they) have|does anyone sell|who sells|where can i (?:buy|get)) (?:(?:any|some|a|an) )?(.+)$/;
-const ROUTE = /^(?:(?:please|can you|could you) )*(?:take me to|bring me to|guide me to|navigate to|go to|how do i get to|where is|wheres|where are|find) (.+?)(?: please)?$/;
+const STORE = /^(?:do (?:you|they) (?:have|sell)|does anyone sell|anyone selling|who (?:sells|has)|where can i (?:buy|get|find)|is there) (?:(?:any|some|a|an) )?(.+?)(?: (?:here|nearby|around here))?$/;
+const ROUTE = /^(?:(?:please|can you|could you) )*(?:take me to|bring me to|guide me to|lead me to|get me to|navigate to|go to|i want to go to|show me the way to|the way to|which way to|how do i get to|how do i find|how far is|where is|wheres|where are|find) (.+?)(?: please)?$/;
 
 /** Lowercase, drop apostrophes, punctuation to spaces. Letters are kept as heard (no doubled-letter collapsing). */
 function clean(s: string): string {
@@ -70,7 +70,11 @@ export class IntentRouter {
       if (hours) return { kind: "store", query: hours[1], ask: "hours" };
     }
     const store = text.match(STORE);
-    if (store) return { kind: "store", query: store[1] };
+    if (store) {
+      // "is there a restroom", "where can I find the cafe": a place we route to, not a store question.
+      const place = matchByVoice(store[1], places, { typos: false });
+      return place ? { kind: "route", place } : { kind: "store", query: store[1] };
+    }
     const route = text.match(ROUTE);
     if (route) {
       const place = matchByVoice(route[1], places);

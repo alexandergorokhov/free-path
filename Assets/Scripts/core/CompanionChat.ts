@@ -132,7 +132,11 @@ export class CompanionChat {
   /** Companion small talk. Route / store / command phrases come back as "not-chat" without touching the LLM. */
   ask(question: string, state?: PipState): Promise<AskResult> {
     const intent = this.router.handle(question, this.places, { source: "typed", nowS: 0 });
-    if (intent.kind !== "chat") return Promise.resolve({ kind: "not-chat", intent });
+    if (intent.kind !== "chat") {
+      // A route / store / command question replaces any chat answer still on its way.
+      if (intent.kind !== "ignored" && this.flight) this.cancel();
+      return Promise.resolve({ kind: "not-chat", intent });
+    }
     const text = intent.text;
     const mood = HAPPY.includes(detectTopic(text)) ? "happy" : "talking";
     const fallback = (reason: FallbackReason) => this.answer(offlineAnswer(text, this.pick).text, "offline", mood, reason);

@@ -1,6 +1,10 @@
 // Owns: the voice-only guide's timing (which one cue to say this frame: turn / ride stages, arrival, clock-face drift correction, events, repeat, repeat guard).  Talks to: CuePhrases, RouteCursor (types).  Must not: play audio, read a clock (nowS is passed in), re-route, use AI, or touch Lens.
-import { Cue, GuideEvent, NOW_M, Side, aheadCue, arrivedCue, clockCue, eventCue } from "./CuePhrases";
+import { OBSTACLE_COOLDOWN_S } from "./ObstacleDecider";
+import { Cue, CueKind, GuideEvent, NOW_M, Side, aheadCue, arrivedCue, clockCue, eventCue } from "./CuePhrases";
 import { Ahead, CursorStatus } from "./RouteCursor";
+
+/** Lines tied to a point on the route; "repeat" rebuilds them with the current distance. */
+const STAGE_KINDS: readonly CueKind[] = ["turn", "turnNow", "ride", "rideNow", "destination"];
 
 /** A turn / ride / the place is announced again when this close ("In 10 metres, ..."). */
 export const APPROACH_M = 10;
@@ -93,7 +97,8 @@ export class CueScheduler {
     if (this.obstacleAtS !== null) {
       const fresh = now - this.obstacleAtS <= OBSTACLE_STALE_S;
       this.obstacleAtS = null;
-      const cue = fresh ? this.say(eventCue("obstacle"), now) : null;
+      // Its own guard: the decider already waits 3 s between warnings.
+      const cue = fresh ? this.say(eventCue("obstacle"), now, false, "obstacle", OBSTACLE_COOLDOWN_S) : null;
       if (cue) return cue;
     }
     this.queue = this.queue.filter((q) => now - q.atS <= EVENT_STALE_S);
@@ -105,7 +110,11 @@ export class CueScheduler {
     // 2. Repeat (skips the guard).
     if (this.repeatAsked) {
       this.repeatAsked = false;
-      const again = this.repeatCue ?? (f.ahead ? aheadCue(f.ahead, { side: f.rideSide, doorSide: f.doorSide }) : null);
+      // After a turn / ride / destination line, say the next step as it is now (fresh distance).
+      const stale = this.repeatCue !== null && STAGE_KINDS.indexOf(this.repeatCue.kind) >= 0;
+      const now_ = f.ahead ? aheadCue(f.ahead, { side: f.rideSide, doorSide: f.doorSide }) : null;
+      const again = stale && now_ ? now_ : this.repeatCue ?? now_;
+      if (stale && now_) this.stageCue(f.ahead!, f.rideSide);
       if (again) return this.say(again, now, true);
     }
 
@@ -121,7 +130,8 @@ export class CueScheduler {
     if (f.ahead) {
       const cue = this.stageCue(f.ahead, f.rideSide);
       if (cue) {
-        const said = this.say(cue, now);
+        // Guard per target: the same words for the next turn are a new line, not a repeat.
+        const said = this.say(cue, now, false, `${this.target}|${cue.caption}`);
         if (said) return said;
       }
     }
@@ -162,10 +172,10 @@ export class CueScheduler {
   }
 
   /** Say `cue` unless the same line was said within the guard. */
-  private say(cue: Cue, now: number, force = false): Cue | null {
-    const at = this.saidAt.get(cue.caption);
-    if (!force && at !== undefined && now - at < REPEAT_GUARD_S) return null;
-    this.saidAt.set(cue.caption, now);
+  private say(cue: Cue, now: number, force = false, key = cue.caption, guardS = REPEAT_GUARD_S): Cue | null {
+    const at = this.saidAt.get(key);
+    if (!force && at !== undefined && now - at < guardS) return null;
+    this.saidAt.set(key, now);
     this._last = cue;
     return cue;
   }

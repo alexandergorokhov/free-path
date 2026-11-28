@@ -359,16 +359,6 @@ describe("CompanionChat: route, store and command phrases never reach the LLM", 
     expect(complete).not.toHaveBeenCalled();
   });
 
-  it("a not-chat phrase does not cancel a pending chat answer", async () => {
-    const { port, calls } = manualPort();
-    const chat = make(port);
-    const p = chat.ask("how are you");
-    await flush();
-    await chat.ask("take me to the cafe");
-    expect(chat.state).toBe("thinking");
-    calls[0].resolve("Fine!");
-    expect(await p).toMatchObject({ source: "llm" });
-  });
 });
 
 describe("CompanionChat.rephrase (store answers from facts)", () => {

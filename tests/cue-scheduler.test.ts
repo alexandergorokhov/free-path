@@ -338,7 +338,7 @@ describe("repeat", () => {
     const s = new CueScheduler();
     say(s, f(0, turn(9)));
     expect(say(s, f(1, turn(8.5), { playing: true, repeat: true }))).toBeNull();
-    expect(say(s, f(3, turn(8)))).toBe("In 9 metres, turn left.");
+    expect(say(s, f(3, turn(8)))).toBe("In 8 metres, turn left.");
     expect(say(s, f(4, turn(8)))).toBeNull();
   });
 
@@ -362,11 +362,11 @@ describe("repeat", () => {
     expect(s.tick(f(1, null))).toBeNull();
   });
 
-  it("repeat with a stage due: the repeat goes first, then the stage", () => {
+  it("repeat with a stage due: the repeat says it with the current distance and uses the stage up", () => {
     const s = new CueScheduler();
     say(s, f(0, turn(40)));
-    expect(say(s, f(5, turn(9), { repeat: true }))).toBe("In 40 metres, turn left.");
-    expect(say(s, f(6, turn(8.8)))).toBe("In 9 metres, turn left.");
+    expect(say(s, f(5, turn(9), { repeat: true }))).toBe("In 9 metres, turn left.");
+    expect(say(s, f(6, turn(8.8)))).toBeNull();
   });
 
   it("an event goes before a repeat", () => {
