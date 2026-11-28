@@ -29,6 +29,18 @@ Format: `file:line · mutator · original → mutant · why it is equivalent`
 | `CuePhrases.ts:37` · EqualityOperator · `d <= 30` → `<` | At exactly 30 m, rounding to 5 and to 10 both give 30. |
 | `ObstacleDecider.ts:35` · EqualityOperator · `h < best` → `<=` | An equal distance does not change the minimum. |
 | `ObstacleDecider.ts:67` · EqualityOperator · due check `<` → `<=` | Differs only when the gap is exactly 0.1 − 1e-6 s. |
+| `StoreQuery.ts:34`, `:36` · StringLiteral · a synonym value → `""` | Synonyms are applied to both the question and the names, so both sides map to the same key. Removing the key does fail the tests. |
+| `StoreQuery.ts:47` · StringLiteral · a replacement in `clean()` | The result is trimmed and spaces collapsed afterwards; same output. |
+| `StoreQuery.ts:54` · Regex · `/(s|x|ch|sh)es$/` without `$` | The singular rule is applied to both question and item names, so they still match. |
+| `StoreQuery.ts:97`, `:219` · tie-breaks (`false` / `true` / `>=`) | With the thresholds used, a later name that ties or loses never changes the order; the order-changing cases are killed by tests. |
+| `StoreQuery.ts:108` · ArrayDeclaration · closed-week `[null×7]` → `[]` | Both read as closed every day. |
+| `StoreQuery.ts:189` · BooleanLiteral · longest store name wins → `false` | No store name in the venue is a prefix of another found earlier, so the longer one still wins. |
+| `StoreQuery.ts:253` · MethodExpression · drop the out-of-stock `.filter` | The list it filters already excludes them whenever any item is in stock. |
+| `FactGuard.ts:14` · Regex · `\d+ ?% off` → `\d ?% off` | The last digit still matches the same text. |
+| `FactGuard.ts:63`, `:67` · `aliases ?? []` → `["Stryker was here"]`; drop `.filter` on known | A store not in the facts is already rejected by the earlier venue-name check. |
+| `FactGuard.ts:85` · StringLiteral · `" "` → `""` | The claim regexes don't depend on word boundaries there. |
+| `StoreHours.ts:93` · EqualityOperator · `<` → `<=` | At the exact opening minute the earlier check already reports open. |
+| `IntentRouter.ts:32`, `:33` · Regex · HOURS / STORE without `$` | `(.+)` is greedy and eats the rest anyway. |
 
 ## Step 0 gate proof (Nov 23)
 Throwaway `GateProbe.clampFloor` with a test that only checked the return type: **0.00%, exit 1** ("under breaking threshold 80"). With a full test, the `if (x < min) return min` version scored 75% (exit 1). `<`→`<=` is equivalent at the boundary, the kind of survivor this file records. Rewritten as `Math.min(max, Math.max(min, x))`: **100%, exit 0**. Probe deleted after the proof.
