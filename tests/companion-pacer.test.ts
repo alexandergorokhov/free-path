@@ -144,6 +144,7 @@ describe("lead and speed", () => {
     p.setRoute(straight(60));
     const first = p.update(0.1, at(0))!;
     expect(first.state).toBe("hurry");
+    expect(first.facePerson).toBe(false);
     expect(first.progressM).toBeCloseTo(START_LEAD_M + 0.25, 9);
     // Hurry until the spot (7 m) is 2 m away or less, i.e. until 5 m.
     let pose = first;
@@ -329,7 +330,7 @@ describe("rides: waits at the lift, rides with you", () => {
         { id: "a", floor: 1, x: 0, y: 0, kind: "lift", signCode: "t:a" },
         { id: "b", floor: 2, x: 0, y: 0, kind: "lift" },
         { id: "c", floor: 3, x: 0, y: 0, kind: "lift" },
-        { id: "d", floor: 3, x: 0, y: 20, kind: "place", label: "Top" },
+        { id: "d", floor: 3, x: 20, y: 0, kind: "place", label: "Top" },
       ],
       edges: [
         { from: "a", to: "b", kind: "lift", lengthM: 4, oneWay: false },
@@ -341,7 +342,7 @@ describe("rides: waits at the lift, rides with you", () => {
     const p = new CompanionPacer();
     p.setRoute(r);
     expect(p.pose!.floor).toBe(1);
-    expect(p.pose!.heading).toEqual({ x: 0, y: 1 });
+    expect(p.pose!.heading).toEqual({ x: 1, y: 0 });
     expect(p.update(DT, at(0, 1))!.state).toBe("waitAtRide");
     expect(p.update(DT, at(0, 2))!.floor).toBe(2);
     expect(p.pose!.state).toBe("waitAtRide");
@@ -349,6 +350,66 @@ describe("rides: waits at the lift, rides with you", () => {
     expect(pose.floor).toBe(3);
     expect(pose.jumped).toBe(true);
     expect(pose.state).toBe("hurry");
+  });
+});
+
+/** A chain of [id, floor, x, y] nodes; consecutive nodes on one floor walk, else ride a lift. */
+function chain(ns: Array<[string, number, number, number]>) {
+  return {
+    venue: { id: "c", name: "C" },
+    nodes: ns.map(([id, floor, x, y], i) => ({ id, floor, x, y, kind: i === ns.length - 1 ? "place" : "junction", label: i === ns.length - 1 ? "End" : undefined })),
+    edges: ns.slice(1).map(([id, floor], i) => {
+      const lift = floor !== ns[i][1];
+      return { from: ns[i][0], to: id, kind: lift ? "lift" : "walk", lengthM: lift ? 5 : undefined, oneWay: false };
+    }),
+  };
+}
+
+describe("stretches between rides", () => {
+  it("finds your stretch when a floor comes back later on the route", () => {
+    // floor 1 (0 → 10 m), lift, floor 2 (10 → 20 m), lift, floor 1 again (20 → 30 m).
+    const r = route(chain([["a", 1, 0, 0], ["a2", 1, 0, 10], ["b", 2, 0, 10], ["c", 2, 0, 20], ["d", 1, 0, 20], ["e", 1, 0, 30]]), "a", "e");
+    const p = new CompanionPacer();
+    p.setRoute(r, at(5, 1));
+    expect(p.pose!.progressM).toBe(6.5);
+    p.setRoute(r, at(25, 1));
+    expect(p.pose!.progressM).toBe(26.5);
+    expect(p.pose!.point).toEqual({ x: 0, y: 26.5 });
+    p.setRoute(r, at(15, 1)); // past the first floor-1 stretch: the later one
+    expect(p.pose!.progressM).toBe(20);
+    expect(p.pose!.point).toEqual({ x: 0, y: 20 });
+    expect(p.pose!.floor).toBe(1);
+    p.setRoute(r, at(15, 2));
+    expect(p.pose!.progressM).toBe(16.5);
+    expect(p.pose!.floor).toBe(2);
+  });
+
+  it("steps over a zero-length walk right after a lift, even on a frame with no time", () => {
+    const r = route(chain([["a", 1, 0, 0], ["a2", 1, 0, 10], ["b", 2, 0, 10], ["b2", 2, 0, 10], ["c", 2, 10, 10]]), "a", "c");
+    const p = new CompanionPacer();
+    p.setRoute(r, at(9, 1));
+    expect(p.update(DT, at(10, 1))!.state).toBe("waitAtRide");
+    const pose = p.update(0, at(10, 2))!;
+    expect(pose.jumped).toBe(true);
+    expect(pose.floor).toBe(2);
+    expect(pose.point).toEqual({ x: 0, y: 10 });
+    expect(pose.heading).toEqual({ x: 1, y: 0 });
+  });
+});
+
+describe("heading at a ride", () => {
+  it("faces the way it came, not the way out of the lift", () => {
+    const r = route(chain([["a", 1, 0, 0], ["b", 1, 0, 10], ["c", 2, 0, 10], ["d", 2, 10, 10]]), "a", "d");
+    const p = new CompanionPacer();
+    p.setRoute(r, at(9));
+    expect(p.pose!.heading).toEqual({ x: 0, y: 1 });
+  });
+  it("after two lifts in a row, still the way it came", () => {
+    const r = route(chain([["a", 1, 0, 0], ["b", 1, 0, 10], ["c", 2, 0, 10], ["d", 3, 0, 10], ["e", 3, 10, 10]]), "a", "e");
+    const p = new CompanionPacer();
+    p.setRoute(r, at(10, 2));
+    expect(p.pose!.floor).toBe(2);
+    expect(p.pose!.heading).toEqual({ x: 0, y: 1 });
   });
 });
 

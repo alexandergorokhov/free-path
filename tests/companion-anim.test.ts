@@ -34,6 +34,12 @@ describe("Shiba Inu clip table (suggested)", () => {
     for (const a of ALL_ANIMS) expect(SHIBA_CLIP_NAMES).toContain(SHIBA_CLIPS[a].clip);
   });
 
+  it("knows the 12 Shiba clips", () => {
+    expect(SHIBA_CLIP_NAMES).toEqual([
+      "Attack", "Death", "Eating", "Gallop", "Gallop_Jump", "Idle", "Idle_2", "Idle_2_HeadLow", "Idle_HitReact1", "Idle_HitReact2", "Jump_ToIdle", "Walk",
+    ]);
+  });
+
   it("maps to the clips named in the build plan; trick and happy play once, the rest loop", () => {
     expect(SHIBA_CLIPS).toEqual({
       idle: { clip: "Idle", loop: true },

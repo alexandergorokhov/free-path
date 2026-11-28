@@ -85,7 +85,7 @@ export class CompanionPacer {
   }
 
   /** A new route (start or re-route): restart on the new line just ahead of you, on your stretch. */
-  setRoute(route: OkRoute, person: PersonInput = { progressM: 0, floor: route.nodes[0].floor, arrived: false }): void {
+  setRoute(route: OkRoute, person?: PersonInput): void {
     const nodes = route.nodes;
     const last = nodes.length - 1;
     const cross = route.legs.map((_, i) => nodes[i].floor !== nodes[i + 1].floor);
@@ -95,8 +95,9 @@ export class CompanionPacer {
     const starts = [0];
     cross.forEach((c, i) => c && starts.push(i + 1));
     this.t = { nodes, cross, geo, cum, starts, last };
-    this.leg = this.stretchOf(person);
-    this.s = Math.max(cum[this.leg], Math.min(this.clamp(person.progressM) + START_LEAD_M, this.cap()));
+    const you = { progressM: person?.progressM ?? 0, floor: person?.floor ?? nodes[0].floor };
+    this.leg = this.stretchOf(you);
+    this.s = Math.max(cum[this.leg], Math.min(this.clamp(you.progressM) + START_LEAD_M, this.cap()));
     this.advance();
     this._state = "idle";
     this.trickDone = false;
@@ -117,7 +118,8 @@ export class CompanionPacer {
     const first = this.stretchOf(person);
     const goal = Math.min(t.cum[t.last], you + LEAD_M);
     const hurry = goal - this.s > HURRY_GAP_M;
-    let budget = Number.isFinite(dtS) && dtS > 0 ? dtS * (hurry ? HURRY_MPS : WALK_MPS) : 0;
+    // A zero, negative or NaN budget never moves it (the loop needs budget > 0); Infinity is ignored too.
+    let budget = Number.isFinite(dtS) ? dtS * (hurry ? HURRY_MPS : WALK_MPS) : 0;
     const from = this.s;
     for (;;) {
       // Ride with you: you are past the ride it stands at.
@@ -150,7 +152,7 @@ export class CompanionPacer {
   }
 
   /** First node of the stretch you are on: the first one on your floor that reaches your progress. */
-  private stretchOf(p: PersonInput): number {
+  private stretchOf(p: { progressM: number; floor: number }): number {
     const t = this.t!;
     const you = this.clamp(p.progressM);
     for (let k = 0; k < t.starts.length; k++) {
@@ -163,8 +165,8 @@ export class CompanionPacer {
   /** How far it may walk on its own: the start of the next ride, else the end. */
   private cap(): number {
     const t = this.t!;
-    for (let i = this.leg; i < t.last; i++) if (t.cross[i]) return t.cum[i];
-    return t.cum[t.last];
+    const ride = t.cross.indexOf(true, this.leg);
+    return t.cum[ride < 0 ? t.last : ride];
   }
 
   /** Step past finished walk legs; stops at a ride's start or the last node. */
@@ -180,13 +182,12 @@ export class CompanionPacer {
     return { x: (b.x - a.x) / t.geo[i], y: (b.y - a.y) / t.geo[i] };
   }
 
-  /** Its leg's direction; at a node or ride, the last walked leg's, else the next one's. */
+  /** Its leg's direction; at a node or ride, the last walked leg's, else the next one's (a route that starts with a ride). */
   private heading(): PlanPoint {
     const t = this.t!;
-    const walked = (i: number) => !t.cross[i] && t.geo[i] > 0;
-    if (this.leg < t.last && walked(this.leg)) return this.dir(this.leg);
-    for (let i = this.leg - 1; i >= 0; i--) if (walked(i)) return this.dir(i);
-    for (let i = this.leg + 1; i < t.last; i++) if (walked(i)) return this.dir(i);
+    // Rides have geo 0, so this also skips them.
+    for (let i = this.leg; i >= 0; i--) if (t.geo[i] > 0) return this.dir(i);
+    for (let i = this.leg; i < t.last; i++) if (t.geo[i] > 0) return this.dir(i);
     return { x: 0, y: 1 };
   }
 }
