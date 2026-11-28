@@ -2,8 +2,8 @@
 import { MapNode } from "./MapTypes";
 import { matchByVoice } from "./VoiceMatch";
 
-/** Voice heard this long after a clip ends is still treated as our own echo. */
-export const ECHO_TAIL_S = 0.5;
+/** Voice heard this long after a clip ends is still our own echo: ASR finalises ~0.9 s after speech stops (VoiceListener), plus margin. */
+export const ECHO_TAIL_S = 1.2;
 /** A bare place name ("coffee", "the cafe please") routes when the phrase has at most this many words and matches exactly (no typos: "stop" is not "shop"). */
 const BARE_MAX_WORDS = 3;
 
@@ -43,7 +43,7 @@ export class IntentRouter {
 
   /** One of our clips started playing for `durationS`. */
   clipStarted(nowS: number, durationS: number): void {
-    this.clipEndS = nowS + durationS;
+    this.clipEndS = Math.max(this.clipEndS, nowS + durationS);
   }
 
   /** The clip was stopped before its end. */
