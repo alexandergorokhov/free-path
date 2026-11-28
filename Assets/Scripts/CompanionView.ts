@@ -6,6 +6,8 @@ import {PlanFrame} from "./core/PlanFrame"
 /** Position smoothing (per second) so the dog glides instead of snapping each frame. */
 const FOLLOW_RATE = 8
 const TURN_RATE = 6
+/** Longest one-shot clip we use (Jump_ToIdle is about 1.33 s). */
+const ONE_SHOT_S = 1.4
 
 @component
 export class CompanionView extends BaseScriptComponent {
@@ -25,6 +27,8 @@ export class CompanionView extends BaseScriptComponent {
   private _anim: LogicalAnim | "" = ""
   private _visible = false
   private placed = false
+  /** A one-shot clip (trick, happy) plays to the end before another anim may start. */
+  private holdUntil = 0
 
   /** Read by LEAF. */
   get anim(): string {
@@ -84,6 +88,8 @@ export class CompanionView extends BaseScriptComponent {
   hide(): void {
     this._visible = false
     this.placed = false
+    this._anim = ""
+    this.holdUntil = 0
     if (this.model) this.model.enabled = false
     if (this.caption) this.caption.sceneObject.enabled = false
   }
@@ -131,12 +137,14 @@ export class CompanionView extends BaseScriptComponent {
   /** Caption bubble (one sentence at a time); empty hides it. */
   say(text: string): void {
     if (!this.caption) return
+    if (this.caption.text === text && this.caption.sceneObject.enabled === (text !== "" && this._visible)) return
     this.caption.text = text
     this.caption.sceneObject.enabled = text !== "" && this._visible
   }
 
   private play(anim: LogicalAnim): void {
     if (anim === this._anim || !this.player) return
+    if (getTime() < this.holdUntil) return
     this._anim = anim
     const {clip, loop} = SHIBA_CLIPS[anim]
     const c = this.player.getClip(clip)
@@ -145,5 +153,7 @@ export class CompanionView extends BaseScriptComponent {
     c.playbackMode = loop ? PlaybackMode.Loop : PlaybackMode.Single
     this.player.setClipEnabled(clip, true)
     this.player.playClipAt(clip, 0)
+    if (!loop) this.holdUntil = getTime() + ONE_SHOT_S
   }
 }
+

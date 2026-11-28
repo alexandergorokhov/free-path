@@ -47,10 +47,12 @@ export class CompanionScenario extends Scenario {
     await this.until("dog shown", () => dog.visible, 2000)
     expect(Math.abs(dog.feetY - trip.floorY!) < 1).toBe(true)
 
-    await this.pinch("DemoWalk")
+    // Standing still, the dog walks out to its lead (~7 m) on the line and stops there.
     await this.until("dog ahead", () => trip.companion.pose!.progressM - trip.cursor!.progressM > LEAD_M - 1, 8000)
     const gap = trip.companion.pose!.progressM - trip.cursor!.progressM
-    expect(gap <= 10.0001).toBe(true)
+    expect(gap <= LEAD_M + 0.0001).toBe(true)
+
+    await this.pinch("DemoWalk")
 
     // At the lift the dog waits for you instead of riding alone.
     await this.until("dog waits at the lift", () => trip.companion.state === "waitAtRide", 15000)

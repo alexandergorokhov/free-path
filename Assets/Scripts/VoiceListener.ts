@@ -69,7 +69,8 @@ export class VoiceListener {
     this.active = false
     this.stopping = true
     try {
-      this.asr?.stopTranscribing()
+      const done = this.asr?.stopTranscribing() as unknown as Promise<void> | undefined
+      if (done && typeof done.then === "function") done.then(undefined, (e) => print(`[Voice] stop failed (${e})`))
       print("[Voice] stopped")
     } catch (e) {
       print(`[Voice] stop failed (${e})`)

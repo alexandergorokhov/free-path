@@ -1,0 +1,53 @@
+- !<AssetImportMetadata/85a2cb99-0ed7-4944-b016-576019bc9087>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> b15994cc-a56e-4331-8ebe-e0851af68571
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> b15994cc-a56e-4331-8ebe-e0851af68571
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 43a634f0-bcee-404e-ba8e-2e6693e12e6e
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/43a634f0-bcee-404e-ba8e-2e6693e12e6e>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  ComponentUid: aeeaf031-832c-4aa6-9f22-7996d3a716d7
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    camera: false
+    itemPrefabs: false
+    itemSizeCm: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      itemPrefabs: !<reference.ObjectPrefab[]>
+        []
+      itemSizeCm: !<float> 18.000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject camera {"hint":"Camera (your head)"}'
+    - "// @input Asset.ObjectPrefab[] itemPrefabs {\"hint\":\"Item models; each prefab's name is the venue model key (mug, umbrella, …)\"}"
+    - '// @input float itemSizeCm = 18 {"hint":"Largest side of an item peek, in cm (models come in at very different sizes)"}'

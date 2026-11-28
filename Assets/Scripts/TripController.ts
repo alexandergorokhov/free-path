@@ -7,6 +7,24 @@ import {nearestNode, placesOf} from "./core/RouteModel"
 import {Command, IntentRouter} from "./core/IntentRouter"
 import {KeepAlive} from "./core/KeepAlive"
 import {VoiceListener} from "./VoiceListener"
+import {CompanionPacer, personOf} from "./core/CompanionPacer"
+import {ChatState} from "./core/CompanionAnim"
+import {CompanionView} from "./CompanionView"
+import {ChatAnswer, CompanionChat} from "./core/CompanionChat"
+import {PipState} from "./core/PipPrompt"
+import {NO_LLM, lensTimer} from "./ChatPorts"
+import {CueScheduler} from "./core/CueScheduler"
+import {Cue, GuideEvent, eventCue, lineCue} from "./core/CuePhrases"
+import {HEADS_UP_LABEL, ObstacleDecider, SimulatedHitSource} from "./core/ObstacleDecider"
+import {signedAngleDeg} from "./core/ViewMath"
+import {VoiceOut} from "./VoiceOut"
+import {validateVenue} from "./core/VenueValidator"
+import {DEMO_VENUE} from "./core/maps/demoVenue"
+import {ITEM_MODEL_KEYS, Venue} from "./core/VenueTypes"
+import {askStore, storeTargets} from "./core/StoreQuery"
+import {factLines, replyGuard} from "./core/FactGuard"
+import {StoreAsk} from "./core/IntentRouter"
+import {ItemPeek} from "./ItemPeek"
 import {Ahead, OkRoute, RouteCursor} from "./core/RouteCursor"
 import {PlanFrame} from "./core/PlanFrame"
 import {FloorLevel} from "./core/FloorLevel"
@@ -21,6 +39,10 @@ const FLOOR_SAMPLE_S = 0.2
 const DEMO_WALK_MPS = 2
 /** Ride notice + chime when the next ride is this close. */
 const RIDE_NOTICE_M = 5
+/** At most one off-route re-plan this often (seconds). */
+const REPLAN_MIN_S = 8
+/** Seconds each caption sentence stays up. */
+const CAPTION_S = 2.6
 /** Wait before restarting a dropped speech-to-text stream. */
 const VOICE_RETRY_S = 1
 
@@ -33,6 +55,10 @@ export class TripController extends BaseScriptComponent {
   @allowUndefined
   @hint("Chime for ride notices and arrival")
   chime: AudioTrackAsset
+  @input
+  @allowUndefined
+  @hint("Pre-made voice clips (Assets/Audio/voice); asset name = clip key")
+  voiceClips: AudioTrackAsset[]
 
   private map: VenueMap | null = null
   private _flow: TripFlow | null = null
@@ -52,6 +78,33 @@ export class TripController extends BaseScriptComponent {
   private listener: VoiceListener | null = null
   private _muted = false
   private _lastIntent = ""
+  private pacer = new CompanionPacer()
+  private dog: CompanionView | null = null
+  private chatState: ChatState = "idle"
+  private chat: CompanionChat | null = null
+  private _lastAnswer: ChatAnswer | null = null
+  private _answers = 0
+  private captionStop: (() => void) | null = null
+  private voice: VoiceOut | null = null
+  private guide = new CueScheduler()
+  private _guideOn = false
+  private guideEvents: GuideEvent[] = []
+  private repeatAsked = false
+  private _lastCue = ""
+  private obstacle = new ObstacleDecider()
+  /** Demo control "Fake obstacle" (labelled). World Query hits on Specs: not wired yet (NOTES day-1 #6). */
+  private fakeHits = new SimulatedHitSource()
+  private _headsUps = 0
+  private fakeObstacleUntil = 0
+  /** The floor you were last on (kept through "stop"). */
+  private youFloor: number | null = null
+  private lastReplanS = -1e9
+  private cardFloor: number | null = null
+  private venue: Venue | null = null
+  private peek: ItemPeek | null = null
+  private lastStoreId: string | null = null
+  private offerNode: string | null = null
+  private _lastStoreText = ""
 
   /** Read by LEAF scenarios; null if the map failed validation. */
   get flow(): TripFlow | null {
@@ -73,6 +126,41 @@ export class TripController extends BaseScriptComponent {
   get muted(): boolean {
     return this._muted
   }
+  /** Floor height in world cm once found (read by LEAF). */
+  get floorY(): number | null {
+    return this.frame === null || !this.floor.found ? null : this.frame.floorY
+  }
+  /** Last store answer text and the node "Take me there" would route to (read by LEAF). */
+  get lastStoreText(): string {
+    return this._lastStoreText
+  }
+  get offer(): string | null {
+    return this.offerNode
+  }
+  /** Voice guide state (read by LEAF). */
+  get guideOn(): boolean {
+    return this._guideOn
+  }
+  get lastCue(): string {
+    return this._lastCue
+  }
+  get headsUps(): number {
+    return this._headsUps
+  }
+  get voiceOut(): VoiceOut | null {
+    return this.voice
+  }
+  /** Last chat answer and how many answers so far (read by LEAF). */
+  get lastAnswer(): ChatAnswer | null {
+    return this._lastAnswer
+  }
+  get answers(): number {
+    return this._answers
+  }
+  /** The companion pacer (read by LEAF). */
+  get companion(): CompanionPacer {
+    return this.pacer
+  }
   /** Where the trip thinks you are (plan metres), or null. */
   get you(): P2 | null {
     return this.frame === null ? null : this.position()
@@ -86,6 +174,23 @@ export class TripController extends BaseScriptComponent {
     }
     this.map = checked.map
     this._flow = new TripFlow(checked.map)
+    const vv = validateVenue(DEMO_VENUE, checked.map, ITEM_MODEL_KEYS)
+    if (vv.ok) this.venue = vv.venue
+    else print(`[Trip] venue rejected: ${(vv as {errors: string[]}).errors.join("; ")}`)
+    // Live chat needs RSG on Specs; preview and no-network answer offline (canned lines, labelled).
+    this.chat = new CompanionChat({
+      port: NO_LLM,
+      timer: lensTimer(this),
+      places: placesOf(checked.map),
+      offline: true,
+      onState: (st) => (this.chatState = st),
+    })
+    this.voice = new VoiceOut(
+      this.sceneObject,
+      this.voiceClips ?? [],
+      (sec) => this.router.clipStarted(getTime(), sec),
+      () => this.router.clipStopped(getTime()),
+    )
     if (this.chime) {
       this.audio = this.sceneObject.createComponent("Component.AudioComponent") as AudioComponent
       this.audio.audioTrack = this.chime
@@ -106,6 +211,9 @@ export class TripController extends BaseScriptComponent {
     this.sign = this.findChild<YouAreHereSign>(YouAreHereSign.getTypeName() as unknown as string)
     this.panel = this.findChild<TripPanelUI>(TripPanelUI.getTypeName() as unknown as string)
     this.view = this.findChild<RouteView>(RouteView.getTypeName() as unknown as string)
+    this.dog = this.findChild<CompanionView>(CompanionView.getTypeName() as unknown as string)
+    this.peek = this.findChild<ItemPeek>(ItemPeek.getTypeName() as unknown as string)
+    if (!this.dog) print("[Trip] no CompanionView child: companion off")
     if (!this.sign || !this.panel || !this.view) {
       print("[Trip] missing YouAreHereSign, TripPanelUI or RouteView child")
       return
@@ -117,6 +225,9 @@ export class TripController extends BaseScriptComponent {
     this.panel.onDemoWalk.add(() => this.onDemoWalk())
     this.panel.onLiftOut.add(() => this.onLiftOut())
     this.panel.onTyped.add((text) => this.onHeard(text, "typed"))
+    this.panel.onVoiceGuide.add(() => this.onVoiceGuide())
+    this.panel.onFakeObstacle.add(() => this.onFakeObstacle())
+    this.panel.onTakeMeThere.add(() => this.takeMeThere())
     this.startVoice()
     // Hide the panel one frame later, after every UI Kit element has run its OnStart init.
     const once = this.createEvent("UpdateEvent")
@@ -151,7 +262,7 @@ export class TripController extends BaseScriptComponent {
       panel.setStatus(mode === "stepFree" ? "Step-free: lifts and ramps only. Pick a place." : "Pick a place.")
       panel.showSection("places")
     } else {
-      this.startRoute()
+      this.routeFromHere("")
     }
   }
 
@@ -159,7 +270,14 @@ export class TripController extends BaseScriptComponent {
     const flow = this._flow!
     const r = flow.choosePlace(id)
     print(`[Trip] place ${id}: ${r.ok ? flow.step : (r as {error: string}).error}`)
-    if (r.ok) this.startRoute()
+    if (r.ok) this.routeFromHere("")
+  }
+
+  /** After a scan the route starts at the sign; later (after "stop") it re-plans from the node nearest to you. */
+  private routeFromHere(reason: string): void {
+    const here = this.frame !== null ? this.hereNode() : null
+    if (here !== null && this._flow!.replanFrom(here.id).ok) this.useRoute(reason)
+    else this.startRoute()
   }
 
   /** A new route from the scanned sign: you stand at its node, facing your gaze. */
@@ -183,16 +301,26 @@ export class TripController extends BaseScriptComponent {
     const route = flow.route!
     const panel = this.panel!
     this.chimedFor = ""
+    this.guideEvents = []
+    this.guide.reset()
+    if (reason !== "") this.guideEvents.push("rerouted")
+    if (reason.indexOf("out of service") >= 0) this.guideEvents.push("liftOutOfService")
     if (route.ok) {
       this._cursor = new RouteCursor(route as OkRoute)
+      this.pacer.setRoute(route as OkRoute)
       if (this.simPos !== null) this.simPos = {x: flow.start!.x, y: flow.start!.y}
       const via = route.legs.find((l) => l.kind !== "walk")?.kind
       panel.setStatus(`${reason}${flow.destination!.label}${via ? ` · via ${via}` : ""}`)
       panel.showSection("trip")
+      if (!this._guideOn) this.speak(lineCue(reason === "" ? "pip_lets_go" : "pip_new_way"))
       print(`[Trip] route ${route.nodes.map((n) => n.id).join(" > ")} (${route.lengthM.toFixed(1)} m)`)
     } else {
       this._cursor = null
+      this.pacer.clear()
+      this.dog?.hide()
       this.view!.hide()
+      this.guideEvents = []
+      if (this._guideOn) this.speak(eventCue("noRoute"))
       const none = route as {reason: string; askStaff: {label?: string} | null}
       panel.setStatus(`${reason}No ${flow.mode === "stepFree" ? "step-free " : ""}way found. Please ask staff at the ${none.askStaff?.label ?? "information desk"}.`)
       panel.setTrip("", "", "", this.liftLabel(), "")
@@ -201,8 +329,28 @@ export class TripController extends BaseScriptComponent {
     }
   }
 
-  private endTrip(): void {
+  /** "stop": guidance off, but keep where you are (frame, floor, demo position) for the next route. */
+  private stopGuidance(): void {
     this._cursor = null
+    this.guide.reset()
+    this.guideEvents = []
+    this.voice?.stop()
+    this.pacer.clear()
+    this.dog?.hide()
+    this._demoWalk = false
+    this.view?.hide()
+  }
+
+  /** A new scan: everything resets. */
+  private endTrip(): void {
+    this.youFloor = null
+    this.cardFloor = null
+    this._cursor = null
+    this.guide.reset()
+    this.guideEvents = []
+    this.voice?.stop()
+    this.pacer.clear()
+    this.dog?.hide()
     this.frame = null
     this._demoWalk = false
     this.simPos = null
@@ -241,7 +389,8 @@ export class TripController extends BaseScriptComponent {
     const flow = this._flow
     const panel = this.panel
     if (!flow || !panel || !this.map) return
-    const intent = this.router.handle(text, placesOf(this.map), {source, nowS: getTime()})
+    const targets = this.venue ? placesOf(this.map).concat(storeTargets(this.venue, this.map)) : placesOf(this.map)
+    const intent = this.router.handle(text, targets, {source, nowS: getTime()})
     this._lastIntent = intent.kind
     print(`[Trip] heard (${source}) "${text}" → ${intent.kind}`)
     switch (intent.kind) {
@@ -251,13 +400,17 @@ export class TripController extends BaseScriptComponent {
         this.goTo(intent.place)
         return
       case "route-unknown":
+        if (/^(there|that one|that store|it)$/.test(intent.heard) && this.offerNode !== null) {
+          this.takeMeThere()
+          return
+        }
         panel.setStatus(`No "${intent.heard}" here. Try ${placesOf(this.map).map((p) => p.label).join(", ")}.`)
         return
       case "store":
-        panel.setStatus(`Store questions are not ready yet ("${intent.query}").`)
+        this.onStoreQuestion(text, intent.query, intent.ask)
         return
       case "chat":
-        panel.setStatus(`Chat is not ready yet. Try "Take me to the cafe".`)
+        this.askPip(text)
         return
       case "command":
         this.onCommand(intent.command)
@@ -269,7 +422,6 @@ export class TripController extends BaseScriptComponent {
   private goTo(place: MapNode): void {
     const flow = this._flow!
     const panel = this.panel!
-    const here = this.frame !== null ? this.hereNode() : null
     const r = flow.wantPlace(place.id)
     if (!r.ok) {
       panel.setStatus("Scan the sign first, then say where to.")
@@ -280,16 +432,20 @@ export class TripController extends BaseScriptComponent {
       panel.showSection("mode")
       return
     }
-    if (here !== null && flow.replanFrom(here.id).ok) this.useRoute("Now to ")
-    else this.startRoute()
+    this.routeFromHere(this._cursor !== null ? "Now to " : "")
   }
 
   private onCommand(command: Command): void {
     const flow = this._flow!
     const panel = this.panel!
     if (command === "stop") {
+      this.chat?.cancel()
+      this.showCaption([])
+      this.peek?.clear()
+      this.offerNode = null
+      this.panel?.setOffer(false)
       if (!flow.cancel().ok) return
-      this.endTrip()
+      this.stopGuidance()
       if (flow.step === "pickPlace") {
         panel.setStatus("Stopped. Pick a place, or say where to.")
         panel.showSection("places")
@@ -298,11 +454,163 @@ export class TripController extends BaseScriptComponent {
         panel.showSection("mode")
       }
     } else if (command === "repeat") {
-      if (panel.nextStep !== "") panel.setStatus(`Next: ${panel.nextStep}`)
+      if (this._guideOn) this.repeatAsked = true
+      else if (panel.nextStep !== "") panel.setStatus(`Next: ${panel.nextStep}`)
     } else {
       this._muted = !this._muted
+      if (this.voice) {
+        this.voice.muted = this._muted
+        if (this._muted) this.voice.stop()
+      }
       panel.setStatus(this._muted ? `Sounds off. Say "mute" again to turn them on.` : "Sounds on.")
     }
+  }
+
+  /** A store question: facts and the template answer come from core; Pip may only rephrase them (FactGuard). */
+  private onStoreQuestion(text: string, query: string, ask: StoreAsk | undefined): void {
+    const venue = this.venue
+    const panel = this.panel!
+    if (!venue) {
+      panel.setStatus("Store data is not loaded.")
+      return
+    }
+    const d = new Date()
+    const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`)
+    const now = {day: d.getDay(), minutes: d.getHours() * 60 + d.getMinutes(), date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`}
+    const a = askStore(venue, {query, ask}, now, {lastStoreId: this.lastStoreId ?? undefined})
+    this.lastStoreId = a.storeId ?? this.lastStoreId
+    this.offerNode = a.offerRoute ? a.entranceNode : null
+    panel.setOffer(this.offerNode !== null)
+    this._lastStoreText = a.text
+    panel.setStatus(a.text)
+    this.peek?.show(a.model, a.deal ? {text: a.deal.text, sponsored: a.deal.sponsored} : null)
+    print(`[Trip] store "${query}" → ${a.found ? a.storeId : "not found"}`)
+    this.chat?.rephrase(text, factLines(a.facts), a.text, replyGuard(a.facts, venue), this.pipState()).then((r) => {
+      if (r.kind !== "answer") return
+      this._lastStoreText = r.text
+      panel.setStatus(r.text)
+      this.showCaption(r.sentences)
+    })
+  }
+
+  private takeMeThere(): void {
+    const node = this.offerNode
+    if (node === null || !this.map) return
+    const shop = this.map.nodes.find((n) => n.id === node)
+    if (!shop) return
+    this.offerNode = null
+    this.panel?.setOffer(false)
+    this.peek?.clear()
+    this.goTo(shop)
+  }
+
+  /** What Pip knows right now (plain data; Pip never decides routes). */
+  private pipState(): PipState {
+    const flow = this._flow!
+    const st: PipState = {stepFree: flow.mode === "stepFree"}
+    if (flow.start) st.here = flow.start.label ?? flow.start.id
+    if (flow.destination) st.destination = flow.destination.label ?? flow.destination.id
+    if (this._cursor && this._cursor.status !== "arrived") st.nextTurn = describeAhead(this._cursor.next())
+    return st
+  }
+
+  private askPip(text: string): void {
+    const chat = this.chat
+    if (!chat) return
+    chat.ask(text, this.pipState()).then((r) => {
+      if (r.kind === "not-chat") return
+      if (r.kind === "cancelled") return
+      this._lastAnswer = r
+      this._answers++
+      const canned = r.source !== "llm"
+      this.panel?.setStatus(`Pip: ${r.text}${canned ? "  (offline reply · live chat on Specs)" : ""}`)
+      this.showCaption(r.sentences)
+    })
+  }
+
+  /** Shows sentences one at a time in the dog's bubble, then tells chat Pip is done talking. */
+  private showCaption(sentences: string[]): void {
+    if (this.captionStop) this.captionStop()
+    this.captionStop = null
+    if (sentences.length === 0) {
+      this.dog?.say("")
+      return
+    }
+    const timer = lensTimer(this)
+    let i = 0
+    const next = () => {
+      if (i >= sentences.length) {
+        this.dog?.say("")
+        this.chat?.doneTalking()
+        this.captionStop = null
+        return
+      }
+      this.dog?.say(sentences[i++])
+      this.captionStop = timer.after(CAPTION_S * 1000, next)
+    }
+    next()
+  }
+
+  // ---- voice guide and obstacle heads-up ---------------------------------
+
+  private onVoiceGuide(): void {
+    this._guideOn = !this._guideOn
+    this.guide.reset()
+    if (this._guideOn && this.listener && this.keepAlive.gaveUp) {
+      this.keepAlive.reset()
+      this.listener.start()
+      this.panel?.setVoiceNote(`Say "Take me to ...", or type`)
+    }
+    if (this.view) this.view.threadOnly = this._guideOn
+    this.panel?.setGuideLabel(this._guideOn ? "Guide off" : "Voice guide")
+    this.speak(lineCue(this._guideOn ? "voice_guide_on" : "voice_guide_off"))
+    print(`[Trip] voice guide ${this._guideOn ? "on" : "off"}`)
+  }
+
+  /** Demo control: a simulated obstacle 0.8 m ahead for 1.5 s (labelled; World Query hits are Specs-only). */
+  private onFakeObstacle(): void {
+    this.fakeHits.set(0.8)
+    this.fakeObstacleUntil = getTime() + 1.5
+  }
+
+  private tickGuide(cursor: RouteCursor, you: P2, heading: P2, now: number): void {
+    if (this.fakeObstacleUntil > 0 && now > this.fakeObstacleUntil) {
+      this.fakeHits.set(null)
+      this.fakeObstacleUntil = 0
+    }
+    const reading = this.obstacle.tick(this.fakeHits, now)
+    if (reading && reading.warn) {
+      this._headsUps++
+      this.panel?.setStatus(`Something ahead. ${HEADS_UP_LABEL}`)
+      if (this._guideOn) this.guideEvents.push("obstacle")
+      else this.speak(eventCue("obstacle"))
+      print(`[Trip] heads-up: nearest ${reading.nearestM} m`)
+    }
+    if (!this._guideOn) {
+      this.guideEvents = []
+      return
+    }
+    const ahead = cursor.sliceAhead(2)
+    const end = ahead[ahead.length - 1]
+    const dir = {x: end.x - you.x, y: end.y - you.y}
+    const pathAngleDeg = Math.hypot(dir.x, dir.y) > 0.2 ? signedAngleDeg(heading, dir) : null
+    const cue = this.guide.tick({
+      nowS: now,
+      ahead: cursor.status === "arrived" ? null : cursor.next(),
+      status: cursor.status,
+      pathAngleDeg,
+      playing: (this.voice !== null && this.voice.playing) || (this.audio !== null && this.audio.isPlaying()),
+      repeat: this.repeatAsked,
+      events: this.guideEvents,
+    })
+    this.guideEvents = []
+    this.repeatAsked = false
+    if (cue) this.speak(cue)
+  }
+
+  private speak(cue: Cue): void {
+    if (!this.voice) return
+    if (this.voice.say(cue.keys, cue.caption)) this._lastCue = cue.caption
   }
 
   // ---- buttons -----------------------------------------------------------
@@ -362,6 +670,7 @@ export class TripController extends BaseScriptComponent {
         if (this.floor.add(camPos.y - EYE_HEIGHT_CM)) frame.floorY = this.floor.y!
       }
       this.view.hide()
+      this.dog?.hide()
       this.panel.setTrip("Finding the floor…", "Preview stand-in: floor = 1.5 m below your eyes", "", this.liftLabel(), "")
       return
     }
@@ -372,8 +681,16 @@ export class TripController extends BaseScriptComponent {
     }
     const you = this.position()
     const status = cursor.update(you, now)
+    this.youFloor = cursor.floor
+    if (this.cardFloor !== null && this.cardFloor !== cursor.floor) {
+      // New floor (after a ride): find its height again before drawing on it.
+      this.floor.reset()
+      this.lastFloorSample = -1
+    }
+    this.cardFloor = cursor.floor
 
-    if (status === "offRoute") {
+    if (status === "offRoute" && now - this.lastReplanS >= REPLAN_MIN_S) {
+      this.lastReplanS = now
       const from = nearestNode(this.map!, cursor.floor, you, new Set(flow.outOfService))
       if (from !== null && flow.replanFrom(from.id).ok) {
         print(`[Trip] off route, re-plan from ${from.id}`)
@@ -384,6 +701,13 @@ export class TripController extends BaseScriptComponent {
 
     const look = cam.getWorldRotation().multiplyVec3(new vec3(0, 0, -1))
     this.view.render(frame, cursor, you, frame.dirToPlan({x: look.x, y: look.y, z: look.z}))
+    const pose = this.pacer.update(getDeltaTime(), personOf(cursor))
+    if (pose && this.dog) {
+      this.dog.render(frame, pose, this.chatState)
+      // A chat caption owns the bubble while it runs; otherwise it shows the voice line being spoken.
+      if (this.captionStop === null) this.dog.say(this.voice ? this.voice.caption : "")
+    }
+    this.tickGuide(cursor, you, frame.dirToPlan({x: look.x, y: look.y, z: look.z}), now)
     this.updateCard(cursor)
   }
 
@@ -395,6 +719,7 @@ export class TripController extends BaseScriptComponent {
         this.chimedFor = "arrived"
         this._demoWalk = false
         this.playChime()
+        if (!this._guideOn) this.speak(lineCue("pip_here"))
         panel.setStatus(`You've arrived: ${dest.label ?? dest.id}`)
         print(`[Trip] arrived at ${dest.id}`)
       }
@@ -427,14 +752,17 @@ export class TripController extends BaseScriptComponent {
   /** The map node nearest to you on your current floor. */
   private hereNode(): MapNode | null {
     if (!this.map || !this.frame) return null
-    const floor = this._cursor?.floor ?? this._flow!.start!.floor
+    const floor = this._cursor?.floor ?? this.youFloor ?? this._flow!.start!.floor
     return nearestNode(this.map, floor, this.position(), new Set(this._flow!.outOfService))
   }
 
   private nextLift(): MapNode | null {
     const route = this._flow!.route
     if (!route || !route.ok) return null
-    const leg = route.legs.find((l) => l.kind === "lift")
+    // Only a lift that starts on your floor is still ahead of you.
+    const floor = this._cursor?.floor ?? this.youFloor ?? this._flow!.start!.floor
+    const onFloor = (id: string) => route.nodes.find((n) => n.id === id)?.floor === floor
+    const leg = route.legs.find((l) => l.kind === "lift" && onFloor(l.from))
     return leg ? route.nodes.find((n) => n.id === leg.from) ?? null : null
   }
 

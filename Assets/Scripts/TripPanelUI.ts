@@ -56,6 +56,28 @@ export class TripPanelUI extends BaseScriptComponent {
   private _onDemoWalk = new Event<void>()
   private _onLiftOut = new Event<void>()
   private _onTyped = new Event<string>()
+  private _onVoiceGuide = new Event<void>()
+  private _onTakeMeThere = new Event<void>()
+  private takeBtn!: SceneObject
+  get onTakeMeThere(): PublicApi<void> {
+    return this._onTakeMeThere.publicApi()
+  }
+  /** Shows or hides the "Take me there" button under the typed box. */
+  setOffer(on: boolean): void {
+    this.takeBtn.enabled = on
+    this.contentFlex.refreshChildren()
+  }
+  private _onFakeObstacle = new Event<void>()
+  private guideLabel!: Text
+  get onVoiceGuide(): PublicApi<void> {
+    return this._onVoiceGuide.publicApi()
+  }
+  get onFakeObstacle(): PublicApi<void> {
+    return this._onFakeObstacle.publicApi()
+  }
+  setGuideLabel(text: string): void {
+    this.guideLabel.text = text
+  }
   private askCol!: SceneObject
   private typedBox!: TextInputField
   private voiceNote!: Text
@@ -211,7 +233,21 @@ export class TripPanelUI extends BaseScriptComponent {
     this.rideLabel = this.buttonLabel(this.addButton(row, "Ride", "—", third, 3.4, () => this._onRide.invoke()))
     this.walkLabel = this.buttonLabel(this.addButton(row, "DemoWalk", "Demo walk", third, 3.4, () => this._onDemoWalk.invoke()))
     this.liftLabel = this.buttonLabel(this.addButton(row, "LiftOut", "—", third, 3.4, () => this._onLiftOut.invoke()))
-    const note = this.addColumnText(this.tripCol, "Preview stand-ins: Ride, Demo walk, Lift out", "Caption", 1.6)
+    const row2 = global.scene.createSceneObject("TripButtons2")
+    row2.setParent(this.tripCol)
+    const row2Flex = row2.createComponent(FlexLayout.getTypeName()) as FlexLayout
+    row2Flex.direction = FlexDirection.Row
+    row2Flex.justifyContent = FlexJustify.SpaceBetween
+    row2Flex.alignItems = FlexAlign.Center
+    row2Flex.width = this.panelWidth - 4
+    row2Flex.height = 3.6
+    const row2Item = row2.createComponent(FlexItem.getTypeName()) as FlexItem
+    row2Item.overrideHeight = 3.6
+    row2Item.overrideWidth = this.panelWidth - 4
+    const half2 = (this.panelWidth - 4 - 1) / 2
+    this.guideLabel = this.buttonLabel(this.addButton(row2, "VoiceGuide", "Voice guide", half2, 3.4, () => this._onVoiceGuide.invoke()))
+    this.addButton(row2, "FakeObstacle", "Fake obstacle", half2, 3.4, () => this._onFakeObstacle.invoke())
+    const note = this.addColumnText(this.tripCol, "Preview stand-ins: Ride, Demo walk, Lift out, Fake obstacle", "Caption", 1.6)
     note.size = note.size * 0.7
     note.textFill.color = new vec4(1, 0.85, 0.4, 1)
 
@@ -255,6 +291,8 @@ export class TripPanelUI extends BaseScriptComponent {
     boxItem.overrideHeight = 3.4
     this.addButton(row, "TypedGo", "Go", goW, 3.4, () => this.submitTyped())
 
+    this.takeBtn = this.addButton(this.askCol, "TakeMeThere", "Take me there", this.panelWidth - 4, 3.4, () => this._onTakeMeThere.invoke())
+    this.takeBtn.enabled = false
     this.voiceNote = this.addColumnText(this.askCol, "", "Caption", 1.6)
     this.voiceNote.size = this.voiceNote.size * 0.7
     this.voiceNote.textFill.color = new vec4(1, 0.85, 0.4, 1)

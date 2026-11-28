@@ -40,6 +40,8 @@ export class RouteView extends BaseScriptComponent {
   /** Read by LEAF. */
   threadVisible = false
   chevronSpanM = 0
+  /** Voice-guide mode: thread only (no chevrons, no arrow). */
+  threadOnly = false
   chevronCount = 0
   arrowSide: "left" | "right" | null = null
 
@@ -101,6 +103,15 @@ export class RouteView extends BaseScriptComponent {
     }
     this.threadVisible = this.thread.sceneObject.enabled
 
+    if (this.threadOnly) {
+      this.chevrons.sceneObject.enabled = false
+      this.chevronCount = 0
+      this.chevronSpanM = 0
+      this.chevronKey = ""
+      this.arrowSide = null
+      this.arrowObj.enabled = false
+      return
+    }
     const ahead = cursor.status === "arrived" ? [] : cursor.sliceAhead()
     const cKey = `${tKey}|${ahead.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(";")}`
     if (cKey !== this.chevronKey) {

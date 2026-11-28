@@ -1,0 +1,52 @@
+- !<AssetImportMetadata/61e97971-bea7-4064-b718-cf4e5f3bbc3e>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> caaba75b-67c6-490e-a591-6c2ddbcb4967
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> caaba75b-67c6-490e-a591-6c2ddbcb4967
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> b10a3dff-2766-496a-bb3c-c1794e4b256b
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/b10a3dff-2766-496a-bb3c-c1794e4b256b>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  ComponentUid: 6e8a3942-05f2-4584-9047-35b743004d12
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    camera: false
+    caption: false
+    modelScale: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      modelScale: !<float> 1.000000
+      caption: !<reference.Text> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject camera {"hint":"Camera (your head): the dog turns toward you when it waits or talks"}'
+    - "// @input float modelScale = 1 {\"hint\":\"Uniform scale of the dog model (the GLB's units)\"}"
+    - '// @input Component.Text caption {"hint":"Caption text above the dog (optional)"}'

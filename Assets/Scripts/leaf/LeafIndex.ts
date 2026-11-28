@@ -7,6 +7,10 @@ import {RouteFloorScenario} from "./RouteFloorScenario"
 import {RouteRideArriveScenario} from "./RouteRideArriveScenario"
 import {LiftOutScenario} from "./LiftOutScenario"
 import {TypedBoxRouteScenario} from "./TypedBoxRouteScenario"
+import {CompanionScenario} from "./CompanionScenario"
+import {ChatScenario} from "./ChatScenario"
+import {VoiceGuideScenario} from "./VoiceGuideScenario"
+import {StoreAskScenario} from "./StoreAskScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -18,5 +22,9 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "route-ride-arrive", typename: RouteRideArriveScenario.getTypeName()},
     {id: "lift-out", typename: LiftOutScenario.getTypeName()},
     {id: "typed-box-route", typename: TypedBoxRouteScenario.getTypeName()},
+    {id: "companion", typename: CompanionScenario.getTypeName()},
+    {id: "chat", typename: ChatScenario.getTypeName()},
+    {id: "voice-guide", typename: VoiceGuideScenario.getTypeName()},
+    {id: "store-ask", typename: StoreAskScenario.getTypeName()},
   ]
 }

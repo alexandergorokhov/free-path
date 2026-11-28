@@ -30,6 +30,7 @@
   ScriptInputsHidden:
     camera: false
     chime: false
+    voiceClips: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -41,9 +42,12 @@
   DefaultScriptInputs:
     - camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       chime: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      voiceClips: !<reference.AudioTrackAsset[]>
+        []
   ScriptTypes:
     -
       {}
   InputLines:
     - '// @input SceneObject camera {"hint":"Camera (your head): position and gaze feed the route"}'
     - '// @input Asset.AudioTrackAsset chime {"hint":"Chime for ride notices and arrival"}'
+    - '// @input Asset.AudioTrackAsset[] voiceClips {"hint":"Pre-made voice clips (Assets/Audio/voice); asset name = clip key"}'
