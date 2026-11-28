@@ -152,15 +152,26 @@ describe("RouteCursor on the L-shape (walk s → Cafe)", () => {
   });
 
   it("does not snap onto a later leg it has not reached", () => {
-    // U-turn: n0(0,0) → n1(0,10) → n2(2,10) → n3(2,0). (1.6, 1) is nearer the last leg.
-    const c = cursor(line([[0, 0], [0, 10], [2, 10], [2, 0]]), "n0", "n3");
+    // U-turn: n0(0,0) → n1(0,10) → n2(8,10) → n3(8,-10). (6, 1) is nearer the last leg.
+    const c = cursor(line([[0, 0], [0, 10], [8, 10], [8, -10]]), "n0", "n3");
     c.update({ x: 0, y: 1 }, 0);
-    c.update({ x: 1.6, y: 1 }, 1);
+    c.update({ x: 6, y: 1 }, 1);
     expect(c.progressM).toBeCloseTo(1, 6);
+    expect(c.offByM).toBeCloseTo(6, 6);
     c.update({ x: 0, y: 9 }, 2);
-    c.update({ x: 1, y: 10 }, 3);
-    c.update({ x: 2, y: 5 }, 4);
-    expect(c.progressM).toBeCloseTo(17, 6);
+    c.update({ x: 4, y: 10 }, 3);
+    c.update({ x: 8, y: 5 }, 4);
+    expect(c.progressM).toBeCloseTo(23, 6);
+  });
+});
+
+describe("RouteCursor edge cases", () => {
+  it("walks over a zero-length leg (two nodes on one spot)", () => {
+    const c = cursor(line([[0, 0], [0, 5], [0, 5], [0, 10]]), "n0", "n3");
+    c.update({ x: 0, y: 4 }, 0);
+    c.update({ x: 0, y: 8 }, 1);
+    expect(c.progressM).toBeCloseTo(8, 6);
+    expect(Number.isNaN(c.offByM)).toBe(false);
   });
 });
 
