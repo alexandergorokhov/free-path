@@ -523,7 +523,7 @@ export class TripController extends BaseScriptComponent {
       this._lastAnswer = r
       this._answers++
       const canned = r.source !== "llm"
-      this.panel?.setStatus(`Pip: ${r.text}${canned ? "  (offline reply · live chat on Specs)" : ""}`)
+      this.panel?.setStatus(`Pip: ${r.text}${canned ? "  (offline reply)" : ""}`)
       this.showCaption(r.sentences)
     })
   }

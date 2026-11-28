@@ -1,4 +1,4 @@
-// Owns: LEAF check of chatting with Pip in preview: a chat phrase gets a canned (offline) reply labelled "live chat on Specs", shown in the dog's caption; a route phrase never becomes chat.  Talks to: the scene through SIK interactables and the UI Kit text field (text set as if typed); TripController, TripPanelUI, CompanionView (read only).  Must not: call TripController methods.
+// Owns: LEAF check of chatting with Pip in preview: a chat phrase gets a canned (offline) reply labelled "offline reply", shown in the dog's caption; a route phrase never becomes chat.  Talks to: the scene through SIK interactables and the UI Kit text field (text set as if typed); TripController, TripPanelUI, CompanionView (read only).  Must not: call TripController methods.
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
@@ -50,7 +50,7 @@ export class ChatScenario extends Scenario {
     expect(trip.lastIntent).toBe("chat")
     await this.until("Pip answers", () => trip.answers === before + 1, 2000)
     expect(trip.lastAnswer!.source).toBe("offline")
-    expect(panel.status.indexOf("live chat on Specs") >= 0).toBe(true)
+    expect(panel.status.indexOf("(offline reply)") >= 0).toBe(true)
     await sleep(100)
     expect(dog.captionText).toBe(trip.lastAnswer!.sentences[0])
 
