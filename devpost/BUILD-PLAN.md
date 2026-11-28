@@ -255,20 +255,19 @@ Captions on, honest "Specs only" labels, no music with rights issues.
 
 ---
 
-## 8. Order and dates
+## 8. Order
 
-| Dates | Work |
+Dates removed Nov 28: Steps 4–9 are done in one pass, in this order (CLAD-HANDOFF build order).
+
+| Order | Work |
 |---|---|
-| Nov 23 | Alex: fresh 5.23.2 project. Step 0 (plan-lens, test + Stryker setup, day-1 checks) · B1–B3 |
-| Nov 24–25 | 1a Floor route + B4, B6, B7 |
-| **Nov 26** | 1b Voice in / typed box + IntentRouter · B8–B9 companion + model (timebox). **Checkpoint:** scan → route → companion in preview, else cut all Stretch |
-| Nov 27 | 2 Store data + StoreQuery + FactGuard + item peeks list |
-| Nov 28 | 3 Companion chat (LlmPort, offline, proxy) + anims tied to state |
-| Nov 29 | 4a Step-free + lift re-route · 4b Voice guide (clips) |
-| Nov 30 | Buffer · Stretch in cut order if Must is green · item peek models |
-| Dec 1 | 6 Polish: clips, demo controls, LEAF N of N, push repo **public** |
-| Dec 2 | **Freeze**: full Stryker run, CREDITS, README, MCP-LOG |
-| Dec 3–5 | Rehearse story, record preview, edit video (public YouTube, < 3 min) |
+| 0–3 | Setup, baseline B1–B3, floor route (1a), voice in (1b): **done** |
+| 4 | Companion B8–B9 + model |
+| 5 | Commercial: venue data, StoreQuery, FactGuard, item peeks (§ 2) |
+| 6 | Fun: companion chat, LlmPort, offline answers (§ 3) |
+| 7 | Accessibility: voice-only guide (clips), obstacle heads-up (§ 4) |
+| 8 | Polish: clips, demo controls, LEAF N of N, Stryker report (§ 6) |
+| 9 | Freeze: README, CREDITS, MCP-LOG; Alex reviews and pushes |
 
 Cut order if late: Stretch list (4c first) → robot (keep dog) → item peeks beyond 6 → spoken LLM replies (keep captions). Never cut: tests, Stryker gate, plan-lens docs, disclosure.
 
