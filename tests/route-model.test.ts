@@ -1,10 +1,10 @@
 // Owns: tests for RouteModel (Dijkstra, Walk / Step-Free).  Talks to: RouteModel, MapValidator, fixtures, demo map.  Must not: touch Lens.
 import { describe, expect, it } from "vitest";
 import { validateMap } from "../Assets/Scripts/core/MapValidator";
-import { findRoute, placesOf, nodeForSign } from "../Assets/Scripts/core/RouteModel";
+import { findRoute, placesOf, nodeForSign, nearestNode } from "../Assets/Scripts/core/RouteModel";
 import { DEMO_MALL } from "../Assets/Scripts/core/maps/demoMall";
 import type { VenueMap } from "../Assets/Scripts/core/MapTypes";
-import { base } from "./fixtures/maps";
+import { base, lShape } from "./fixtures/maps";
 
 function load(raw: unknown): VenueMap {
   const r = validateMap(raw);
@@ -196,5 +196,64 @@ describe("nodeForSign / placesOf", () => {
     m.edges.push({ from: "a", to: "z", kind: "walk" });
     m.edges.push({ from: "a", to: "y", kind: "walk" });
     expect(placesOf(load(m)).map((p) => p.id)).toEqual(["z", "c", "y"]);
+  });
+});
+
+describe("out of service (B4)", () => {
+  const map = load(lShape());
+
+  it("a closed lift sends you to the other lift", () => {
+    expect(ids(findRoute(map, "s", "q", "stepFree"))).toEqual(["s", "j", "k", "l1", "l2", "q"]);
+    expect(ids(findRoute(map, "s", "q", "stepFree", new Set(["l1"])))).toEqual(["s", "j", "m1", "m2", "q"]);
+    expect(ids(findRoute(map, "s", "q", "stepFree", new Set(["l2"])))).toEqual(["s", "j", "m1", "m2", "q"]);
+  });
+
+  it("no lift left → ask staff", () => {
+    const r = findRoute(map, "s", "q", "stepFree", new Set(["l1", "m2"]));
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.reason).toBe("unreachable");
+    expect(!r.ok && r.askStaff?.id).toBe("info");
+  });
+
+  it("closing a node you start or end at is reported unreachable", () => {
+    expect(findRoute(map, "s", "q", "walk", new Set(["q"])).ok).toBe(false);
+  });
+
+  it("an empty closed set changes nothing", () => {
+    expect(ids(findRoute(map, "s", "q", "walk", new Set()))).toEqual(ids(findRoute(map, "s", "q", "walk")));
+  });
+});
+
+describe("nearestNode", () => {
+  const map = load(lShape());
+  it("picks the closest node on that floor only", () => {
+    expect(nearestNode(map, 1, { x: 9, y: 11 })?.id).toBe("k");
+    expect(nearestNode(map, 1, { x: 10, y: 13 })?.id).toBe("l1");
+    expect(nearestNode(map, 2, { x: 10, y: 13 })?.id).toBe("l2");
+    expect(nearestNode(map, 2, { x: 10, y: 19 })?.id).toBe("q");
+  });
+  it("uses both x and y", () => {
+    expect(nearestNode(map, 1, { x: 1, y: 9 })?.id).toBe("j");
+    expect(nearestNode(map, 1, { x: -9, y: 10 })?.id).toBe("m1");
+  });
+  it("can skip closed nodes", () => {
+    expect(nearestNode(map, 1, { x: 10, y: 13 }, new Set(["l1"]))?.id).toBe("k");
+  });
+  it("null when the floor has no nodes", () => {
+    expect(nearestNode(map, 7, { x: 0, y: 0 })).toBe(null);
+  });
+});
+
+describe("demo mall lifts", () => {
+  const mall = load(DEMO_MALL);
+  it("main lift out → step-free Coffee uses the east lift; both out → ask staff", () => {
+    const one = findRoute(mall, "entrance", "coffee", "stepFree", new Set(["liftF1"]));
+    expect(one.ok && one.nodes.some((n) => n.id === "liftEastF1")).toBe(true);
+    const none = findRoute(mall, "entrance", "coffee", "stepFree", new Set(["liftF1", "liftEastF1"]));
+    expect(!none.ok && none.askStaff?.id).toBe("info");
+  });
+  it("the east lift is the longer way while the main lift works", () => {
+    const r = findRoute(mall, "entrance", "coffee", "stepFree");
+    expect(r.ok && r.nodes.map((n) => n.id)).toContain("liftF1");
   });
 });

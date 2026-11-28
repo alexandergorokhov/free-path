@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { validateMap } from "../Assets/Scripts/core/MapValidator";
 import { TripFlow } from "../Assets/Scripts/core/TripFlow";
 import { DEMO_MALL } from "../Assets/Scripts/core/maps/demoMall";
-import { base } from "./fixtures/maps";
+import { base, lShape } from "./fixtures/maps";
 
 function mall() {
   const r = validateMap(DEMO_MALL);
@@ -118,5 +118,91 @@ describe("TripFlow", () => {
     expect(t.scan("junk")).toEqual({ ok: false, error: "unknown-sign" });
     expect(t.step).toBe("routing");
     expect(t.destination?.id).toBe("coffee");
+  });
+});
+
+describe("TripFlow re-route (B4)", () => {
+  function lFlow() {
+    const r = validateMap(lShape());
+    if (!r.ok) throw new Error("bad");
+    const t = new TripFlow(r.map);
+    t.scan("l:s");
+    t.chooseMode("stepFree");
+    t.choosePlace("q");
+    return t;
+  }
+  const ids = (t: TripFlow) => (t.route?.ok ? t.route.nodes.map((n) => n.id) : t.route?.ok);
+
+  it("a lift going out of service re-plans from where you are to the other lift", () => {
+    const t = lFlow();
+    expect(ids(t)).toEqual(["s", "j", "k", "l1", "l2", "q"]);
+    expect(t.setOutOfService("l1", true, "j")).toEqual({ ok: true });
+    expect(t.outOfService).toEqual(["l1"]);
+    expect(ids(t)).toEqual(["j", "m1", "m2", "q"]);
+    expect(t.step).toBe("routing");
+    expect(t.destination?.id).toBe("q");
+  });
+
+  it("all lifts out → askStaff; one back in service → routing again", () => {
+    const t = lFlow();
+    t.setOutOfService("l1", true, "s");
+    t.setOutOfService("m1", true, "s");
+    expect(t.step).toBe("askStaff");
+    expect(t.route).toMatchObject({ ok: false, askStaff: { id: "info" } });
+    t.setOutOfService("m1", false, "s");
+    expect(t.outOfService).toEqual(["l1"]);
+    expect(t.step).toBe("routing");
+    expect(ids(t)).toEqual(["s", "j", "m1", "m2", "q"]);
+  });
+
+  it("closures stay for later trips and new places", () => {
+    const t = lFlow();
+    t.setOutOfService("l1", true, "s");
+    t.scan("l:s");
+    t.chooseMode("stepFree");
+    t.choosePlace("q");
+    expect(ids(t)).toEqual(["s", "j", "m1", "m2", "q"]);
+  });
+
+  it("closing before a trip only records it", () => {
+    const r = validateMap(lShape());
+    if (!r.ok) throw new Error("bad");
+    const t = new TripFlow(r.map);
+    expect(t.setOutOfService("l1", true, "s")).toEqual({ ok: true });
+    expect(t.step).toBe("awaitScan");
+    expect(t.route).toBe(null);
+  });
+
+  it("unknown nodes are refused", () => {
+    const t = lFlow();
+    expect(t.setOutOfService("zz", true, "s")).toEqual({ ok: false, error: "unknown-node" });
+    expect(t.setOutOfService("l1", true, "zz")).toEqual({ ok: false, error: "unknown-node" });
+    expect(t.outOfService).toEqual([]);
+    expect(t.replanFrom("zz")).toEqual({ ok: false, error: "unknown-node" });
+  });
+
+  it("closing twice is listed once", () => {
+    const t = lFlow();
+    t.setOutOfService("l1", true, "s");
+    t.setOutOfService("l1", true, "s");
+    expect(t.outOfService).toEqual(["l1"]);
+  });
+
+  it("replanFrom (off route) keeps the place and mode and starts from that node", () => {
+    const t = lFlow();
+    expect(t.replanFrom("m1")).toEqual({ ok: true });
+    expect(ids(t)).toEqual(["m1", "m2", "q"]);
+    expect(t.mode).toBe("stepFree");
+    expect(t.destination?.id).toBe("q");
+  });
+
+  it("replanFrom with no trip yet is a wrong step", () => {
+    const r = validateMap(lShape());
+    if (!r.ok) throw new Error("bad");
+    const t = new TripFlow(r.map);
+    t.scan("l:s");
+    expect(t.replanFrom("j")).toEqual({ ok: false, error: "wrong-step" });
+    t.chooseMode("walk");
+    expect(t.replanFrom("j")).toEqual({ ok: false, error: "wrong-step" });
   });
 });
