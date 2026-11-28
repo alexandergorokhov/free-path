@@ -81,6 +81,28 @@ describe("IntentRouter: commands", () => {
 
   it("a command word inside a longer sentence is not a command", () => {
     expect(typed(new IntentRouter(), "stop by the shop on the way home later").kind).toBe("chat");
+    for (const text of ["I said stop", "do it again", "repeat after me", "mute the video", "I will not be quiet"]) {
+      expect(typed(new IntentRouter(), text).kind).toBe("chat");
+    }
+  });
+});
+
+describe("IntentRouter: phrases must start the sentence", () => {
+  it("a store or route phrase in the middle of a sentence is chat", () => {
+    expect(typed(new IntentRouter(), "my brother who sells cars is here").kind).toBe("chat");
+    expect(typed(new IntentRouter(), "I cannot find my friend").kind).toBe("chat");
+  });
+});
+
+describe("IntentRouter: messy input", () => {
+  it("punctuation splits words and extra spaces are ignored", () => {
+    const r = typed(new IntentRouter(), "coffee-shop");
+    expect(r.kind === "route" && r.place.id).toBe("coffee");
+    const s = typed(new IntentRouter(), "take  me   to the cafe");
+    expect(s.kind === "route" && s.place.id).toBe("coffee");
+  });
+  it("chat keeps the words without outer spaces", () => {
+    expect(typed(new IntentRouter(), "  Tell me a joke  ")).toEqual({ kind: "chat", text: "Tell me a joke" });
   });
 });
 

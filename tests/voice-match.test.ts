@@ -19,6 +19,7 @@ describe("normalizeSpeech", () => {
   it("lowercases, drops punctuation and apostrophes, collapses doubled letters and spaces", () => {
     expect(normalizeSpeech("  Where's   the COFFEE?! ")).toBe("wheres the cofe");
     expect(normalizeSpeech("Rest-room")).toBe("rest rom");
+    expect(normalizeSpeech("Shhh")).toBe("sh");
     expect(normalizeSpeech("")).toBe("");
   });
 });
@@ -60,6 +61,13 @@ describe("matchByVoice", () => {
     expect(id(matchByVoice("stor", mall))).toBe("store");
   });
 
+  it("typos can be turned off (bare phrases: \"stop\" must not become \"shop\")", () => {
+    expect(matchByVoice("restrum", mall, { typos: false })).toBe(null);
+    expect(matchByVoice("stop", mall, { typos: false })).toBe(null);
+    expect(id(matchByVoice("stop", mall))).toBe("store");
+    expect(id(matchByVoice("the restroom", mall, { typos: false }))).toBe("restroom");
+  });
+
   it("does not fuzz short words", () => {
     expect(matchByVoice("caf", [place("c", "Cafe")])).toBe(null);
     expect(matchByVoice("bar", [place("b", "Bars")])).toBe(null);
@@ -96,6 +104,21 @@ describe("matchByVoice", () => {
     expect(matchByVoice("the moon", mall)).toBe(null);
     expect(matchByVoice("coffee", [])).toBe(null);
     expect(matchByVoice("coffee", [{ ...place("x", ""), label: undefined }])).toBe(null);
+  });
+
+  it("a place with an empty name never matches", () => {
+    expect(matchByVoice("coffee", [place("x", "")])).toBe(null);
+    expect(matchByVoice("?!", [place("x", "")])).toBe(null);
+  });
+
+  it("exactly 60% of a name's words is enough", () => {
+    const five = [place("b", "Big Old Red Book Shop")];
+    expect(matchByVoice("big red shop", five)?.id).toBe("b");
+    expect(matchByVoice("big red", five)).toBe(null);
+  });
+
+  it("on a full tie the first place in map order wins", () => {
+    expect(id(matchByVoice("lift", [place("a", "Lift"), place("b", "Lift")]))).toBe("a");
   });
 
   it("falls back to the id when a place has no label", () => {
