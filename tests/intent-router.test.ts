@@ -212,3 +212,30 @@ describe("IntentRouter: echo guard covers ASR and overlapping clips", () => {
     expect(r.guarding(14.5)).toBe(true);
   });
 });
+
+describe("IntentRouter: more ways people ask (review finding: these must never reach chat)", () => {
+  it.each([
+    ["I want to go to the cafe", "coffee"],
+    ["show me the way to the cafe", "coffee"],
+    ["which way to the toilets", "restroom"],
+    ["lead me to the cafe", "coffee"],
+    ["get me to the cafe", "coffee"],
+    ["how far is the cafe", "coffee"],
+    ["how do I find the restroom", "restroom"],
+  ])("%s → route %s", (text, place) => {
+    const r = typed(new IntentRouter(), text);
+    expect(r.kind === "route" && r.place.id).toBe(place);
+  });
+
+  it.each([
+    ["do you sell umbrellas", "umbrellas"],
+    ["where can I find umbrellas", "umbrellas"],
+    ["who has umbrellas", "umbrellas"],
+    ["is there a pharmacy here", "pharmacy"],
+    ["anyone selling sunscreen", "sunscreen"],
+  ])("%s → store %s", (text, query) => {
+    const r = typed(new IntentRouter(), text);
+    expect(r.kind).toBe("store");
+    expect(r.kind === "store" && r.query).toBe(query);
+  });
+});

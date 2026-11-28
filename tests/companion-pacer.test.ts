@@ -508,3 +508,15 @@ describe("personOf(cursor)", () => {
     expect(personOf(c)).toEqual({ progressM: 29, floor: 2, arrived: true });
   });
 });
+
+describe("review findings", () => {
+  it("a non-finite person progress does not hang and leaves the dog where it was", () => {
+    const p = new CompanionPacer();
+    p.setRoute(straight(30));
+    const before = p.update(0.1, at(0))!;
+    const after = p.update(0.1, at(Number.NaN));
+    expect(after).not.toBeNull();
+    expect(after!.progressM).toBe(before.progressM);
+    expect(p.update(0.1, at(Number.POSITIVE_INFINITY))!.progressM).toBe(before.progressM);
+  });
+});

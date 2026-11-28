@@ -329,7 +329,8 @@ describe("repeat", () => {
     const s = new CueScheduler();
     say(s, f(0, turn(9)));
     expect(say(s, f(1, turn(8.5), { repeat: true }))).toBe("In 9 metres, turn left.");
-    expect(say(s, f(1.5, turn(8.4), { repeat: true }))).toBe("In 9 metres, turn left.");
+    // Repeat gives the distance as it is now, not the old one (review finding).
+    expect(say(s, f(1.5, turn(8.4), { repeat: true }))).toBe("In 8 metres, turn left.");
     expect(say(s, f(2, turn(8.3)))).toBeNull();
   });
 
@@ -451,5 +452,25 @@ describe("reset (new route)", () => {
     s.reset();
     say(s, f(10, null, { pathAngleDeg: 90 }));
     expect(say(s, f(12, null, { pathAngleDeg: 90 }))).toBe("Your path is at 9 o'clock.");
+  });
+});
+
+describe("review findings", () => {
+  it("a second same-side turn a few metres later still gets its 'now' line", () => {
+    const s = new CueScheduler();
+    expect(say(s, f(0, turn(3, "a")))).toBe("Turn left now.");
+    expect(say(s, f(2, turn(3, "b")))).toBe("Turn left now.");
+  });
+
+  it("obstacle warnings 3-5 s apart are both said", () => {
+    const s = new CueScheduler();
+    expect(say(s, f(0, null, { events: ["obstacle"] }))).toBe("Something ahead.");
+    expect(say(s, f(4, null, { events: ["obstacle"] }))).toBe("Something ahead.");
+  });
+
+  it("repeat after a stage line names the current next step of the same kind", () => {
+    const s = new CueScheduler();
+    say(s, f(0, turn(10)));
+    expect(say(s, f(5, turn(4.5), { repeat: true }))).toBe("In 5 metres, turn left.");
   });
 });

@@ -552,3 +552,17 @@ describe("CompanionChat: state for animations", () => {
     expect(seen).toEqual(["thinking", "talking"]);
   });
 });
+
+describe("review findings", () => {
+  it("a route or command phrase drops a chat answer still in flight", async () => {
+    const { port, calls } = manualPort();
+    const chat = make(port);
+    const first = chat.ask("how are you");
+    await flush();
+    const route = await chat.ask("take me to the cafe");
+    expect(route.kind).toBe("not-chat");
+    await expect(first).resolves.toEqual({ kind: "cancelled" });
+    expect(calls[0].cancelSeen).toHaveBeenCalledTimes(1);
+    expect(chat.state).toBe("idle");
+  });
+});
