@@ -45,8 +45,8 @@ describe("voice clips on disk", () => {
     }
   });
 
-  it("all clips together stay under 3.5 MB", () => {
+  it("all clips together stay under 3 MB", () => {
     const total = CLIPS.reduce((n, c) => n + statSync(join(ROOT, ...c.file.split("/"))).size, 0);
-    expect(total).toBeLessThan(3.5 * 1024 * 1024);
+    expect(total).toBeLessThan(3 * 1024 * 1024);
   });
 });
