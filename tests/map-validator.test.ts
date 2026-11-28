@@ -144,4 +144,28 @@ describe("validateMap", () => {
     expect(r.map.nodes[1]).toStrictEqual({ id: "b", floor: 1, x: 10, y: 0, kind: "junction" });
     expect(r.map.nodes[2].label).toBe("Information desk");
   });
+
+  it("keeps aliases on a node; an empty list is dropped", () => {
+    const m = base() as any;
+    m.nodes.find((n: any) => n.id === "c").aliases = ["coffee shop", "bar"];
+    m.nodes.find((n: any) => n.id === "b").aliases = [];
+    const r = validateMap(m);
+    if (!r.ok) throw new Error(r.errors.join());
+    expect(r.map.nodes.find((n) => n.id === "c")).toStrictEqual({ id: "c", floor: 2, x: 10, y: 0, kind: "place", label: "Cafe", aliases: ["coffee shop", "bar"] });
+    expect(r.map.nodes.find((n) => n.id === "b")).toStrictEqual({ id: "b", floor: 1, x: 10, y: 0, kind: "junction" });
+  });
+
+  it("rejects aliases that are not a list of names", () => {
+    for (const bad of ["cafe", ["cafe", ""], ["cafe", 3], [null]]) {
+      const m = base() as any;
+      m.nodes.find((n: any) => n.id === "c").aliases = bad;
+      expect(errorsOf(m)).toEqual(["node c: aliases must be a list of names"]);
+    }
+  });
+
+  it("the demo mall keeps its aliases", () => {
+    const r = validateMap(DEMO_MALL);
+    if (!r.ok) throw new Error(r.errors.join());
+    expect(r.map.nodes.find((n) => n.id === "coffee")?.aliases).toContain("cafe");
+  });
 });

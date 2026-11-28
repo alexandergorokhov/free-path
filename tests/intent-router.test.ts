@@ -3,8 +3,12 @@ import { describe, expect, it } from "vitest";
 import { ECHO_TAIL_S, IntentRouter } from "../Assets/Scripts/core/IntentRouter";
 import { placesOf } from "../Assets/Scripts/core/RouteModel";
 import { DEMO_MALL } from "../Assets/Scripts/core/maps/demoMall";
+import { validateMap } from "../Assets/Scripts/core/MapValidator";
 
-const places = placesOf(DEMO_MALL);
+const checked = validateMap(DEMO_MALL);
+if (!checked.ok) throw new Error("bad map");
+
+const places = placesOf(checked.map);
 const voice = (r: IntentRouter, text: string, nowS = 0) => r.handle(text, places, { source: "voice", nowS });
 const typed = (r: IntentRouter, text: string, nowS = 0) => r.handle(text, places, { source: "typed", nowS });
 

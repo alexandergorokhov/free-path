@@ -4,11 +4,15 @@ import { matchByVoice, normalizeSpeech, withinOneEdit } from "../Assets/Scripts/
 import { MapNode } from "../Assets/Scripts/core/MapTypes";
 import { placesOf } from "../Assets/Scripts/core/RouteModel";
 import { DEMO_MALL } from "../Assets/Scripts/core/maps/demoMall";
+import { validateMap } from "../Assets/Scripts/core/MapValidator";
+
+const checked = validateMap(DEMO_MALL);
+if (!checked.ok) throw new Error("bad map");
 
 function place(id: string, label: string, aliases?: string[]): MapNode {
   return { id, floor: 1, x: 0, y: 0, kind: "place", label, aliases };
 }
-const mall = placesOf(DEMO_MALL);
+const mall = placesOf(checked.map);
 const id = (n: MapNode | null) => (n === null ? null : n.id);
 
 describe("normalizeSpeech", () => {
