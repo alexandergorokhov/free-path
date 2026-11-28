@@ -238,6 +238,20 @@ describe("events", () => {
     expect(say(s, f(2, null, { status: "arrived", doorSide: "right" }))).toBe("Arrived, door on your right.");
   });
 
+  it("other events do not start the lines over", () => {
+    const s = new CueScheduler();
+    expect(say(s, f(0, turn(40)))).toBe("In 40 metres, turn left.");
+    expect(say(s, f(1, turn(39), { events: ["liftOutOfService", "noRoute", "obstacle"] }))).toBe("Something ahead.");
+    say(s, f(2, turn(38)));
+    say(s, f(3, turn(37)));
+    expect(say(s, f(10, turn(36)))).toBeNull();
+    expect(say(s, f(11, turn(36), { status: "arrived" }))).toBe("Arrived.");
+    say(s, f(12, turn(36), { events: ["obstacle", "liftOutOfService", "noRoute"] }));
+    say(s, f(13, null));
+    say(s, f(14, null));
+    expect(say(s, f(20, null, { status: "arrived" }))).toBeNull();
+  });
+
   it("events queue one at a time, in order", () => {
     const s = new CueScheduler();
     expect(say(s, f(0, null, { events: ["liftOutOfService", "rerouted"] }))).toBe("Lift out of service.");
@@ -293,6 +307,15 @@ describe("events", () => {
     expect(say(t, f(1.51, null))).toBeNull();
   });
 
+  it("a stale or guarded obstacle lets the next event through", () => {
+    const s = new CueScheduler();
+    say(s, f(0, null, { playing: true, events: ["obstacle", "noRoute"] }));
+    expect(say(s, f(2, null))).toBe("No route there. Please ask staff.");
+    const t = new CueScheduler();
+    expect(say(t, f(0, null, { events: ["obstacle"] }))).toBe("Something ahead.");
+    expect(say(t, f(1, null, { events: ["obstacle", "rerouted"] }))).toBe("Re-routing.");
+  });
+
   it("a stale event at the head does not block a fresh one behind it", () => {
     const s = new CueScheduler();
     say(s, f(0, null, { playing: true, events: ["liftOutOfService"] }));
@@ -322,6 +345,14 @@ describe("repeat", () => {
     const s = new CueScheduler();
     s.tick(f(0, turn(9), { playing: true }));
     expect(say(s, f(1, turn(60), { repeat: true }))).toBe("In 60 metres, turn left.");
+  });
+
+  it("before anything was said: the current ride with its side, the arrival with its door", () => {
+    const s = new CueScheduler();
+    s.tick(f(0, lift(2), { playing: true }));
+    expect(say(s, f(1, lift(2), { repeat: true, rideSide: "left" }))).toBe("Lift ahead, on your left, to floor 2.");
+    const t = new CueScheduler();
+    expect(say(t, f(1, arrive(1), { repeat: true, doorSide: "right" }))).toBe("Arrived, door on your right.");
   });
 
   it("before anything was said and no route: nothing", () => {
@@ -383,6 +414,14 @@ describe("repeat guard", () => {
     say(s, f(4.3, null, { pathAngleDeg: 0 }));
     say(s, f(4.4, null, { pathAngleDeg: -90 }));
     expect(say(s, f(6.5, null, { pathAngleDeg: -90 }))).toBe("Your path is at 3 o'clock.");
+  });
+
+  it("a guarded stage line lets the clock line through", () => {
+    const s = new CueScheduler();
+    expect(say(s, f(0, turn(5)))).toBe("In 5 metres, turn left.");
+    s.reset();
+    say(s, f(0.5, null, { pathAngleDeg: 90 }));
+    expect(say(s, f(2.5, turn(5), { pathAngleDeg: 90 }))).toBe("Your path is at 9 o'clock.");
   });
 
   it("a guarded stage line is used up (not said late)", () => {

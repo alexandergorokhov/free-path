@@ -61,6 +61,14 @@ describe("ObstacleDecider.check", () => {
     expect(d.check(at(0.8), 5)).toEqual({ state: "near", warn: false, nearestM: 0.8 });
   });
 
+  it("exactly 1.2 m is not near, however long", () => {
+    const d = new ObstacleDecider();
+    d.check(at(1.2), 0);
+    expect(d.check(at(1.2), 0.1)).toEqual({ state: "clear", warn: false, nearestM: 1.2 });
+    expect(d.check(at(1.19), 0.2).warn).toBe(false);
+    expect(d.check(at(1.19), 0.3).warn).toBe(true);
+  });
+
   it("a near, far, near pattern does not warn", () => {
     const d = new ObstacleDecider();
     d.check(at(1), 0);

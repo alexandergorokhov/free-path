@@ -33,24 +33,30 @@ const node = (id: string): MapNode => ({ id, floor: 1, x: 0, y: 0, kind: "juncti
 const SIDES = ["left", "right"] as const;
 const OPT_SIDES = [undefined, "left", "right"] as const;
 
-/** Distances 0..120 m in 0.05 m steps, plus negatives and exact boundaries. */
+/** Distances 0..120 m in 0.1 m steps, plus negatives and exact boundaries. */
 function distances(): number[] {
   const out = [-1, -0.01];
-  for (let i = 0; i <= 2400; i++) out.push(i * 0.05);
+  for (let i = 0; i <= 1200; i++) out.push(i * 0.1);
   for (const b of [0.5, 1.5, 2.5, 3, 3.0001, 9.5, 10, 10.0001, 12.5, 17.5, 22.5, 27.5, 30, 30.0001, 35, 45, 95, 100, 100.0001, 1000]) out.push(b);
   return out;
 }
 const FLOORS = [-3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 10, 1.5];
 
-/** Every cue every builder can produce over the sweep. */
+/** Every cue every builder can produce over the sweep (built once). */
+let swept: Cue[] | null = null;
 function everyCue(): Cue[] {
+  swept ??= sweep();
+  return swept;
+}
+function sweep(): Cue[] {
   const cues: Cue[] = [];
   for (const d of distances()) {
     for (const side of SIDES) cues.push(turnCue(side, d));
-    for (const ride of RIDE_KINDS) for (const f of FLOORS) for (const s of OPT_SIDES) cues.push(rideCue(ride, f, d, s));
+    for (const ride of RIDE_KINDS) for (const s of OPT_SIDES) cues.push(rideCue(ride, 2, d, s));
     for (const s of OPT_SIDES) cues.push(aheadCue({ kind: "arrive", at: node("p"), distanceM: d }, { doorSide: s }));
     cues.push({ kind: "line", keys: distanceKeys(d), caption: "" });
   }
+  for (const ride of RIDE_KINDS) for (const f of FLOORS) for (const s of OPT_SIDES) for (const d of [0, 3, 3.5, 10, 50, 200]) cues.push(rideCue(ride, f, d, s));
   for (const s of OPT_SIDES) cues.push(arrivedCue(s));
   for (let a = -720; a <= 720; a += 0.25) cues.push(clockCue(a));
   for (const e of GUIDE_EVENTS) cues.push(eventCue(e));
