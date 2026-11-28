@@ -71,10 +71,11 @@ export class TripFlow {
   /**
    * A place asked for by voice or typing, at any step after a scan. Before a mode is picked
    * it is remembered and the mode is still asked for; after, it routes (also mid-trip).
+   * Also takes a shop entrance node ("Take me there" after a store answer); choosePlace does not.
    */
   wantPlace(id: string): TripResult {
     if (this._start === null) return { ok: false, error: "wrong-step" };
-    const place = placesOf(this.map).find((p) => p.id === id);
+    const place = this.map.nodes.find((n) => n.id === id && (n.kind === "place" || n.kind === "shop"));
     if (!place) return { ok: false, error: "unknown-place" };
     this._destination = place;
     if (this._mode === null) return { ok: true };

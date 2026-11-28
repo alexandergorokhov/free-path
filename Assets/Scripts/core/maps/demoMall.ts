@@ -2,6 +2,7 @@
 // Plan metres: x right, y forward from the entrance sign. Coffee on floor 2; Restroom and Store on floor 1.
 // Stairs are always the shorter way (short flight to the Store, main stairs to Coffee); step-free uses the ramp and the lift.
 // The east lift is a longer second way up, used when the main lift is out of service.
+// 12 shops (kind "shop", store entrances): 6 on floor 1 (west wing, east wing), 6 on floor 2 (wings by each lift).
 export const DEMO_MALL = {
   venue: { id: "demo-mall", name: "Demo Mall" },
   staffNode: "info",
@@ -24,6 +25,24 @@ export const DEMO_MALL = {
     { id: "stairsF2", floor: 2, x: 2, y: 18, kind: "junction", label: "Stairs" },
     { id: "escF2", floor: 2, x: 8, y: 10, kind: "junction", label: "Escalator" },
     { id: "coffee", floor: 2, x: 2, y: 22, kind: "place", label: "Coffee", aliases: ["cafe", "coffee shop"] },
+    // Shops (store entrances; the store data is in demoVenue.ts). Each wing hangs off ONE old node, so no old route changes.
+    { id: "westF1", floor: 1, x: -12, y: 6, kind: "junction" },
+    { id: "westEndF1", floor: 1, x: -20, y: 6, kind: "junction" },
+    { id: "northwindDoor", floor: 1, x: -12, y: 2, kind: "shop", label: "Northwind Outdoor" },
+    { id: "pageTurnerDoor", floor: 1, x: -12, y: 10, kind: "shop", label: "Page Turner Books" },
+    { id: "cornerMarketDoor", floor: 1, x: -20, y: 2, kind: "shop", label: "Daily Corner Market" },
+    { id: "cuddleCornerDoor", floor: 1, x: -20, y: 10, kind: "shop", label: "Cuddle Corner Toys" },
+    { id: "eastWingF1", floor: 1, x: 16, y: 6, kind: "junction" },
+    { id: "voltboxDoor", floor: 1, x: 16, y: 2, kind: "shop", label: "Voltbox Electronics" },
+    { id: "bloomHouseDoor", floor: 1, x: 20, y: 6, kind: "shop", label: "Bloom House Plants" },
+    { id: "westF2", floor: 2, x: -12, y: 12, kind: "junction" },
+    { id: "goldenCrustDoor", floor: 2, x: -12, y: 8, kind: "shop", label: "Golden Crust Bakery" },
+    { id: "frostbiteDoor", floor: 2, x: -12, y: 16, kind: "shop", label: "Frostbite Gelato" },
+    { id: "sliceSocietyDoor", floor: 2, x: -16, y: 12, kind: "shop", label: "Slice Society Pizza" },
+    { id: "eastF2", floor: 2, x: 18, y: 14, kind: "junction" },
+    { id: "threadlineDoor", floor: 2, x: 18, y: 10, kind: "shop", label: "Threadline Apparel" },
+    { id: "strideWorksDoor", floor: 2, x: 18, y: 18, kind: "shop", label: "Stride Works Shoes" },
+    { id: "auroraDoor", floor: 2, x: 22, y: 14, kind: "shop", label: "Aurora Beauty" },
   ],
   edges: [
     { from: "entrance", to: "hall", kind: "walk" },
@@ -47,5 +66,23 @@ export const DEMO_MALL = {
     { from: "liftEastF2", to: "coffee", kind: "walk" },
     { from: "stairsF2", to: "coffee", kind: "walk" },
     { from: "escF2", to: "coffee", kind: "walk" },
+    // West wing, floor 1 (off the hall), east wing (off the ramp foot), floor 2 wings (off each lift).
+    { from: "hall", to: "westF1", kind: "walk" },
+    { from: "westF1", to: "northwindDoor", kind: "walk" },
+    { from: "westF1", to: "pageTurnerDoor", kind: "walk" },
+    { from: "westF1", to: "westEndF1", kind: "walk" },
+    { from: "westEndF1", to: "cornerMarketDoor", kind: "walk" },
+    { from: "westEndF1", to: "cuddleCornerDoor", kind: "walk" },
+    { from: "rampFoot", to: "eastWingF1", kind: "walk" },
+    { from: "eastWingF1", to: "voltboxDoor", kind: "walk" },
+    { from: "eastWingF1", to: "bloomHouseDoor", kind: "walk" },
+    { from: "liftF2", to: "westF2", kind: "walk" },
+    { from: "westF2", to: "goldenCrustDoor", kind: "walk" },
+    { from: "westF2", to: "frostbiteDoor", kind: "walk" },
+    { from: "westF2", to: "sliceSocietyDoor", kind: "walk" },
+    { from: "liftEastF2", to: "eastF2", kind: "walk" },
+    { from: "eastF2", to: "threadlineDoor", kind: "walk" },
+    { from: "eastF2", to: "strideWorksDoor", kind: "walk" },
+    { from: "eastF2", to: "auroraDoor", kind: "walk" },
   ],
 };

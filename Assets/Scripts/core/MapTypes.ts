@@ -2,7 +2,8 @@
 
 /** How you get along an edge. Stairs and escalators are never used in step-free mode. */
 export type EdgeKind = "walk" | "stairs" | "escalator" | "lift" | "ramp";
-export type NodeKind = "sign" | "junction" | "place" | "lift" | "staff";
+/** "place" = in the place panel; "shop" = a store entrance (routed to from a store answer, never in the panel). */
+export type NodeKind = "sign" | "junction" | "place" | "lift" | "staff" | "shop";
 export type Mode = "walk" | "stepFree";
 
 /** A point on the map. x/y are plan metres; y grows forward from the entrance sign. */
