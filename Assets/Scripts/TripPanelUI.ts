@@ -1,4 +1,4 @@
-// Owns: the trip panel (status line, Walk / Step-free buttons, list of places) built with UI Kit.  Talks to: TripController via events + setters.  Must not: route, hold trip state, or read the map.
+// Owns: the trip panel (status line, Walk / Step-free buttons, list of places, trip section: pill, next step, Ride / Demo walk / Lift out) built with UI Kit.  Talks to: TripController via events + setters.  Must not: route, hold trip state, or read the map.
 import {BackPlate} from "SpectaclesUIKit.lspkg/Scripts/BackPlate"
 import {Button} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/Button"
 import {FlexItem} from "SpectaclesUIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexItem"
@@ -38,12 +38,51 @@ export class TripPanelUI extends BaseScriptComponent {
   statusColor: vec4 = new vec4(0.55, 0.95, 1, 1)
   @ui.group_end
 
-  private status!: Text
+  private statusText!: Text
   private modeRow!: SceneObject
   private placeCol!: SceneObject
   private placeButtons = new Map<string, SceneObject>()
+  private tripCol!: SceneObject
+  private contentFlex!: FlexLayout
+  private pillText!: Text
+  private nextText!: Text
+  private rideLabel!: Text
+  private liftLabel!: Text
+  private walkLabel!: Text
   private _onMode = new Event<PanelMode>()
   private _onPlace = new Event<string>()
+  private _onRide = new Event<void>()
+  private _onDemoWalk = new Event<void>()
+  private _onLiftOut = new Event<void>()
+
+  get onRide(): PublicApi<void> {
+    return this._onRide.publicApi()
+  }
+  get onDemoWalk(): PublicApi<void> {
+    return this._onDemoWalk.publicApi()
+  }
+  get onLiftOut(): PublicApi<void> {
+    return this._onLiftOut.publicApi()
+  }
+
+  /** Trip section texts. Empty ride / lift labels show a dash. */
+  setTrip(pill: string, next: string, ride: string, lift: string, walk: string): void {
+    this.pillText.text = pill
+    this.nextText.text = next
+    this.rideLabel.text = ride === "" ? "—" : ride
+    this.liftLabel.text = lift === "" ? "—" : lift
+    this.walkLabel.text = walk
+  }
+  /** Read by LEAF. */
+  get pill(): string {
+    return this.pillText.text
+  }
+  get nextStep(): string {
+    return this.nextText.text
+  }
+  get status(): string {
+    return this.statusText.text
+  }
 
   get onMode(): PublicApi<PanelMode> {
     return this._onMode.publicApi()
@@ -53,13 +92,16 @@ export class TripPanelUI extends BaseScriptComponent {
   }
 
   /** Shows the mode buttons, the places, or neither. */
-  showSection(section: "mode" | "places" | "none"): void {
+  showSection(section: "mode" | "places" | "trip" | "none"): void {
     this.modeRow.enabled = section === "mode"
     this.placeCol.enabled = section === "places"
+    this.tripCol.enabled = section === "trip"
+    // FlexLayout skips disabled children only when it rescans: drop hidden sections from the height.
+    this.contentFlex.refreshChildren()
   }
 
   setStatus(text: string): void {
-    this.status.text = text
+    this.statusText.text = text
   }
 
   /** Builds one big button per place. Call once, after onAwake. */
@@ -83,6 +125,7 @@ export class TripPanelUI extends BaseScriptComponent {
     content.setParent(this.sceneObject)
     content.getTransform().setLocalPosition(new vec3(0, 0, 0.6))
     const flex = content.createComponent(FlexLayout.getTypeName()) as FlexLayout
+    this.contentFlex = flex
     flex.width = this.panelWidth
     flex.height = -1
     flex.direction = FlexDirection.Column
@@ -97,8 +140,8 @@ export class TripPanelUI extends BaseScriptComponent {
     })
 
     this.addColumnText(content, "Where to?", "Headline2", 2.6)
-    this.status = this.addColumnText(content, "Pinch the QR code on the sign", "Body", 3.6)
-    this.status.textFill.color = this.statusColor
+    this.statusText = this.addColumnText(content, "Pinch the QR code on the sign", "Body", 3.6)
+    this.statusText.textFill.color = this.statusColor
 
     this.modeRow = global.scene.createSceneObject("ModeRow")
     this.modeRow.setParent(content)
@@ -123,6 +166,40 @@ export class TripPanelUI extends BaseScriptComponent {
     colFlex.width = -1
     colFlex.height = -1
     this.placeCol.createComponent(FlexItem.getTypeName())
+
+    this.tripCol = global.scene.createSceneObject("TripSection")
+    this.tripCol.setParent(content)
+    const tripFlex = this.tripCol.createComponent(FlexLayout.getTypeName()) as FlexLayout
+    tripFlex.direction = FlexDirection.Column
+    tripFlex.alignItems = FlexAlign.Center
+    tripFlex.rowGap = 1
+    tripFlex.width = -1
+    tripFlex.height = -1
+    this.tripCol.createComponent(FlexItem.getTypeName())
+    this.pillText = this.addColumnText(this.tripCol, "", "Subheadline", 2.2)
+    this.nextText = this.addColumnText(this.tripCol, "", "Body", 2.2)
+    const row = global.scene.createSceneObject("TripButtons")
+    row.setParent(this.tripCol)
+    const tripRowFlex = row.createComponent(FlexLayout.getTypeName()) as FlexLayout
+    tripRowFlex.direction = FlexDirection.Row
+    tripRowFlex.justifyContent = FlexJustify.SpaceBetween
+    tripRowFlex.alignItems = FlexAlign.Center
+    tripRowFlex.width = this.panelWidth - 4
+    tripRowFlex.height = 3.6
+    const tripRowItem = row.createComponent(FlexItem.getTypeName()) as FlexItem
+    tripRowItem.overrideHeight = 3.6
+    tripRowItem.overrideWidth = this.panelWidth - 4
+    const third = (this.panelWidth - 4 - 2) / 3
+    this.rideLabel = this.buttonLabel(this.addButton(row, "Ride", "—", third, 3.4, () => this._onRide.invoke()))
+    this.walkLabel = this.buttonLabel(this.addButton(row, "DemoWalk", "Demo walk", third, 3.4, () => this._onDemoWalk.invoke()))
+    this.liftLabel = this.buttonLabel(this.addButton(row, "LiftOut", "—", third, 3.4, () => this._onLiftOut.invoke()))
+    const note = this.addColumnText(this.tripCol, "Preview stand-ins: Ride, Demo walk, Lift out", "Caption", 1.6)
+    note.size = note.size * 0.7
+    note.textFill.color = new vec4(1, 0.85, 0.4, 1)
+  }
+
+  private buttonLabel(button: SceneObject): Text {
+    return button.getChild(0).getComponent("Component.Text") as Text
   }
 
   private applyRole(t: Text, role: TextRole): void {

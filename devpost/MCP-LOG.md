@@ -25,3 +25,16 @@ What each MCP call built or checked. One line per action. Newest last.
 | 2026-11-24 | run_leaf_scenario | `scan-mode-route`: pinch QR → Step-free → Coffee (lift, 32.9 m); re-scan → Walk → Store (short stairs, 22 m) | **succeeded** |
 | 2026-11-24 | run_leaf_scenario | `smoke` after the scene change | succeeded (2 of 2) |
 | 2026-11-24 | ExecuteEditorCode | `project.save()` | saved |
+| 2026-11-28 | RecompileTypeScriptTool | Recheck after the MCP reconnect | succeeded, 0 errors |
+| 2026-11-28 | list_leaf_scenarios | List preview scenarios after the reconnect | `smoke`, `scan-mode-route` |
+| 2026-11-28 | asset-graphql | Created `Materials/RouteUnlit.mat` (UnlitMaterialPreset) for the floor thread + chevrons | ok |
+| 2026-11-28 | RecompileTypeScriptTool | Compile `RouteView`, new `TripController` (RouteCursor, PlanFrame, FloorLevel), trip section in `TripPanelUI` | succeeded, 0 errors |
+| 2026-11-28 | scene-graphql | Created `Trip/RouteView` with RouteView.ts; set `material` = RouteUnlit, `camera` = Camera Object; TripController `camera` = Camera Object | ok |
+| 2026-11-28 | RunAndCollectLogsTool | Runtime check after wiring | No runtime errors |
+| 2026-11-28 | open_leaf_panel / run_leaf_scenario | `route-floor`, `route-ride-arrive`, `lift-out` first runs | succeeded (one "Widget is not initialized" bridge error → reopened panel, re-ran: succeeded) |
+| 2026-11-28 | CapturePanelScreenshotTool | Checked thread + panel | Panel far too tall (hidden sections kept height; buttons stacked) → one button row + `FlexLayout.refreshChildren()` on section change; thread visible, bends left toward the lift |
+| 2026-11-28 | run_leaf_scenario | `route-floor` after the panel fix | first run timed out with no Lens output (bridge reset twice); re-run succeeded |
+| 2026-11-28 | (local) build-sfx | Generated `Assets/GeneratedSFX/route_chime.wav` (algorithmic, `uiNotify` preset) | ok |
+| 2026-11-28 | scene-graphql | TripController `chime` = route_chime | ok |
+| 2026-11-28 | run_leaf_scenario | Full suite: smoke, scan-mode-route, route-floor, route-ride-arrive, lift-out | **5 of 5 succeeded** |
+| 2026-11-28 | ExecuteEditorCode | `project.save()` | saved |

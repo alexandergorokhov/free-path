@@ -1,0 +1,56 @@
+- !<AssetImportMetadata/2e949706-f72a-499f-a7b3-7ad2ab9871c5>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 6e3d9ca8-5796-4f72-b38e-b989531487a4
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 6e3d9ca8-5796-4f72-b38e-b989531487a4
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 26fd55ce-7fc7-4b8b-a612-1b293e742e75
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/26fd55ce-7fc7-4b8b-a612-1b293e742e75>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  ComponentUid: f2ff7982-5dca-4ea1-a682-6fcc3de7fe2f
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    camera: false
+    chevronColor: false
+    material: false
+    threadColor: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - material: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      threadColor: !<Vec4> {x: 0.350000, y: 0.850000, z: 1.000000, w: 0.500000}
+      chevronColor: !<Vec4> {x: 0.600000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @ui {"widget":"label", "label":"Route on the floor: thread, chevrons, off-view arrow"}'
+    - '// @input Asset.Material material {"hint":"Unlit material; cloned for thread and chevrons"}'
+    - '// @input SceneObject camera {"hint":"Camera the off-view arrow sits in front of"}'
+    - '// @input vec4 threadColor = {0.35,0.85,1,0.5} {"hint":"Thread colour (alpha pulses around 0.5)", "widget":"color"}'
+    - '// @input vec4 chevronColor = {0.6,1,1,1} {"hint":"Chevron colour", "widget":"color"}'

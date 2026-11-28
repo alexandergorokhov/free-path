@@ -3,6 +3,9 @@ import {scenariosIndex} from "Leaf.lspkg/Scenarios/decorator/ScenarioIndexDecora
 import {ScenarioMetadata} from "Leaf.lspkg/Scenarios/scenario/ScenarioMetadata"
 import {ScanModeRouteScenario} from "./ScanModeRouteScenario"
 import {SmokeScenario} from "./SmokeScenario"
+import {RouteFloorScenario} from "./RouteFloorScenario"
+import {RouteRideArriveScenario} from "./RouteRideArriveScenario"
+import {LiftOutScenario} from "./LiftOutScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -10,5 +13,8 @@ export class LeafIndex extends BaseScriptComponent {
   static scenariosIndex: ScenarioMetadata[] = [
     {id: "smoke", typename: SmokeScenario.getTypeName()},
     {id: "scan-mode-route", typename: ScanModeRouteScenario.getTypeName()},
+    {id: "route-floor", typename: RouteFloorScenario.getTypeName()},
+    {id: "route-ride-arrive", typename: RouteRideArriveScenario.getTypeName()},
+    {id: "lift-out", typename: LiftOutScenario.getTypeName()},
   ]
 }
