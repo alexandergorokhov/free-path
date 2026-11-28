@@ -139,4 +139,30 @@ describe("WalkCam (smoothed camera pose for the demo walk)", () => {
     const p = cam.update(frame, { x: 0, y: 0 }, [{ x: 0, y: 0 }, { x: 1, y: 0 }], 0.5);
     close(p.yawDeg, -90);
   });
+
+  it("away from the origin, faces along the path (not toward the origin)", () => {
+    const cam = new WalkCam();
+    const p = cam.update(frame, { x: 5, y: 5 }, [{ x: 5, y: 5 }, { x: 5, y: 8 }], 0.016);
+    close(p.yawDeg, 0);
+    close(p.x, 500);
+  });
+
+  it("a negative dt does not turn", () => {
+    const cam = new WalkCam();
+    cam.update(frame, { x: 0, y: 0 }, [{ x: 0, y: 0 }, { x: 0, y: 1 }], 0.016);
+    const p = cam.update(frame, { x: 0, y: 0 }, [{ x: 0, y: 0 }, { x: 1, y: 0 }], -0.5);
+    close(p.yawDeg, 0);
+  });
+});
+
+describe("angle wrap edges", () => {
+  it("180 stays 180 and -180 becomes 180", () => {
+    expect(worldYawOf({ x: 0, y: -1 }, 0)).toBe(180);
+    expect(turnToward(0, -180, 360)).toBe(180);
+  });
+  it("headingAlong works from a point off the origin", () => {
+    const h = headingAlong([{ x: 2, y: 1 }, { x: 5, y: 5 }])!;
+    close(h.x, 0.6);
+    close(h.y, 0.8);
+  });
 });
