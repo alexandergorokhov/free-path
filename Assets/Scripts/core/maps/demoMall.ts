@@ -1,6 +1,7 @@
 // Owns: the built-in demo mall map (fictional, 2 floors). Raw data: checked by validateMap at start.  Talks to: nothing.  Must not: import anything or hold logic.
 // Plan metres: x right, y forward from the entrance sign. Coffee on floor 2; Restroom and Store on floor 1.
 // Stairs are always the shorter way (short flight to the Store, main stairs to Coffee); step-free uses the ramp and the lift.
+// The east lift is a longer second way up, used when the main lift is out of service.
 export const DEMO_MALL = {
   venue: { id: "demo-mall", name: "Demo Mall" },
   staffNode: "info",
@@ -17,7 +18,9 @@ export const DEMO_MALL = {
     { id: "liftF1", floor: 1, x: -4, y: 12, kind: "lift", label: "Lift" },
     { id: "stairsF1", floor: 1, x: 2, y: 12, kind: "junction", label: "Stairs" },
     { id: "escF1", floor: 1, x: 8, y: 2, kind: "junction", label: "Escalator up" },
+    { id: "liftEastF1", floor: 1, x: 12, y: 14, kind: "lift", label: "East lift" },
     { id: "liftF2", floor: 2, x: -4, y: 12, kind: "lift", label: "Lift" },
+    { id: "liftEastF2", floor: 2, x: 12, y: 14, kind: "lift", label: "East lift" },
     { id: "stairsF2", floor: 2, x: 2, y: 18, kind: "junction", label: "Stairs" },
     { id: "escF2", floor: 2, x: 8, y: 10, kind: "junction", label: "Escalator" },
     { id: "coffee", floor: 2, x: 2, y: 22, kind: "place", label: "Coffee" },
@@ -38,7 +41,10 @@ export const DEMO_MALL = {
     { from: "hall", to: "stairsF1", kind: "walk" },
     { from: "stairsF1", to: "stairsF2", kind: "stairs", lengthM: 8 },
     { from: "escF1", to: "escF2", kind: "escalator", lengthM: 9, oneWay: true },
+    { from: "rampFoot", to: "liftEastF1", kind: "walk" },
+    { from: "liftEastF1", to: "liftEastF2", kind: "lift", lengthM: 8 },
     { from: "liftF2", to: "coffee", kind: "walk" },
+    { from: "liftEastF2", to: "coffee", kind: "walk" },
     { from: "stairsF2", to: "coffee", kind: "walk" },
     { from: "escF2", to: "coffee", kind: "walk" },
   ],

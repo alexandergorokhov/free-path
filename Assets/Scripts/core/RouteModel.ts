@@ -1,4 +1,4 @@
-// Owns: routing on a VenueMap (Dijkstra; step-free drops stairs and escalators), sign lookup, place list.  Talks to: MapTypes.  Must not: use AI, throw, or touch Lens.
+// Owns: routing on a VenueMap (Dijkstra; step-free drops stairs and escalators; closed nodes are skipped), sign lookup, place list, nearest node.  Talks to: MapTypes.  Must not: use AI, throw, or touch Lens.
 import { EdgeKind, MapNode, Mode, VenueMap } from "./MapTypes";
 
 export interface RouteLeg {
@@ -18,7 +18,8 @@ function allowed(kind: EdgeKind, mode: Mode): boolean {
   return mode === "walk" || !NOT_STEP_FREE.includes(kind);
 }
 
-export function findRoute(map: VenueMap, fromId: string, toId: string, mode: Mode): Route {
+/** Closed = nodes out of service (e.g. a lift): no edge touching them is used. */
+export function findRoute(map: VenueMap, fromId: string, toId: string, mode: Mode, closed: ReadonlySet<string> = new Set()): Route {
   const byId = new Map(map.nodes.map((n) => [n.id, n] as const));
   const askStaff = map.staffNode === undefined ? null : byId.get(map.staffNode)!;
   const start = byId.get(fromId);
@@ -27,7 +28,7 @@ export function findRoute(map: VenueMap, fromId: string, toId: string, mode: Mod
 
   const out = new Map<string, RouteLeg[]>(map.nodes.map((n) => [n.id, []]));
   for (const e of map.edges) {
-    if (!allowed(e.kind, mode)) continue;
+    if (!allowed(e.kind, mode) || closed.has(e.from) || closed.has(e.to)) continue;
     const a = byId.get(e.from)!;
     const b = byId.get(e.to)!;
     const lengthM = e.lengthM ?? Math.hypot(b.x - a.x, b.y - a.y);
@@ -76,4 +77,19 @@ export function nodeForSign(map: VenueMap, code: string): MapNode | null {
 /** Places a person can pick, sorted by label. */
 export function placesOf(map: VenueMap): MapNode[] {
   return map.nodes.filter((n) => n.kind === "place").sort((a, b) => a.label!.localeCompare(b.label!));
+}
+
+/** The closest node on this floor to a plan point (skipping closed nodes), or null. */
+export function nearestNode(map: VenueMap, floor: number, p: { x: number; y: number }, closed: ReadonlySet<string> = new Set()): MapNode | null {
+  let best: MapNode | null = null;
+  let bestD = Infinity;
+  for (const n of map.nodes) {
+    if (n.floor !== floor || closed.has(n.id)) continue;
+    const d = Math.hypot(n.x - p.x, n.y - p.y);
+    if (d < bestD) {
+      best = n;
+      bestD = d;
+    }
+  }
+  return best;
 }

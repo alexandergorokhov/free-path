@@ -173,6 +173,74 @@ describe("RouteCursor edge cases", () => {
     expect(c.progressM).toBeCloseTo(8, 6);
     expect(Number.isNaN(c.offByM)).toBe(false);
   });
+
+  it("riding onto a zero-length leg still tracks you after", () => {
+    const c = cursor(line([[0, 0], [0, 5], [0, 5], [0, 10]], ["ramp", "walk", "walk"]), "n0", "n3");
+    c.ride();
+    c.update({ x: 0, y: 8 }, 0);
+    expect(c.progressM).toBeCloseTo(8, 6);
+  });
+
+  it("projects onto legs that do not start at x = 0", () => {
+    const c = cursor(line([[0, 0], [4, 0], [10, 0]]), "n0", "n2");
+    c.update({ x: 3, y: 0 }, 0);
+    c.update({ x: 7, y: 1 }, 1);
+    expect(c.progressM).toBeCloseTo(7, 6);
+  });
+
+  it("at the last node, off-by is the distance to it", () => {
+    const c = cursor(line([[0, 0], [0, 5], [5, 5], [5, 10]], ["walk", "walk", "stairs"]), "n0", "n3");
+    c.ride();
+    c.update({ x: 9, y: 13 }, 0);
+    expect(c.offByM).toBeCloseTo(5, 6);
+  });
+
+  it("sliceAhead starts mid-leg, ends exactly at a corner, and never repeats a point", () => {
+    const c = cursor(lShape(), "s", "q");
+    c.update({ x: 0, y: 7 }, 0);
+    expect(pts(c.sliceAhead(3))).toEqual([[0, 7], [0, 10]]);
+    c.update({ x: 0, y: 9 }, 0);
+    expect(pts(c.sliceAhead(3))).toEqual([[0, 9], [0, 10], [2, 10]]);
+    c.update({ x: 0, y: 10 }, 0);
+    expect(pts(c.sliceAhead(3))).toEqual([[0, 10], [3, 10]]);
+    c.update({ x: 5, y: 10.5 }, 0);
+    expect(pts(c.sliceAhead(3))).toEqual([[5, 10], [8, 10]]);
+  });
+
+  it("floorLine keeps the part of the floor you already walked", () => {
+    const c = cursor(lShape(), "s", "q");
+    c.update({ x: 0, y: 10 }, 0);
+    c.update({ x: 5, y: 10 }, 0);
+    expect(pts(c.floorLine())).toEqual([[0, 0], [0, 10], [10, 10], [10, 14]]);
+  });
+
+  it("an escalator whose ends are offset is not a turn after you ride it", () => {
+    const map = {
+      venue: { id: "e", name: "E" },
+      nodes: [
+        { id: "a", floor: 1, x: 0, y: 0, kind: "sign" },
+        { id: "b", floor: 1, x: 0, y: 5, kind: "junction" },
+        { id: "b2", floor: 2, x: 5, y: 5, kind: "junction" },
+        { id: "c", floor: 2, x: 5, y: 15, kind: "place", label: "C" },
+      ],
+      edges: [
+        { from: "a", to: "b", kind: "walk" },
+        { from: "b", to: "b2", kind: "escalator", lengthM: 7 },
+        { from: "b2", to: "c", kind: "walk" },
+      ],
+    };
+    const c = cursor(map, "a", "c");
+    c.ride();
+    expect(c.next()).toMatchObject({ kind: "arrive", distanceM: 10 });
+  });
+
+  it("turn angles use the real start of the incoming leg", () => {
+    expect(cursor(line([[2, 0], [2, 10], [9, 17]]), "n0", "n2").next()).toMatchObject({ kind: "turn", side: "right" });
+  });
+
+  it("the pill of a zero-length route is all zeros before any update", () => {
+    expect(cursor(lShape(), "s", "s").pill()).toEqual({ metres: 0, floors: 0, minutes: 0 });
+  });
 });
 
 describe("RouteCursor turns and rides", () => {

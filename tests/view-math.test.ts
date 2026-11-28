@@ -31,9 +31,12 @@ describe("offViewSide", () => {
     expect(offViewSide(fwd, { x: -1, y: 1 })).toBe("left");
     expect(offViewSide(fwd, { x: 1, y: 1 })).toBe("right");
     expect(offViewSide(fwd, { x: 1, y: -5 })).toBe("right");
+    expect(offViewSide(fwd, { x: -3, y: 0 })).toBe("left");
+    expect(offViewSide(fwd, { x: 0, y: -4 })).not.toBe(null);
   });
   it("takes a custom half fov", () => {
     expect(offViewSide(fwd, { x: 1, y: 1 }, 50)).toBe(null);
+    expect(offViewSide(fwd, { x: 1, y: 1 }, 45)).toBe(null); // exactly on the edge is in view
   });
   it("is null when you stand on the point", () => {
     expect(offViewSide(fwd, { x: 0, y: 0 })).toBe(null);

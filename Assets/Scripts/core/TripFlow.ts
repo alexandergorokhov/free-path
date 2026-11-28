@@ -1,9 +1,9 @@
-// Owns: the trip steps scan sign → pick mode → pick place → route (or ask staff).  Talks to: RouteModel, MapTypes.  Must not: draw, use AI, or touch Lens.
+// Owns: the trip steps scan sign → pick mode → pick place → route (or ask staff), out-of-service nodes, re-plans.  Talks to: RouteModel, MapTypes.  Must not: draw, use AI, or touch Lens.
 import { MapNode, Mode, VenueMap } from "./MapTypes";
 import { Route, findRoute, nodeForSign, placesOf } from "./RouteModel";
 
 export type TripStep = "awaitScan" | "pickMode" | "pickPlace" | "routing" | "askStaff";
-export type TripResult = { ok: true } | { ok: false; error: "unknown-sign" | "wrong-step" | "unknown-place" };
+export type TripResult = { ok: true } | { ok: false; error: "unknown-sign" | "wrong-step" | "unknown-place" | "unknown-node" };
 
 export class TripFlow {
   private _step: TripStep = "awaitScan";
@@ -11,6 +11,7 @@ export class TripFlow {
   private _mode: Mode | null = null;
   private _destination: MapNode | null = null;
   private _route: Route | null = null;
+  private readonly closed = new Set<string>();
 
   constructor(private readonly map: VenueMap) {}
 
@@ -28,6 +29,10 @@ export class TripFlow {
   }
   get route(): Route | null {
     return this._route;
+  }
+  /** Node ids out of service, in the order they were closed. */
+  get outOfService(): string[] {
+    return [...this.closed];
   }
   /** Places to show; empty until a mode is picked. */
   get places(): MapNode[] {
@@ -63,8 +68,33 @@ export class TripFlow {
     return { ok: true };
   }
 
+  /**
+   * Mark a node (e.g. a lift) out of service or back in service.
+   * During a trip, re-plans from `fromId` (the node nearest to you).
+   */
+  setOutOfService(nodeId: string, out: boolean, fromId: string): TripResult {
+    if (!this.has(nodeId) || !this.has(fromId)) return { ok: false, error: "unknown-node" };
+    if (out) this.closed.add(nodeId);
+    else this.closed.delete(nodeId);
+    this.replanFrom(fromId); // wrong-step before a place is picked: nothing to re-plan
+    return { ok: true };
+  }
+
+  /** Re-plan to the same place in the same mode, starting at `fromId` (off route, lift out). */
+  replanFrom(fromId: string): TripResult {
+    if (!this.has(fromId)) return { ok: false, error: "unknown-node" };
+    if (this._destination === null) return { ok: false, error: "wrong-step" };
+    this._start = this.map.nodes.find((n) => n.id === fromId)!;
+    this.plan();
+    return { ok: true };
+  }
+
+  private has(id: string): boolean {
+    return this.map.nodes.some((n) => n.id === id);
+  }
+
   private plan(): void {
-    this._route = findRoute(this.map, this._start!.id, this._destination!.id, this._mode!);
+    this._route = findRoute(this.map, this._start!.id, this._destination!.id, this._mode!, this.closed);
     this._step = this._route.ok ? "routing" : "askStaff";
   }
 }

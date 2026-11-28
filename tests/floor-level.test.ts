@@ -29,6 +29,7 @@ describe("FloorLevel", () => {
 
   it("ignores NaN and Infinity", () => {
     const f = new FloorLevel();
+    expect(f.add(NaN)).toBe(false);
     for (const y of [-150, NaN, -150, Infinity, -150, -150]) f.add(y);
     expect(f.found).toBe(false);
     f.add(-150);

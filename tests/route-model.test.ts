@@ -239,6 +239,9 @@ describe("nearestNode", () => {
   it("can skip closed nodes", () => {
     expect(nearestNode(map, 1, { x: 10, y: 13 }, new Set(["l1"]))?.id).toBe("k");
   });
+  it("a tie goes to the first node in the map", () => {
+    expect(nearestNode(map, 1, { x: 5, y: 10 })?.id).toBe("j");
+  });
   it("null when the floor has no nodes", () => {
     expect(nearestNode(map, 7, { x: 0, y: 0 })).toBe(null);
   });
