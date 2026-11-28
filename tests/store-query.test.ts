@@ -72,8 +72,8 @@ describe("StoreQuery: an item somebody sells", () => {
     expect(a.entranceNode).toBe("threadlineDoor");
   });
 
-  it("an item low on stock says only a few left", () => {
-    expect(ask("boots").text).toBe("Stride Works Shoes has leather boots, $80–150, only a few left. Take me there?");
+  it("an item low on stock says only a few left (a deal for the whole store is shown)", () => {
+    expect(ask("boots").text).toBe("Stride Works Shoes has leather boots, $80–150, only a few left. Free sports socks with any pair of shoes. Take me there?");
   });
 
   it("unknown stock stays unknown", () => {
