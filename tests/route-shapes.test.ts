@@ -8,6 +8,7 @@ describe("pathLength", () => {
   it("sums the segments", () => {
     expect(pathLength([{ x: 0, y: 0 }, { x: 0, y: 3 }, { x: 4, y: 3 }])).toBe(7);
     expect(pathLength([{ x: 1, y: 1 }])).toBe(0);
+    expect(pathLength([{ x: 2, y: 1 }, { x: 5, y: 5 }])).toBe(5);
     expect(pathLength([])).toBe(0);
   });
 });
@@ -36,6 +37,20 @@ describe("ribbon", () => {
     expect(ribbon([], 1)).toEqual([]);
   });
 
+  it("mitres a diagonal corner off the axes", () => {
+    const q = ribbon([{ x: 1, y: 1 }, { x: 4, y: 5 }, { x: 4, y: 11 }], 2);
+    expect(r3(q[0].left)).toEqual([0.2, 1.6]);
+    expect(r3(q[1].left)).toEqual([3, 5.333]);
+    expect(r3(q[1].right)).toEqual([5, 4.667]);
+    expect(r3(q[2].right)).toEqual([5, 11]);
+  });
+
+  it("a full U-turn uses the incoming side", () => {
+    const q = ribbon([{ x: 0, y: 0 }, { x: 0, y: 10 }, { x: 0, y: 0 }], 1);
+    expect(r3(q[1].left)).toEqual([-0.5, 10]);
+    expect(r3(q[1].right)).toEqual([0.5, 10]);
+  });
+
   it("caps the mitre on sharp corners (at most 2× half width)", () => {
     const q = ribbon([{ x: 0, y: 0 }, { x: 0, y: 10 }, { x: 0.5, y: 0 }], 1);
     const d = Math.hypot(q[1].left.x - 0, q[1].left.y - 10);
@@ -61,6 +76,16 @@ describe("chevronsAlong", () => {
     const c = chevronsAlong([{ x: 0, y: 0 }, { x: 0, y: 3 }], 0.7);
     expect(c.every((v) => v.at.y <= 3)).toBe(true);
     expect(c).toHaveLength(4); // 0.35, 1.05, 1.75, 2.45
+  });
+
+  it("includes a chevron that lands exactly on the end", () => {
+    expect(chevronsAlong([{ x: 0, y: 0 }, { x: 0, y: 2.5 }], 1)).toHaveLength(3);
+  });
+
+  it("works off the axes", () => {
+    const c = chevronsAlong([{ x: 1, y: 1 }, { x: 4, y: 5 }], 2);
+    expect(c.map((v) => r3(v.at))).toEqual([[1.6, 1.8], [2.8, 3.4], [4, 5]]);
+    expect(r3(c[0].dir)).toEqual([0.6, 0.8]);
   });
 
   it("is empty for a path shorter than half a spacing, or a bad spacing", () => {
