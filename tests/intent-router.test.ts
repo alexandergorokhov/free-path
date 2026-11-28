@@ -197,3 +197,18 @@ describe("IntentRouter: opening-hours phrases are whole sentences (mutation)", (
     expect(typed(new IntentRouter(), text).kind).toBe("chat");
   });
 });
+
+describe("IntentRouter: echo guard covers ASR and overlapping clips", () => {
+  it("covers the ASR silence window: our own line finalising 1 s after the clip is still echo", () => {
+    const r = new IntentRouter();
+    r.clipStarted(10, 2);
+    expect(voice(r, "stop", 13)).toEqual({ kind: "ignored", reason: "echo" });
+  });
+
+  it("a shorter clip started during a longer one does not shorten the guard", () => {
+    const r = new IntentRouter();
+    r.clipStarted(10, 5);
+    r.clipStarted(11, 1);
+    expect(r.guarding(14.5)).toBe(true);
+  });
+});
