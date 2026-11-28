@@ -125,4 +125,18 @@ describe("WalkCam (smoothed camera pose for the demo walk)", () => {
     const p = cam.update(frame, { x: 0, y: 0 }, [{ x: 0, y: 0 }, { x: 1, y: 0 }], Number.NaN);
     close(p.yawDeg, 0);
   });
+
+  it("startFrom turns smoothly from the camera's current yaw instead of snapping", () => {
+    const cam = new WalkCam();
+    cam.startFrom(0);
+    const p = cam.update(frame, { x: 0, y: 0 }, [{ x: 0, y: 0 }, { x: 1, y: 0 }], 0.5);
+    close(p.yawDeg, -TURN_DEG_PER_S * 0.5);
+  });
+
+  it("startFrom ignores a non-finite yaw (snaps as after reset)", () => {
+    const cam = new WalkCam();
+    cam.startFrom(Number.NaN);
+    const p = cam.update(frame, { x: 0, y: 0 }, [{ x: 0, y: 0 }, { x: 1, y: 0 }], 0.5);
+    close(p.yawDeg, -90);
+  });
 });
