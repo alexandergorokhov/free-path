@@ -41,6 +41,8 @@ Format: `file:line · mutator · original → mutant · why it is equivalent`
 | `FactGuard.ts:85` · StringLiteral · `" "` → `""` | The claim regexes don't depend on word boundaries there. |
 | `StoreHours.ts:93` · EqualityOperator · `<` → `<=` | At the exact opening minute the earlier check already reports open. |
 | `IntentRouter.ts:32`, `:33` · Regex · HOURS / STORE without `$` | `(.+)` is greedy and eats the rest anyway. |
+| `CueScheduler.ts:101` · StringLiteral · obstacle guard key `"obstacle"` → `""` | No other line uses the empty key, so the obstacle guard behaves the same. |
+| `IntentRouter.ts:32` · Regex · first HOURS pattern without `$` | `(.+)` is greedy and eats the rest anyway. |
 
 ## Step 0 gate proof (Nov 23)
 Throwaway `GateProbe.clampFloor` with a test that only checked the return type: **0.00%, exit 1** ("under breaking threshold 80"). With a full test, the `if (x < min) return min` version scored 75% (exit 1). `<`→`<=` is equivalent at the boundary, the kind of survivor this file records. Rewritten as `Math.min(max, Math.max(min, x))`: **100%, exit 0**. Probe deleted after the proof.

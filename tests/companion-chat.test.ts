@@ -556,3 +556,16 @@ describe("review findings", () => {
     expect(chat.state).toBe("idle");
   });
 });
+
+describe("review findings (mutation gaps)", () => {
+  it("an empty phrase does not drop the chat answer in flight", async () => {
+    const { port, calls } = manualPort();
+    const chat = make(port);
+    const first = chat.ask("how are you");
+    await flush();
+    expect((await chat.ask("   ")).kind).toBe("not-chat");
+    expect(calls[0].cancelSeen).not.toHaveBeenCalled();
+    calls[0].resolve("Fine!");
+    expect(await first).toMatchObject({ source: "llm" });
+  });
+});

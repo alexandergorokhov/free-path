@@ -474,3 +474,17 @@ describe("review findings", () => {
     expect(say(s, f(5, turn(4.5), { repeat: true }))).toBe("In 5 metres, turn left.");
   });
 });
+
+describe("repeat details (mutation gaps)", () => {
+  it("repeat after an event line says that event, not the next turn", () => {
+    const s = new CueScheduler();
+    expect(say(s, f(0, null, { events: ["noRoute"] }))).toBe("No route there. Please ask staff.");
+    expect(say(s, f(1, turn(20), { repeat: true }))).toBe("No route there. Please ask staff.");
+  });
+
+  it("repeat of the very same words inside the guard is still said", () => {
+    const s = new CueScheduler();
+    expect(say(s, f(0, turn(9)))).toBe("In 9 metres, turn left.");
+    expect(say(s, f(1, turn(9), { repeat: true }))).toBe("In 9 metres, turn left.");
+  });
+});

@@ -239,3 +239,11 @@ describe("IntentRouter: more ways people ask (review finding: these must never r
     expect(r.kind === "store" && r.query).toBe(query);
   });
 });
+
+describe("IntentRouter: store phrasing that names a place (mutation gap)", () => {
+  it("only an exact place name turns a store question into a route (no typo guessing)", () => {
+    const exact = typed(new IntentRouter(), "is there a restroom here");
+    expect(exact.kind === "route" && exact.place.id).toBe("restroom");
+    expect(typed(new IntentRouter(), "is there a restrum")).toEqual({ kind: "store", query: "restrum" });
+  });
+});
