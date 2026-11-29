@@ -119,6 +119,14 @@ export class TripController extends BaseScriptComponent {
   get demoWalking(): boolean {
     return this._demoWalk
   }
+  /** Plan ↔ world frame from the last scan; null before a route starts (read by DemoCamera). */
+  get planFrame(): PlanFrame | null {
+    return this.frame
+  }
+  /** The demo walker's plan point, or null when you walk for real (read by DemoCamera). */
+  get walkerPos(): P2 | null {
+    return this.simPos
+  }
   /** Kind of the last phrase heard or typed ("route", "store", "command", …). Read by LEAF. */
   get lastIntent(): string {
     return this._lastIntent

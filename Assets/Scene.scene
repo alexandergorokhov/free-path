@@ -1,13 +1,13 @@
 - !<Scene/0a1ccb1a-fe88-4fbb-9883-e3af3c75fd99>
   PackagePath: ""
   objects:
-    - !<own> 00000000-0000-0065-0000-000000000064
     - !<own> 0005641c-028d-459a-0000-000000014b4d
     - !<own> d029bf48-19f5-41ef-add6-c6cc721f8ad4
     - !<own> f01f0eb6-2374-4aef-9d47-ddc583b2a341
     - !<own> e3df210b-5dda-40e5-bf94-8e80dcd11653
     - !<own> b0742a34-eb1c-4428-b7ff-2d63574ec9c5
-    - !<own> d088fb97-a33c-4a22-a603-bc2b73394913
+    - !<own> 35528fcb-184e-4af6-a54d-270e9b3bab94
+    - !<own> b2605645-9f02-42b2-98ae-6dfdd5947efc
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -1126,6 +1126,21 @@
     - !<own> 605a0d98-44ea-4c63-8a67-7a1ef4987efb
   Components:
     []
+- !<SceneObject/35528fcb-184e-4af6-a54d-270e9b3bab94>
+  PrefabRemaps:
+    []
+  Name: CameraRig
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 00000000-0000-0065-0000-000000000064
+  Components:
+    - !<own> 97aa15fb-48f8-45b5-b62d-07cec75b5911
 - !<SceneObject/3764673a-ab3b-480a-8364-d86e4b3aca0d>
   PrefabRemaps:
     []
@@ -1321,6 +1336,22 @@
     - !<own> 00880ed6-4e71-401a-be8e-283b0661f485
   Components:
     []
+- !<ScriptComponent/4a0417a3-1a39-48f2-8a3f-f2c0b7bc8fa8>
+  PrefabRemaps:
+    []
+  Name: AgentInspectScript
+  Enabled: true
+  ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/4c01c4aa-e3c4-4ae8-a783-f7b0da4f811a>
   PrefabRemaps:
     []
@@ -2803,6 +2834,26 @@
     - !<own> 82661fbc-5f70-44bb-aca5-61048a18be35
   Components:
     []
+- !<ScriptComponent/97aa15fb-48f8-45b5-b62d-07cec75b5911>
+  PrefabRemaps:
+    []
+  Name: DemoCamera
+  Enabled: true
+  ScriptAsset: !<reference> 691e0e0a-b13a-477e-ad4d-a0bee92f1a36
+  ScriptInputsDefault:
+    walkCamera: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      tripObject: !<reference.SceneObject> e3df210b-5dda-40e5-bf94-8e80dcd11653
+      camera: !<reference.SceneObject> 00000000-0000-0065-0000-000000000064
+      followers: !<reference.SceneObject[]>
+        - !<reference> e9f7ea0e-64d2-4e16-8891-3805dec90159
+      walkCamera: true
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/99a23f71-0193-4dc3-a1ae-bf8441fe8d2d>
   PrefabRemaps:
     []
@@ -3177,6 +3228,21 @@
     - !<own> 58c92b34-cd03-4b9f-bbf2-44cd0d9b8ac0
   Components:
     []
+- !<SceneObject/b2605645-9f02-42b2-98ae-6dfdd5947efc>
+  PrefabRemaps:
+    []
+  Name: AiPreviewAgent Handler
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 4a0417a3-1a39-48f2-8a3f-f2c0b7bc8fa8
 - !<SceneObject/b3789114-f1a5-43c2-b0b1-c09a22919b3b>
   PrefabRemaps:
     []
@@ -3791,21 +3857,6 @@
     - !<own> 8899e8b7-5b6d-43e8-9596-fa7abe94e489
   Components:
     []
-- !<SceneObject/d088fb97-a33c-4a22-a603-bc2b73394913>
-  PrefabRemaps:
-    []
-  Name: AiPreviewAgent Handler
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> e347cefc-568d-41af-b535-932ebc2f788d
 - !<SceneObject/d0b4a412-348e-47fb-8e65-5018d89224a0>
   PrefabRemaps:
     []
@@ -4131,22 +4182,6 @@
       handOccluderMaterial: !<reference.Material> 5d5c762b-f0dd-4c06-b76f-bcb8f8fb525f
       overrides:
         []
-  ScriptTypes:
-    "":
-      {}
-- !<ScriptComponent/e347cefc-568d-41af-b535-932ebc2f788d>
-  PrefabRemaps:
-    []
-  Name: AgentInspectScript
-  Enabled: true
-  ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
   ScriptTypes:
     "":
       {}

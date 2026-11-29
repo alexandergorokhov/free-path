@@ -7,6 +7,7 @@ import {findInteractableByName} from "Leaf.lspkg/Interactors/InteractableUtils"
 import {TripController} from "../TripController"
 import {RouteView} from "../RouteView"
 import {TripPanelUI} from "../TripPanelUI"
+import {DemoCamera} from "../DemoCamera"
 
 @component
 export class RouteRideArriveScenario extends Scenario {
@@ -32,6 +33,17 @@ export class RouteRideArriveScenario extends Scenario {
     const trip = findSceneObjectByName("Trip").getComponent(TripController.getTypeName()) as TripController
     const view = findSceneObjectByName("RouteView").getComponent(RouteView.getTypeName()) as RouteView
     const panel = findSceneObjectByName("TripPanel").getComponent(TripPanelUI.getTypeName()) as TripPanelUI
+    // The arrow is for a gaze that does not follow the path (as on Specs): keep the preview camera still.
+    const rig = findSceneObjectByName("CameraRig").getComponent(DemoCamera.getTypeName()) as DemoCamera
+    rig.walkCamera = false
+    try {
+      await this.steps(trip, view, panel)
+    } finally {
+      rig.walkCamera = true
+    }
+  }
+
+  private async steps(trip: TripController, view: RouteView, panel: TripPanelUI): Promise<void> {
 
     await this.pinch("QR-Scan")
     await this.pinch("Mode-stepFree")

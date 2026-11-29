@@ -11,6 +11,7 @@ import {CompanionScenario} from "./CompanionScenario"
 import {ChatScenario} from "./ChatScenario"
 import {VoiceGuideScenario} from "./VoiceGuideScenario"
 import {StoreAskScenario} from "./StoreAskScenario"
+import {DemoTourScenario} from "./DemoTourScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -26,5 +27,6 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "chat", typename: ChatScenario.getTypeName()},
     {id: "voice-guide", typename: VoiceGuideScenario.getTypeName()},
     {id: "store-ask", typename: StoreAskScenario.getTypeName()},
+    {id: "demo-tour", typename: DemoTourScenario.getTypeName()},
   ]
 }
