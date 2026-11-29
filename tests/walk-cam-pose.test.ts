@@ -106,3 +106,23 @@ describe("followerPose (the panel while walking)", () => {
     sameRot(p.rot, qMul(camRot, qAxisAngle(UP, -18)));
   });
 });
+
+describe("quaternion helpers (independent checks)", () => {
+  it("120 deg about (1,1,1) permutes the axes x->y->z->x", () => {
+    const k = 1 / Math.sqrt(3);
+    const q = qAxisAngle({ x: k, y: k, z: k }, 120);
+    closeV(qRotate(q, { x: 1, y: 2, z: 3 }), { x: 3, y: 1, z: 2 });
+  });
+  it("inverse works for a non-unit quaternion too", () => {
+    const q = { w: 2, x: 0.4, y: -1.2, z: 0.6 };
+    const i = qInverse(q);
+    const p = qMul(q, i);
+    close(p.w, 1);
+    close(p.x, 0);
+    close(p.y, 0);
+    close(p.z, 0);
+  });
+  it("easeToward from a non-zero start", () => {
+    close(easeToward(-4, -20, 2, 0.25), -12);
+  });
+});
