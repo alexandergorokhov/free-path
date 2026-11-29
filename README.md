@@ -20,7 +20,7 @@ The route itself: a faint thread on the floor, bright chevrons for the next 3 m,
 
 - **Speech-to-text and World Query hits are Specs-only.** The Lens Studio preview uses labelled stand-ins: a typed box instead of the mic and a "Fake obstacle" demo control (World Query hits are not wired yet).
 - **Pip's chat answers are offline in this build** (canned, in Pip's voice, labelled "offline reply"). The LLM side is ready behind one port (`LlmPort`, 6 s deadline, cancel, FactGuard, HTTP-proxy request/response shaping), but no live adapter is connected: the Remote Service Gateway package from the Asset Library (v4) needs newer kits than this Lens Studio 5.23.2 project. Store answers never depend on an LLM.
-- Floor height in the preview is a labelled stand-in (eyes − 1.5 m). Ride, Demo walk, Lift out and Fake obstacle are demo controls, labelled on the panel.
+- Floor height in the preview is a labelled stand-in (eyes − 1.5 m). Ride, Demo walk, Lift out and Fake obstacle are demo controls, labelled on the panel. The walking preview camera is a stand-in for really walking.
 - Position comes from the scanned sign plus device tracking and can drift a few metres; the route re-plans when you are more than 4 m off it for 3 s.
 
 ## How it's built
@@ -49,9 +49,10 @@ npm test            # Vitest, pure-TS core (Windows: npx.cmd vitest run)
 npm run mutate      # StrykerJS mutation testing, break at 80 % (Windows: npx.cmd stryker run)
 ```
 
-- **Unit tests:** 780 of 780 pass.
+- **Unit tests:** 806 of 806 pass.
 - **Mutation testing:** 98.29 % overall, every core module ≥ 92.8 % ([`devpost/STRYKER.md`](devpost/STRYKER.md)). Equivalent survivors are explained one per line in [`devpost/MUTANTS.md`](devpost/MUTANTS.md).
-- **LEAF (in-lens) scenarios: 10 of 10 pass** in the Lens Studio preview (smoke, scan-mode-route, route-floor, route-ride-arrive, lift-out, typed-box-route, companion, chat, store-ask, voice-guide); see `Assets/Scripts/leaf/`.
+- **LEAF (in-lens) scenarios: 11 of 11 pass** in the Lens Studio preview (smoke, scan-mode-route, route-floor, route-ride-arrive, lift-out, typed-box-route, companion, chat, store-ask, voice-guide, demo-tour); see `Assets/Scripts/leaf/`.
+- **Demo tour:** `demo-tour` plays the whole story in the preview in ~86 s (beat markers `[Tour] n.` in the log). During Demo walk the preview camera walks the route (`DemoCamera`, preview only; on Specs you walk).
 - **Adversarial review:** two independent reviewers read the core and the Lens layer; every real bug they found was fixed test-first (git log).
 - No GitHub Actions: everything runs locally.
 
