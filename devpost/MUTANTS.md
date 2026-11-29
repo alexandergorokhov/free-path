@@ -44,5 +44,10 @@ Format: `file:line · mutator · original → mutant · why it is equivalent`
 | `CueScheduler.ts:101` · StringLiteral · obstacle guard key `"obstacle"` → `""` | No other line uses the empty key, so the obstacle guard behaves the same. |
 | `IntentRouter.ts:32` · Regex · first HOURS pattern without `$` | `(.+)` is greedy and eats the rest anyway. |
 
+| `WalkCam.ts:20` · EqualityOperator · wrap `d > 180` → `>= 180` | `d % 360` of exactly 180 maps to -180, which the next line maps back to 180: same result. |
+| `WalkCam.ts:28` · EqualityOperator · turnToward `<= maxStep` → `< maxStep` | At equality, `cur + sign(d)·maxStep` is exactly `want`: same result. |
+| `WalkCam.ts` · easeToward `dt < 0` → `dt <= 0` | dt = 0 gives a fraction of 0, so `cur` is returned either way. |
+| `WalkCam.ts` · update `dt > 0` → `dt >= 0` | dt = 0 makes a 0° turn step, so the yaw does not change either way. |
+
 ## Step 0 gate proof (Nov 23)
 Throwaway `GateProbe.clampFloor` with a test that only checked the return type: **0.00%, exit 1** ("under breaking threshold 80"). With a full test, the `if (x < min) return min` version scored 75% (exit 1). `<`→`<=` is equivalent at the boundary, the kind of survivor this file records. Rewritten as `Math.min(max, Math.max(min, x))`: **100%, exit 0**. Probe deleted after the proof.
