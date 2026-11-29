@@ -1,28 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { PlanFrame } from "../Assets/Scripts/core/PlanFrame";
-import { TURN_DEG_PER_S, WalkCam, headingAlong, rigPose, turnToward, worldYawOf } from "../Assets/Scripts/core/WalkCam";
+import { TURN_DEG_PER_S, WalkCam, headingAlong, turnToward } from "../Assets/Scripts/core/WalkCam";
 
 const close = (a: number, b: number, eps = 1e-6) => expect(Math.abs(a - b)).toBeLessThan(eps);
-
-describe("worldYawOf (camera yaw that faces a plan heading)", () => {
-  it("plan forward with frame yaw 0 faces world -z (yaw 0)", () => {
-    close(worldYawOf({ x: 0, y: 1 }, 0), 0);
-  });
-  it("plan right faces world +x (yaw -90)", () => {
-    close(worldYawOf({ x: 1, y: 0 }, 0), -90);
-  });
-  it("adds the frame yaw", () => {
-    close(worldYawOf({ x: 0, y: 1 }, 30), 30);
-  });
-  it("matches PlanFrame: the yaw's forward points where the frame puts the heading", () => {
-    const f = new PlanFrame({ anchorWorld: { x: 0, z: 0 }, anchorPlan: { x: 0, y: 0 }, yawDeg: 40, floorY: 0 });
-    const h = { x: 0.6, y: 0.8 };
-    const w = f.toWorld(h);
-    const yaw = (worldYawOf(h, 40) * Math.PI) / 180;
-    close(-Math.sin(yaw), w.x / 100);
-    close(-Math.cos(yaw), w.z / 100);
-  });
-});
 
 describe("turnToward", () => {
   it("steps at most maxStep toward the target", () => {
@@ -57,26 +37,6 @@ describe("headingAlong", () => {
   });
   it("accepts exactly minM", () => {
     expect(headingAlong([{ x: 0, y: 0 }, { x: 0.2, y: 0 }], 0.2)).not.toBe(null);
-  });
-});
-
-describe("rigPose (where the camera's parent goes so the camera stands at a point)", () => {
-  it("with no camera offset, the rig is the target itself", () => {
-    const r = rigPose({ x: 5, z: -7 }, 30, { x: 0, z: 0, yawDeg: 0 });
-    close(r.x, 5);
-    close(r.z, -7);
-    close(r.yawDeg, 30);
-  });
-  it("subtracts the camera's own yaw", () => {
-    close(rigPose({ x: 0, z: 0 }, 30, { x: 0, z: 0, yawDeg: 10 }).yawDeg, 20);
-  });
-  it("puts the camera (rig + rotated local offset) on the target", () => {
-    const cam = { x: 20, z: -50, yawDeg: 15 };
-    const r = rigPose({ x: 100, z: 200 }, 70, cam);
-    const a = (r.yawDeg * Math.PI) / 180;
-    // Rotation about +y by a: (x, z) -> (x cos a + z sin a, -x sin a + z cos a)
-    close(r.x + cam.x * Math.cos(a) + cam.z * Math.sin(a), 100);
-    close(r.z - cam.x * Math.sin(a) + cam.z * Math.cos(a), 200);
   });
 });
 
@@ -157,12 +117,25 @@ describe("WalkCam (smoothed camera pose for the demo walk)", () => {
 
 describe("angle wrap edges", () => {
   it("180 stays 180 and -180 becomes 180", () => {
-    expect(worldYawOf({ x: 0, y: -1 }, 0)).toBe(180);
+    expect(turnToward(0, 180, 360)).toBe(180);
     expect(turnToward(0, -180, 360)).toBe(180);
   });
   it("headingAlong works from a point off the origin", () => {
     const h = headingAlong([{ x: 2, y: 1 }, { x: 5, y: 5 }])!;
     close(h.x, 0.6);
     close(h.y, 0.8);
+  });
+});
+
+describe("WalkCam with a turned frame", () => {
+  it("faces the frame's plan heading (frame yaw 40, plan forward -> yaw 40)", () => {
+    const f = new PlanFrame({ anchorWorld: { x: 0, z: 0 }, anchorPlan: { x: 0, y: 0 }, yawDeg: 40, floorY: 0 });
+    const p = new WalkCam().update(f, { x: 0, y: 0 }, [{ x: 0, y: 0 }, { x: 0, y: 2 }], 0.016);
+    close(p.yawDeg, 40);
+  });
+  it("plan right in a frame turned 40 faces yaw -50", () => {
+    const f = new PlanFrame({ anchorWorld: { x: 0, z: 0 }, anchorPlan: { x: 0, y: 0 }, yawDeg: 40, floorY: 0 });
+    const p = new WalkCam().update(f, { x: 0, y: 0 }, [{ x: 0, y: 0 }, { x: 2, y: 0 }], 0.016);
+    close(p.yawDeg, -50);
   });
 });
