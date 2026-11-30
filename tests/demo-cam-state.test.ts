@@ -55,7 +55,9 @@ describe("DemoCamState (what the preview walking camera does each frame)", () =>
     expect(a.goHome).toBe(true);
     expect(a.hideGrid).toBe(true);
     expect(s.walking).toBe(false);
-    expect(run(s, { frame: null }).goHome).toBe(false);
+    const again = run(s, { frame: null });
+    expect(again.goHome).toBe(false);
+    expect(again.hideGrid).toBe(false);
   });
 
   it("switching it off goes home even mid-walk, and does nothing else", () => {

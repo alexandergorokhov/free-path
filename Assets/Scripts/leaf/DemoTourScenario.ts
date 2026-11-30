@@ -23,6 +23,14 @@ export class DemoTourScenario extends Scenario {
     await sleep(300)
   }
 
+  private async tryPinch(name: string): Promise<void> {
+    try {
+      await this.pinch(name)
+    } catch (e) {
+      print(`[Tour] clean-up: ${e}`)
+    }
+  }
+
   /** Puts the words in the box (as the keyboard would) and pinches Go; a short wait shows the typed words first. */
   private async type(words: string): Promise<void> {
     const box = findSceneObjectByName("TypedBox").getComponent(TextInputField.getTypeName()) as TextInputField
@@ -54,7 +62,6 @@ export class DemoTourScenario extends Scenario {
     const trip = findSceneObjectByName("Trip").getComponent(TripController.getTypeName()) as TripController
     const peek = findSceneObjectByName("ItemPeek").getComponent(ItemPeek.getTypeName()) as ItemPeek
     const rig = findSceneObjectByName("CameraRig").getComponent(DemoCamera.getTypeName()) as DemoCamera
-    if (trip.guideOn) await this.pinch("VoiceGuide")
     // Hide LEAF's on-screen debug line for the recording; always shown again, and the walk and guide stopped, even if a beat fails.
     const debugUi = findSceneObjectByName("LeafDebugUICamera")
     if (debugUi) debugUi.enabled = false
@@ -62,8 +69,9 @@ export class DemoTourScenario extends Scenario {
       await this.beats(trip, peek, rig)
     } finally {
       if (debugUi) debugUi.enabled = true
-      if (trip.demoWalking) await this.pinch("DemoWalk")
-      if (trip.guideOn) await this.pinch("VoiceGuide")
+      // Best effort: a failing clean-up must not hide the real failure.
+      if (trip.demoWalking) await this.tryPinch("DemoWalk")
+      if (trip.guideOn) await this.tryPinch("VoiceGuide")
     }
   }
 
@@ -73,6 +81,8 @@ export class DemoTourScenario extends Scenario {
     await this.pinch("QR-Scan")
     await sleep(1500)
     await this.pinch("Mode-stepFree")
+    // A guide left on by an earlier run would hide the route: turn it off (its button exists once routing).
+    if (trip.guideOn) await this.pinch("VoiceGuide")
     await this.beat(1, "scanned, step-free", BEAT_MS * 2)
 
     // 2. Ask the mall: answer from store data, item peek, Sponsored chip, Take me there.

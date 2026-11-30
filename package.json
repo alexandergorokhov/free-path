@@ -4,7 +4,7 @@
   "description": "Find Your Way Inside v2: step-free indoor guidance for Specs. Node tooling for the pure-TS core only (Lens Studio never sees this).",
   "type": "module",
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "test:watch": "vitest",
     "mutate": "stryker run",
     "coverage": "vitest run --coverage"

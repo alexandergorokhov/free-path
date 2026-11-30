@@ -122,6 +122,11 @@ export function cameraRig(
   return { pos: { x: target.x - off.x, y: eyeY - off.y, z: target.z - off.z }, rot, camRot };
 }
 
+/** `p` moved to fraction `k` of its distance from `camAt` (followers start closer to the camera for the video). */
+export function pulledHome(camAt: V3, p: V3, k: number): V3 {
+  return { x: camAt.x + (p.x - camAt.x) * k, y: camAt.y + (p.y - camAt.y) * k, z: camAt.z + (p.z - camAt.z) * k };
+}
+
 /** Where a follower (the panel) sits while walking: `offset` in camera space, turned `turnDeg` about the camera's up. */
 export function followerPose(camPos: V3, camRot: Q, offset: V3, turnDeg: number): { pos: V3; rot: Q } {
   const o = qRotate(camRot, offset);

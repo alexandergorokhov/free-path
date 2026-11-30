@@ -10,7 +10,10 @@ export function gridQuads(center: PlanXY, halfM: number, stepM: number, lineM: n
   const cy = Math.round(center.y);
   const h = lineM / 2;
   const out: Quad[] = [];
-  for (let k = -halfM; k <= halfM; k += stepM) {
+  // Integer count, so a fractional step does not drift and drop the last line.
+  const n = Math.floor((2 * halfM) / stepM + 1e-9);
+  for (let i = 0; i <= n; i++) {
+    const k = -halfM + i * stepM;
     const x = cx + k;
     const y = cy + k;
     out.push([

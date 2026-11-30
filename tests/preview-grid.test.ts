@@ -34,4 +34,13 @@ describe("gridQuads (preview floor grid lines, plan metres)", () => {
     // 2 * 0.3 / 0.1 = 6 steps -> 7 lines each way
     expect(gridQuads({ x: 0, y: 0 }, 0.3, 0.1, 0.01).length).toBe(14);
   });
+  it("lines step by stepM from -half to +half (last line position)", () => {
+    const q = gridQuads({ x: 0, y: 0 }, 1, 0.5, 0.02);
+    expect(q.length).toBe(10);
+    // last vertical line at x = +1, last horizontal at y = +1
+    expect(q[8][0].x).toBeCloseTo(0.99, 9);
+    expect(q[9][0].y).toBeCloseTo(0.99, 9);
+    // second vertical line at x = -0.5
+    expect(q[2][1].x).toBeCloseTo(-0.49, 9);
+  });
 });

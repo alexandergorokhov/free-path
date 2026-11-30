@@ -1,5 +1,6 @@
-// Owns: the preview-only "walking camera" wiring: while Demo walk runs, moves this object (the camera's parent rig) so the camera walks the route with the demo walker, turns with the path and looks down to the floor; moves the trip panel to the lower right while walking (pulled closer for the video); draws a world-fixed faint 1 m floor grid (preview stand-in for the mall floor) so walking shows (no dark floor: Specs is an additive display, dark renders as see-through); puts rig and panel back on a new scan or when switched off.  Talks to: core/WalkCam, core/PreviewGrid (all maths), TripController (read only), the camera and follower objects.  Must not: run on Specs (you really walk there), do pose maths itself, or change the route, the walker or any trip state.
-import {Q, V3, WalkCam, cameraRig, easeToward, followerPose, yawOfRotation} from "./core/WalkCam"
+// Owns: the preview-only "walking camera" wiring: while Demo walk runs, moves this object (the camera's parent rig) so the camera walks the route with the demo walker, turns with the path and looks down to the floor; moves the trip panel to the lower right while walking (pulled closer for the video); draws a world-fixed faint 1 m floor grid (preview stand-in for the mall floor) so walking shows (no dark floor: Specs is an additive display, dark renders as see-through); puts rig and panel back on a new scan or when switched off.  Talks to: core/WalkCam, core/PreviewGrid, core/DemoCamState (all maths and decisions), TripController (read only), the camera and follower objects.  Must not: run on Specs (you really walk there), do pose maths or decide state itself, or change the route, the walker or any trip state.
+import {Q, V3, WalkCam, cameraRig, easeToward, followerPose, pulledHome, yawOfRotation} from "./core/WalkCam"
+import {DemoCamState} from "./core/DemoCamState"
 import {Quad, gridQuads} from "./core/PreviewGrid"
 import {PlanFrame} from "./core/PlanFrame"
 import {TripController} from "./TripController"
@@ -61,18 +62,17 @@ export class DemoCamera extends BaseScriptComponent {
 
   private trip: TripController | null = null
   private cam = new WalkCam()
-  private walking = false
-  private atHome = true
+  private state = new DemoCamState()
+  /** The camera's world height at home (eye height while walking). */
+  private eyeY = 0
   private rigHome: Home | null = null
   private homes: Home[] = []
   private tilt = 0
   private grid: RenderMeshVisual | null = null
-  private gridFor: PlanFrame | null = null
-  private gridY = Number.NaN
 
   /** Read by LEAF: the camera follows the demo walker right now. */
   get active(): boolean {
-    return this.walking
+    return this.state.walking
   }
 
   onAwake(): void {
@@ -85,10 +85,18 @@ export class DemoCamera extends BaseScriptComponent {
     if (!global.deviceInfoSystem.isEditor()) return
     const rt = this.sceneObject.getTransform()
     this.rigHome = {t: rt, pos: rt.getWorldPosition(), rot: rt.getWorldRotation(), scale: rt.getWorldScale()}
+    // The rig pose maths assume an unrotated, unscaled rig (as authored at the scene root).
+    const r = this.rigHome.rot
+    const sc = this.rigHome.scale
+    if (Math.abs(Math.abs(r.w) - 1) > 1e-4 || Math.abs(sc.x - 1) + Math.abs(sc.y - 1) + Math.abs(sc.z - 1) > 1e-4) {
+      print("[DemoCamera] CameraRig must have no rotation and scale 1; walking camera off")
+      this.walkCamera = false
+    }
     const camAt = this.camera.getTransform().getWorldPosition()
+    this.eyeY = camAt.y
     for (const so of this.followers ?? []) {
       const t = so.getTransform()
-      const pos = camAt.add(t.getWorldPosition().sub(camAt).uniformScale(this.followerPull))
+      const pos = fromV(pulledHome(toV(camAt), toV(t.getWorldPosition()), this.followerPull))
       t.setWorldPosition(pos)
       this.homes.push({t, pos, rot: t.getWorldRotation(), scale: t.getWorldScale()})
     }
@@ -114,49 +122,40 @@ export class DemoCamera extends BaseScriptComponent {
     const trip = this.trip
     if (!trip || !global.deviceInfoSystem.isEditor()) return
     const frame = trip.planFrame
-    if (!this.walkCamera || frame === null) {
-      // Switched off, or a new scan: rig and panel back home, no grid.
-      this.goHome()
-      this.updateFloor(null, null)
-      return
-    }
-    this.updateFloor(frame, trip.floorFound ? trip.floorY : null)
     const walker = trip.walkerPos
     const cursor = trip.cursor
-    if (!trip.demoWalking || walker === null || cursor === null) {
-      this.walking = false
-      return
-    }
+    const act = this.state.step({
+      enabled: this.walkCamera,
+      frame,
+      walking: trip.demoWalking && walker !== null && cursor !== null,
+      floorY: trip.floorFound ? trip.floorY : null,
+    })
+    if (act.goHome) this.goHome()
+    if (act.hideGrid && this.grid) this.grid.sceneObject.enabled = false
+    if (act.rebuildGrid && this.grid && frame) this.buildGrid(frame)
+    if (!act.follow) return
     const camT = this.camera.getTransform()
-    if (!this.walking) {
-      this.walking = true
-      this.cam.startFrom(yawOfRotation(toQ(camT.getWorldRotation())))
-    }
+    if (act.startWalk) this.cam.startFrom(yawOfRotation(toQ(camT.getWorldRotation())))
     const dt = getDeltaTime()
     this.tilt = easeToward(this.tilt, this.tiltDeg, TILT_RATE, dt)
-    const pose = this.cam.update(frame, walker, cursor.sliceAhead(LOOK_AHEAD_M), dt)
-    const home = this.rigHome!
+    const pose = this.cam.update(frame!, walker!, cursor!.sliceAhead(LOOK_AHEAD_M), dt)
     const local = {pos: toV(camT.getLocalPosition()), rot: toQ(camT.getLocalRotation())}
-    const eyeY = home.pos.y + local.pos.y
-    const r = cameraRig({x: pose.x, z: pose.z}, eyeY, pose.yawDeg, this.tilt, local)
+    const r = cameraRig({x: pose.x, z: pose.z}, this.eyeY, pose.yawDeg, this.tilt, local)
+    const home = this.rigHome!
     home.t.setWorldPosition(fromV(r.pos))
     home.t.setWorldRotation(fromQ(r.rot))
-    const camPos = {x: pose.x, y: eyeY, z: pose.z}
+    const camPos = {x: pose.x, y: this.eyeY, z: pose.z}
     for (const h of this.homes) {
       const f = followerPose(camPos, r.camRot, toV(this.walkOffset), FOLLOWER_TURN_DEG)
       h.t.setWorldPosition(fromV(f.pos))
       h.t.setWorldRotation(fromQ(f.rot))
       h.t.setWorldScale(h.scale.uniformScale(this.walkScale))
     }
-    this.atHome = false
   }
 
   private goHome(): void {
-    this.walking = false
     this.tilt = 0
     this.cam.reset()
-    if (this.atHome) return
-    this.atHome = true
     for (const h of this.rigHome ? [this.rigHome, ...this.homes] : this.homes) {
       h.t.setWorldPosition(h.pos)
       h.t.setWorldRotation(h.rot)
@@ -164,20 +163,11 @@ export class DemoCamera extends BaseScriptComponent {
     }
   }
 
-  /** The grid on the found floor, aligned with the map (built once per scan / floor). */
-  private updateFloor(frame: PlanFrame | null, floorY: number | null): void {
-    if (this.grid === null) return
-    if (frame === null || floorY === null) {
-      this.grid.sceneObject.enabled = false
-      this.gridFor = null
-      return
-    }
-    if (frame === this.gridFor && floorY === this.gridY) return
-    this.gridFor = frame
-    this.gridY = floorY
+  /** The grid on the found floor, aligned with the map. */
+  private buildGrid(frame: PlanFrame): void {
     const centre = frame.toPlan(this.camera.getTransform().getWorldPosition())
-    this.grid.mesh = this.meshOf(frame, gridQuads(centre, GRID_HALF_M, GRID_STEP_M, GRID_LINE_M), 0.5)
-    this.grid.sceneObject.enabled = true
+    this.grid!.mesh = this.meshOf(frame, gridQuads(centre, GRID_HALF_M, GRID_STEP_M, GRID_LINE_M), 0.5)
+    this.grid!.sceneObject.enabled = true
   }
 
   private meshOf(frame: PlanFrame, quads: Quad[], liftCm: number): RenderMesh {
