@@ -5,6 +5,7 @@ import {
   cameraRig,
   easeToward,
   followerPose,
+  pulledHome,
   qAxisAngle,
   qInverse,
   qMul,
@@ -124,5 +125,14 @@ describe("quaternion helpers (independent checks)", () => {
   });
   it("easeToward from a non-zero start", () => {
     close(easeToward(-4, -20, 2, 0.25), -12);
+  });
+});
+
+describe("pulledHome (followers start closer to the camera for the video)", () => {
+  it("moves a point to fraction k of its distance from the camera", () => {
+    closeV(pulledHome({ x: 10, y: 160, z: 0 }, { x: 30, y: 140, z: -80 }, 0.75), { x: 25, y: 145, z: -60 });
+  });
+  it("k = 1 keeps it", () => {
+    closeV(pulledHome({ x: 1, y: 2, z: 3 }, { x: 4, y: 5, z: 6 }, 1), { x: 4, y: 5, z: 6 });
   });
 });

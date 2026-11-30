@@ -30,4 +30,8 @@ describe("gridQuads (preview floor grid lines, plan metres)", () => {
   it("a non-positive step gives no lines (no endless loop)", () => {
     expect(gridQuads({ x: 0, y: 0 }, 2, 0, 0.02)).toEqual([]);
   });
+  it("a fractional step keeps the last line (no float drift)", () => {
+    // 2 * 0.3 / 0.1 = 6 steps -> 7 lines each way
+    expect(gridQuads({ x: 0, y: 0 }, 0.3, 0.1, 0.01).length).toBe(14);
+  });
 });
