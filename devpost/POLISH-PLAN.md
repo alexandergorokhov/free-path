@@ -1,40 +1,98 @@
-# Demo video polish plan (next iteration)
+# Demo polish plan, round 2 (Alex's notes, Nov 30)
 
-Current video: `devpost/video/demo-tour.mp4`, 1080p, 1:44 (title card, 8 captioned beats, preview label, fades, generated score, end card). Poster: `devpost/video/poster.png`. All 11 LEAF scenarios pass; 836 unit tests, 100 % core coverage.
+Feedback on the 1:44 video:
+- It looks half-done: the "mall" is just a grid, with no stores.
+- The 3D Pip and the floor arrows are good; keep them.
+- The music is sinister and scary.
+- The Specs view sits in half the screen; it should be the main focus, full screen.
+- Add a short introduction: what the lens is and who it is for.
 
-## 1. Pip's voice and the chimes in the video (biggest win)
-- Done: `VoiceOut` prints `[Audio] clip <name>` and `TripController.playChime` prints `[Audio] chime` when they start (log only).
-- Next: from a take's log, list each `[Audio]` line's time relative to the recording start. Mix `Assets/Audio/voice/<name>.wav` and `Assets/GeneratedSFX/route_chime.wav` in at those times (ffmpeg `adelay` + `amix`), with the music ducked about 6 dB under the voice (`sidechaincompress`).
-- Check: listen to the whole mix once; voice lines must match the on-screen caption bubbles.
-- The first take with these log lines (raw8) is NOT usable: the window capture froze on the start screen (another window covered Lens Studio). Re-record; keep Lens Studio un-minimized and on top for the whole take, and check one mid-tour frame before cutting.
+Rules that still apply: TDD for any logic (in `core/`, tested); preview-only stand-ins are labelled and never run on Specs; models are CC0/CC-BY and credited; total video under 3:00 (aim for 2:15-2:30).
 
-## 2. Re-cut from the final code
-- Re-record on the final code (raw8 failed, see above) so the video matches what ships.
-- Same pipeline as now: trim from the first frame after the LEAF overlay is hidden to the end of beat 8's pause; caption times = beat markers in the log + pause.
-- Script the cut (a small `tools/cut_demo.py` that reads the log and writes the ffmpeg filter) instead of hand-computing times, so each re-take takes minutes.
+## A. A real-looking mall (preview stand-in)
+1. **Mall shell from the map, in core (TDD).** A new `core/MallLayout.ts` turns `demoMall` into simple shapes in plan metres:
+   - corridor floor strips along walk edges (about 3 m wide);
+   - storefront boxes at each `shop`/`place` node, set back from the corridor, with the door facing it;
+   - lift shafts, the escalator and stairs at their nodes, and the information desk.
+   Tests check that shapes sit on the right floor, doors face their corridor, and nothing overlaps the route line.
+2. **Lens wiring (`MallView.ts`, preview only, like `DemoCamera`).**
+   - Builds the shapes with MeshBuilder. Light colours only: Specs is an additive display, where dark renders see-through.
+   - Each store gets its name sign (the same names as the store data: Northwind Outdoor, Page Turner Books, Golden Crust Bakery and so on).
+   - Only the current floor is shown, and the view switches after a ride.
+   - Labelled "Mall mock-up (preview only)".
+3. **Props from CC0 packs** (Kenney: Furniture Kit, City Kit Commercial; Quaternius), placed by `MallLayout`: benches, plants, a shop counter or shelf per store, the café tables, and lift doors.
+   - Low poly, fitted to size like `ItemPeek` does.
+   - Credited in `Assets/models/CREDITS.md`.
+4. Check with LEAF (a `mall-view` scenario): the shell exists, shows the right floor after a ride, and is hidden on device.
 
-## 2b. Small bug seen in the raw8 log
-- A fresh destination after arriving ("Take me to the cafe", "Where's the toilet") plays `pip_new_way` ("new way", the re-route line) instead of `pip_lets_go`. Only a lift-out or off-route re-plan should say "new way". Fix test-first (the choice of line belongs in core), then re-check the log.
-- The raw8 run's log (beat markers, `[Trip]`, `[Audio]` lines) is saved in `.claude/tmp/raw8-log.txt` (gitignored); it shows the timing pattern even though its video failed.
+## B. Full-screen presentation
+1. **Try a wide preview render** for recording, so the lens view fills 16:9:
+   - set the Preview device to a wide or no-device mode with `PreviewPanelTool setConfig deviceCategory`;
+   - re-run all 11 LEAF scenarios in that mode before trusting it.
+   - If it is honest and works, the main shots are full screen, with a small "Lens Studio preview render" label.
+2. **Fallback if the wide mode breaks the Specs UI:** scale the Specs view to full height and fill the sides with a soft blurred copy of the same frame. Captions become lower thirds over the picture, not a side column.
+3. Captions as short lower thirds (one line plus one smaller line), beat numbers dropped.
 
-## 3. Picture
-- Pip's speech bubble: check it is readable at 1080p; if not, enlarge the caption in `CompanionView` for the preview only.
-- Beat 4 ("Upstairs to the café") is short (about 6 s); hold it 2 s longer in `DemoTourScenario`.
-- Beat 7 (ride the lift) shows an empty view while riding; hold on arrival 2 s longer instead.
-- Consider a light zoom-in (ffmpeg `zoompan`, about 1.1x) on the Specs view during the store answer and the lift-out re-route, so the panel text reads.
+## C. Introduction (about 15-20 s, before the demo)
+- Voice-over and captions, recorded with the same Kokoro voice pipeline as Pip (`tools/render_voice.py`, Apache-2.0).
+- Who it is for:
+  - wheelchair users, and parents with strollers, who need step-free routes;
+  - blind and low-vision visitors;
+  - anyone lost in a big mall.
+- The problem: phone maps need a free hand and a look down.
+- What it does (3 pillars): ask the mall, follow Pip, get there your way.
+- Then: "Here's how it works", and the demo.
+- End card: the same as now (test-first numbers), plus "Specs-only parts are simulated in the preview".
 
-## 4. Story beats the video does not show yet
-- Hours question ("Is Northwind open?") as a 5 s mini-beat after the umbrella answer.
-- "Lift out" when there is no other way: "ask staff" message (lift-out scenario covers it; the tour does not).
-- Keep the total under 2:30 (limit 3:00).
+## D. Sound
+1. **New music:** bright and warm, in a major key.
+   - piano with nylon guitar or music box, about 96 BPM;
+   - no detuned pads and no sub bass, which made it eerie;
+   - quieter under the voice.
+   - Render 3 short candidates; Alex picks one.
+2. **Pip's voice and the chimes, in sync** (from round 1):
+   - the lens now logs `[Audio] clip <name>` and `[Audio] chime`;
+   - mix those exact WAVs in at the logged times, with the music ducked under voice.
+3. **Fix test-first:** a new destination after arriving says "new way" instead of "let's go".
 
-## 5. Packaging
-- A 30 s cut-down (hero: lift out, re-route, Pip) for social / Devpost thumbnail video.
-- Export a GIF (about 8 s, 720p) of Pip walking the route for the README.
-- Re-check the README hero image link and the CREDITS row for the music.
+## E. Pacing and story
+- Hold beat 4 (the café) and the arrival after the lift about 2 s longer.
+- Add the opening-hours question ("Is Northwind open?") as a short beat.
+- Optional: the "ask staff" case when there is no step-free way.
+- Pip's speech bubble must be readable in the final frame size.
 
-## Recording notes (what worked)
-- Bring Lens Studio forward and un-minimize it (it pauses a hidden preview).
-- Recording layout: `.claude/tmp/layout-record.yaml` via `IDockManager.read`; restore `layout-saved.yaml` after.
-- Start ffmpeg (gdigrab on the window title) before `run_leaf_scenario`; trim by log timestamps.
-- Specs view crop in the recording layout: `crop=480:544:550:124` of the 1600x828 window.
+## F. Let Alex play with it now, and later without LEAF
+- Already possible in the Lens Studio Preview (see "How to play" below).
+- Add a preview-only **"Auto tour"** button on the panel that plays the same story as `demo-tour`, so the demo runs without the LEAF panel.
+  - Its logic goes in core (tested).
+  - The LEAF `demo-tour` stays as the test.
+
+## G. Recording pipeline (make re-takes cheap)
+- `tools/cut_demo.py`: reads the Lens Studio log (beat markers, `[Audio]` lines) and the recording start time. It writes the ffmpeg cut, the captions and the audio mix in one go.
+- Keep Lens Studio un-minimized and on top for the whole take, and check one mid-tour frame before cutting. The last take froze because another window covered it.
+
+## Order
+1. D3 bug (small, TDD)
+2. A1-A4 mall
+3. B1/B2 full screen
+4. E pacing
+5. Record
+6. C intro and D1/D2 sound
+7. G script
+8. Final cut
+9. F auto-tour button
+10. Fresh review, all LEAF, push
+
+## How to play with it now (Lens Studio Preview)
+Use the mouse in the Preview panel; the Specs device simulation is on.
+1. Click **QR** on the "You are here" sign (this stands in for scanning it).
+2. Pick **Walk** or **Step-free**.
+3. Click a place (Coffee, Restroom, Store), or type in the box at the bottom and press Go. Try:
+   - "Does anyone sell umbrellas?", then **Take me there**
+   - "Take me to the cafe"
+   - "Is Northwind open?"
+   - "Pip, tell me a joke"
+   - "stop"
+4. **Demo walk** walks you along the route (the camera walks, and Pip goes ahead). **Ride** takes the lift when you reach it.
+5. **Lift out** closes the next lift (the route changes). **Voice guide** switches to voice-only, and **Fake obstacle** triggers the heads-up.
+6. To watch the whole story: open the LEAF panel and run `demo-tour`.
