@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { floorQuad, gridQuads } from "../Assets/Scripts/core/PreviewGrid";
+import { gridQuads } from "../Assets/Scripts/core/PreviewGrid";
 
 describe("gridQuads (preview floor grid lines, plan metres)", () => {
   it("has 2*(2*half/step+1) lines, each a thin quad", () => {
@@ -29,16 +29,5 @@ describe("gridQuads (preview floor grid lines, plan metres)", () => {
   });
   it("a non-positive step gives no lines (no endless loop)", () => {
     expect(gridQuads({ x: 0, y: 0 }, 2, 0, 0.02)).toEqual([]);
-  });
-});
-
-describe("floorQuad", () => {
-  it("is the square of half-size h around the rounded centre", () => {
-    expect(floorQuad({ x: 0.6, y: 0.4 }, 2)).toEqual([
-      { x: -1, y: -2 },
-      { x: 3, y: -2 },
-      { x: 3, y: 2 },
-      { x: -1, y: 2 },
-    ]);
   });
 });

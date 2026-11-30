@@ -1,4 +1,4 @@
-// Owns: the layout (plan metres) of the preview-only floor and its 1 m grid, which make the walking preview camera read as walking.  Talks to: nothing (PlanFrame turns the points into world space in the Lens layer).  Must not: touch Lens types or globals, or be drawn on Specs (the real floor is there).
+// Owns: the layout (plan metres) of the preview-only 1 m floor grid, which make the walking preview camera read as walking.  Talks to: nothing (PlanFrame turns the points into world space in the Lens layer).  Must not: touch Lens types or globals, or be drawn on Specs (the real floor is there).
 import { PlanXY } from "./PlanFrame";
 
 export type Quad = [PlanXY, PlanXY, PlanXY, PlanXY];
@@ -27,16 +27,4 @@ export function gridQuads(center: PlanXY, halfM: number, stepM: number, lineM: n
     ]);
   }
   return out;
-}
-
-/** The floor square of half-size `halfM` around the rounded `center`. */
-export function floorQuad(center: PlanXY, halfM: number): Quad {
-  const cx = Math.round(center.x);
-  const cy = Math.round(center.y);
-  return [
-    { x: cx - halfM, y: cy - halfM },
-    { x: cx + halfM, y: cy - halfM },
-    { x: cx + halfM, y: cy + halfM },
-    { x: cx - halfM, y: cy + halfM },
-  ];
 }

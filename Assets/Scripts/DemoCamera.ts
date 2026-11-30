@@ -1,6 +1,6 @@
-// Owns: the preview-only "walking camera" wiring: while Demo walk runs, moves this object (the camera's parent rig) so the camera walks the route with the demo walker, turns with the path and looks down to the floor; moves the trip panel to the lower right while walking (pulled closer for the video); draws a world-fixed dark floor with a faint 1 m grid (preview stand-in for the mall floor) so walking shows; puts rig and panel back on a new scan or when switched off.  Talks to: core/WalkCam, core/PreviewGrid (all maths), TripController (read only), the camera and follower objects.  Must not: run on Specs (you really walk there), do pose maths itself, or change the route, the walker or any trip state.
+// Owns: the preview-only "walking camera" wiring: while Demo walk runs, moves this object (the camera's parent rig) so the camera walks the route with the demo walker, turns with the path and looks down to the floor; moves the trip panel to the lower right while walking (pulled closer for the video); draws a world-fixed faint 1 m floor grid (preview stand-in for the mall floor) so walking shows (no dark floor: Specs is an additive display, dark renders as see-through); puts rig and panel back on a new scan or when switched off.  Talks to: core/WalkCam, core/PreviewGrid (all maths), TripController (read only), the camera and follower objects.  Must not: run on Specs (you really walk there), do pose maths itself, or change the route, the walker or any trip state.
 import {Q, V3, WalkCam, cameraRig, easeToward, followerPose, yawOfRotation} from "./core/WalkCam"
-import {Quad, floorQuad, gridQuads} from "./core/PreviewGrid"
+import {Quad, gridQuads} from "./core/PreviewGrid"
 import {PlanFrame} from "./core/PlanFrame"
 import {TripController} from "./TripController"
 
@@ -10,7 +10,7 @@ const LOOK_AHEAD_M = 2
 const TILT_RATE = 2
 /** Followers turn this much toward you while walking (degrees). */
 const FOLLOWER_TURN_DEG = -18
-/** Floor and grid: half-size and spacing (metres), line width (m). */
+/** Grid: half-size and spacing (metres), line width (m). */
 const GRID_HALF_M = 40
 const GRID_STEP_M = 1
 const GRID_LINE_M = 0.02
@@ -50,7 +50,7 @@ export class DemoCamera extends BaseScriptComponent {
   followerPull: number = 0.75
   @input
   @allowUndefined
-  @hint("Unlit material for the preview floor and grid (none = neither)")
+  @hint("Unlit material for the preview floor grid (none = no grid)")
   gridMaterial: Material
   @input
   @hint("While walking, followers sit here in camera space (cm): lower right, out of the route's way")
@@ -66,7 +66,6 @@ export class DemoCamera extends BaseScriptComponent {
   private rigHome: Home | null = null
   private homes: Home[] = []
   private tilt = 0
-  private floor: RenderMeshVisual | null = null
   private grid: RenderMeshVisual | null = null
   private gridFor: PlanFrame | null = null
   private gridY = Number.NaN
@@ -94,22 +93,18 @@ export class DemoCamera extends BaseScriptComponent {
       this.homes.push({t, pos, rot: t.getWorldRotation(), scale: t.getWorldScale()})
     }
     if (this.gridMaterial) {
-      // Opaque dark floor first (renders first), then the grid on it.
-      this.floor = this.makeVisual("PreviewFloor", new vec4(0.12, 0.13, 0.15, 1), true)
-      this.grid = this.makeVisual("PreviewFloorGrid", new vec4(0.75, 0.8, 0.85, 0.22), false)
+      this.grid = this.makeVisual("PreviewFloorGrid", new vec4(0.75, 0.8, 0.85, 0.22))
     }
   }
 
-  private makeVisual(name: string, color: vec4, opaque: boolean): RenderMeshVisual {
+  private makeVisual(name: string, color: vec4): RenderMeshVisual {
     const so = global.scene.createSceneObject(name)
     const v = so.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
     const m = this.gridMaterial.clone()
     m.mainPass.baseColor = color
     m.mainPass.twoSided = true
-    if (!opaque) {
-      m.mainPass.blendMode = BlendMode.Normal
-      m.mainPass.depthWrite = false
-    }
+    m.mainPass.blendMode = BlendMode.Normal
+    m.mainPass.depthWrite = false
     v.mainMaterial = m
     so.enabled = false
     return v
@@ -120,7 +115,7 @@ export class DemoCamera extends BaseScriptComponent {
     if (!trip || !global.deviceInfoSystem.isEditor()) return
     const frame = trip.planFrame
     if (!this.walkCamera || frame === null) {
-      // Switched off, or a new scan: rig and panel back home, no floor.
+      // Switched off, or a new scan: rig and panel back home, no grid.
       this.goHome()
       this.updateFloor(null, null)
       return
@@ -169,12 +164,11 @@ export class DemoCamera extends BaseScriptComponent {
     }
   }
 
-  /** The dark floor and its grid on the found floor, aligned with the map (built once per scan / floor). */
+  /** The grid on the found floor, aligned with the map (built once per scan / floor). */
   private updateFloor(frame: PlanFrame | null, floorY: number | null): void {
-    if (this.grid === null || this.floor === null) return
+    if (this.grid === null) return
     if (frame === null || floorY === null) {
       this.grid.sceneObject.enabled = false
-      this.floor.sceneObject.enabled = false
       this.gridFor = null
       return
     }
@@ -183,9 +177,7 @@ export class DemoCamera extends BaseScriptComponent {
     this.gridY = floorY
     const centre = frame.toPlan(this.camera.getTransform().getWorldPosition())
     this.grid.mesh = this.meshOf(frame, gridQuads(centre, GRID_HALF_M, GRID_STEP_M, GRID_LINE_M), 0.5)
-    this.floor.mesh = this.meshOf(frame, [floorQuad(centre, GRID_HALF_M)], 0)
     this.grid.sceneObject.enabled = true
-    this.floor.sceneObject.enabled = true
   }
 
   private meshOf(frame: PlanFrame, quads: Quad[], liftCm: number): RenderMesh {
