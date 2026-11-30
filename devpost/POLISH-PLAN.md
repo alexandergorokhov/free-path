@@ -6,16 +6,16 @@ Current video: `devpost/video/demo-tour.mp4`, 1080p, 1:44 (title card, 8 caption
 - Done: `VoiceOut` prints `[Audio] clip <name>` and `TripController.playChime` prints `[Audio] chime` when they start (log only).
 - Next: from a take's log, list each `[Audio]` line's time relative to the recording start. Mix `Assets/Audio/voice/<name>.wav` and `Assets/GeneratedSFX/route_chime.wav` in at those times (ffmpeg `adelay` + `amix`), with the music ducked about 6 dB under the voice (`sidechaincompress`).
 - Check: listen to the whole mix once; voice lines must match the on-screen caption bubbles.
-- A take with these log lines is already recorded: `devpost/video/raw8.mp4`, start time in `raw8-start.txt` (gitignored scratch).
+- The first take with these log lines (raw8) is NOT usable: the window capture froze on the start screen (another window covered Lens Studio). Re-record; keep Lens Studio un-minimized and on top for the whole take, and check one mid-tour frame before cutting.
 
 ## 2. Re-cut from the final code
-- Use raw8 (recorded on the final code) instead of raw7 so the video matches what ships.
+- Re-record on the final code (raw8 failed, see above) so the video matches what ships.
 - Same pipeline as now: trim from the first frame after the LEAF overlay is hidden to the end of beat 8's pause; caption times = beat markers in the log + pause.
 - Script the cut (a small `tools/cut_demo.py` that reads the log and writes the ffmpeg filter) instead of hand-computing times, so each re-take takes minutes.
 
 ## 2b. Small bug seen in the raw8 log
 - A fresh destination after arriving ("Take me to the cafe", "Where's the toilet") plays `pip_new_way` ("new way", the re-route line) instead of `pip_lets_go`. Only a lift-out or off-route re-plan should say "new way". Fix test-first (the choice of line belongs in core), then re-check the log.
-- raw8 beat markers, `[Trip]` and `[Audio]` lines are saved in `.claude/tmp/raw8-log.txt` (gitignored).
+- The raw8 run's log (beat markers, `[Trip]`, `[Audio]` lines) is saved in `.claude/tmp/raw8-log.txt` (gitignored); it shows the timing pattern even though its video failed.
 
 ## 3. Picture
 - Pip's speech bubble: check it is readable at 1080p; if not, enlarge the caption in `CompanionView` for the preview only.
