@@ -6,6 +6,7 @@ import {
   easeToward,
   followerPose,
   pulledHome,
+  rigUsable,
   qAxisAngle,
   qInverse,
   qMul,
@@ -134,5 +135,25 @@ describe("pulledHome (followers start closer to the camera for the video)", () =
   });
   it("k = 1 keeps it", () => {
     closeV(pulledHome({ x: 1, y: 2, z: 3 }, { x: 4, y: 5, z: 6 }, 1), { x: 4, y: 5, z: 6 });
+  });
+});
+
+describe("rigUsable (the rig maths assume an unrotated, unscaled rig)", () => {
+  const ONE = { x: 1, y: 1, z: 1 };
+  it("identity rotation and scale 1 is usable (either quaternion sign)", () => {
+    expect(rigUsable({ w: 1, x: 0, y: 0, z: 0 }, ONE)).toBe(true);
+    expect(rigUsable({ w: -1, x: 0, y: 0, z: 0 }, ONE)).toBe(true);
+  });
+  it("a rotated rig is not", () => {
+    expect(rigUsable(qAxisAngle(UP, 10), ONE)).toBe(false);
+  });
+  it("a scaled rig is not (any axis)", () => {
+    const I = { w: 1, x: 0, y: 0, z: 0 };
+    expect(rigUsable(I, { x: 2, y: 1, z: 1 })).toBe(false);
+    expect(rigUsable(I, { x: 1, y: 0.5, z: 1 })).toBe(false);
+    expect(rigUsable(I, { x: 1, y: 1, z: 1.01 })).toBe(false);
+  });
+  it("tolerates float noise", () => {
+    expect(rigUsable({ w: 0.99999999, x: 0, y: 0.00001, z: 0 }, { x: 1.000001, y: 1, z: 1 })).toBe(true);
   });
 });
