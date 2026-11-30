@@ -41,3 +41,8 @@ reports/
 leaf_plugin_settings.json
 .claude/worktrees/
 Packages/AiPreviewAgentInspect.lspkg*
+
+# Demo recording scratch (raw captures, frame checks)
+devpost/video/*
+!devpost/video/demo-tour.mp4
+.claude/tmp/

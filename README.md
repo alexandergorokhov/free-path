@@ -40,6 +40,7 @@ The route itself: a faint thread on the floor, bright chevrons for the next 3 m,
 | `CompanionChat`, `LlmPort`, `PipPrompt`, `OfflineAnswers`, `Sentences` | Chat with deadline, cancel, offline path, prompt cap |
 | `StoreQuery`, `StoreHours`, `StoreTemplates`, `FactGuard`, `VenueValidator` | Store answers from data, opening hours, the guard |
 | `CueScheduler`, `CuePhrases`, `ClockFace`, `VoiceClips`, `ObstacleDecider` | Voice-only guide and obstacle heads-up |
+| `WalkCam`, `PreviewGrid` | Preview-only walking camera pose and floor grid (demo stand-in) |
 
 ## Tests
 
@@ -49,10 +50,10 @@ npm test            # Vitest, pure-TS core (Windows: npx.cmd vitest run)
 npm run mutate      # StrykerJS mutation testing, break at 80 % (Windows: npx.cmd stryker run)
 ```
 
-- **Unit tests:** 806 of 806 pass.
+- **Unit tests:** 821 of 821 pass, **100 % coverage** of the core (statements, branches, functions, lines; `npm run coverage` fails below 100 %).
 - **Mutation testing:** 98.29 % overall, every core module ≥ 92.8 % ([`devpost/STRYKER.md`](devpost/STRYKER.md)). Equivalent survivors are explained one per line in [`devpost/MUTANTS.md`](devpost/MUTANTS.md).
 - **LEAF (in-lens) scenarios: 11 of 11 pass** in the Lens Studio preview (smoke, scan-mode-route, route-floor, route-ride-arrive, lift-out, typed-box-route, companion, chat, store-ask, voice-guide, demo-tour); see `Assets/Scripts/leaf/`.
-- **Demo tour:** `demo-tour` plays the whole story in the preview in ~86 s (beat markers `[Tour] n.` in the log). During Demo walk the preview camera walks the route (`DemoCamera`, preview only; on Specs you walk).
+- **Demo tour:** `demo-tour` plays the whole story in the preview in ~95 s (beat markers `[Tour] n.` in the log); recording: [`devpost/video/demo-tour.mp4`](devpost/video/demo-tour.mp4). During Demo walk the preview camera walks the route and looks down at it, the panel moves to the lower right, and a dark floor with a 1 m grid shows the walking (`DemoCamera`, `core/WalkCam`, `core/PreviewGrid`; preview only, on Specs you walk).
 - **Adversarial review:** two independent reviewers read the core and the Lens layer; every real bug they found was fixed test-first (git log).
 - No GitHub Actions: everything runs locally.
 

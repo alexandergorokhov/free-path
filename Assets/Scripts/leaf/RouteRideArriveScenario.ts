@@ -1,4 +1,4 @@
-// Owns: LEAF check of walking a route in preview: demo walk → off-view arrow when the lift is out of view → ride button takes the lift → arrival card within 3 m.  Talks to: the scene through SIK interactables; TripController, RouteView, TripPanelUI (read only).  Must not: call TripController or RouteView methods.
+// Owns: LEAF check of walking a route in preview: demo walk → off-view arrow when the lift is out of view → ride button takes the lift → arrival card within 3 m.  Talks to: the scene through SIK interactables; TripController, RouteView, TripPanelUI (read only); switches DemoCamera.walkCamera off while it runs (the arrow needs a gaze that does not follow the path) and back on.  Must not: call TripController or RouteView methods.
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"

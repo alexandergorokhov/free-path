@@ -29,9 +29,14 @@
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
     camera: false
+    followerPull: false
     followers: false
+    gridMaterial: false
+    tiltDeg: false
     tripObject: false
     walkCamera: false
+    walkOffset: false
+    walkScale: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -46,6 +51,11 @@
       followers: !<reference.SceneObject[]>
         []
       walkCamera: true
+      tiltDeg: !<float> -22.000000
+      followerPull: 0.750000
+      gridMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      walkOffset: !<Vec3> {x: 24.000000, y: -6.000000, z: -62.000000}
+      walkScale: 0.550000
   ScriptTypes:
     -
       {}
@@ -54,3 +64,8 @@
     - '// @input SceneObject camera {"hint":"The camera (a child of this rig)"}'
     - '// @input SceneObject[] followers {"hint":"Objects that walk with you (the trip panel)"}'
     - '// @input bool walkCamera = true {"hint":"Walk the preview camera during Demo walk"}'
+    - '// @input float tiltDeg = -22 {"hint":"Look down this much while walking (degrees, negative = down) so the route and Pip are in view"}'
+    - '// @input float followerPull = 0.75 {"hint":"Followers sit this fraction of their distance from the camera (closer = bigger text in the video)"}'
+    - '// @input Asset.Material gridMaterial {"hint":"Unlit material for the preview floor and grid (none = neither)"}'
+    - "// @input vec3 walkOffset = {24,-6,-62} {\"hint\":\"While walking, followers sit here in camera space (cm): lower right, out of the route's way\"}"
+    - '// @input float walkScale = 0.55 {"hint":"While walking, followers shrink to this scale"}'

@@ -1,4 +1,4 @@
-// Owns: the scripted demo tour for the preview video: plays the BUILD-PLAN § 7 story with pauses long enough to watch (scan → ask the mall → take me there → arrive + trick → café via the lift → lift out, re-route → chat with Pip → ride → arrive → voice guide + obstacle heads-up), and checks each beat happened.  Talks to: the scene through SIK interactables and the UI Kit text field (text set as if typed); TripController, ItemPeek, DemoCamera (read only).  Must not: call TripController methods or change what the lens does (it only presses what a person would press).
+// Owns: the scripted demo tour for the preview video: plays the BUILD-PLAN § 7 story with pauses long enough to watch (scan → ask the mall → take me there → arrive + trick → café via the lift → lift out, re-route → chat with Pip → ride → arrive → voice guide + obstacle heads-up), and checks each beat happened.  Talks to: the scene through SIK interactables and the UI Kit text field (text set as if typed); TripController, ItemPeek, DemoCamera (read only); hides LEAF's own debug overlay while it runs. Preview-first: the walking-camera check only runs in the editor.  Must not: call TripController methods or change what the lens does (it only presses what a person would press).
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
@@ -55,6 +55,19 @@ export class DemoTourScenario extends Scenario {
     const peek = findSceneObjectByName("ItemPeek").getComponent(ItemPeek.getTypeName()) as ItemPeek
     const rig = findSceneObjectByName("CameraRig").getComponent(DemoCamera.getTypeName()) as DemoCamera
     if (trip.guideOn) await this.pinch("VoiceGuide")
+    // Hide LEAF's on-screen debug line for the recording; always shown again, and the walk and guide stopped, even if a beat fails.
+    const debugUi = findSceneObjectByName("LeafDebugUICamera")
+    if (debugUi) debugUi.enabled = false
+    try {
+      await this.beats(trip, peek, rig)
+    } finally {
+      if (debugUi) debugUi.enabled = true
+      if (trip.demoWalking) await this.pinch("DemoWalk")
+      if (trip.guideOn) await this.pinch("VoiceGuide")
+    }
+  }
+
+  private async beats(trip: TripController, peek: ItemPeek, rig: DemoCamera): Promise<void> {
 
     // 1. Scan the sign; step-free (Maya's profile).
     await this.pinch("QR-Scan")
@@ -74,7 +87,8 @@ export class DemoTourScenario extends Scenario {
     // 3. Walk there with Pip ahead; the camera walks with you.
     await this.pinch("DemoWalk")
     await sleep(500)
-    expect(rig.active).toBe(true)
+    // The walking camera is a preview stand-in; on Specs you walk.
+    if (global.deviceInfoSystem.isEditor()) expect(rig.active).toBe(true)
     await this.walkTo(trip, "arrived at Northwind")
     await this.beat(3, "arrived, Pip's trick")
 
@@ -126,8 +140,6 @@ export class DemoTourScenario extends Scenario {
     await this.pinch("FakeObstacle")
     await this.until("heads-up", () => trip.headsUps === heads + 1, 3000)
     await this.beat(8, "voice guide + heads-up")
-    if (trip.demoWalking) await this.pinch("DemoWalk")
-    await this.pinch("VoiceGuide")
     print("[Tour] done")
   }
 }
