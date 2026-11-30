@@ -1,5 +1,5 @@
 // Owns: the item peek: a small 3D model of the item a store answer is about, floating in front of you and slowly turning, plus its deal chip ("Sponsored" when paid).  Talks to: item ObjectPrefabs (asset name = venue model key), the camera.  Must not: pick the item or the deal (core StoreQuery does).
-const SHOW_S = 8
+const SHOW_S = 12
 const SPIN_DEG_S = 40
 
 @component
@@ -51,7 +51,7 @@ export class ItemPeek extends BaseScriptComponent {
     const fwd = cam.getWorldRotation().multiplyVec3(new vec3(0, 0, -1))
     const flat = new vec3(fwd.x, 0, fwd.z).normalize()
     const right = new vec3(-flat.z, 0, flat.x)
-    const at = cam.getWorldPosition().add(flat.uniformScale(60)).add(right.uniformScale(-14)).add(new vec3(0, -12, 0))
+    const at = cam.getWorldPosition().add(flat.uniformScale(45)).add(right.uniformScale(-10)).add(new vec3(0, -9, 0))
     this.sceneObject.getTransform().setWorldPosition(at)
     this.sceneObject.getTransform().setWorldRotation(quat.lookAt(flat.uniformScale(-1), vec3.up()))
     if (modelKey) {
