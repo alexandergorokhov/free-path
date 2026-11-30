@@ -39,9 +39,9 @@ export class DemoTourScenario extends Scenario {
     throw new Error(`timed out waiting for: ${what}`)
   }
 
-  private beat(n: number, what: string): Promise<void> {
+  private beat(n: number, what: string, ms: number = BEAT_MS): Promise<void> {
     print(`[Tour] ${n}. ${what}`)
-    return sleep(BEAT_MS)
+    return sleep(ms)
   }
 
   private async walkTo(trip: TripController, what: string): Promise<void> {
@@ -73,13 +73,14 @@ export class DemoTourScenario extends Scenario {
     await this.pinch("QR-Scan")
     await sleep(1500)
     await this.pinch("Mode-stepFree")
-    await this.beat(1, "scanned, step-free")
+    await this.beat(1, "scanned, step-free", BEAT_MS * 2)
 
     // 2. Ask the mall: answer from store data, item peek, Sponsored chip, Take me there.
     await this.type("Does anyone sell umbrellas?")
     expect(trip.lastIntent).toBe("store")
     expect(peek.hasModel).toBe(true)
-    await sleep(BEAT_MS * 2)
+    // Long enough to read the answer and see the item and the Sponsored deal.
+    await sleep(BEAT_MS * 3)
     await this.pinch("TakeMeThere")
     await this.until("floor found", () => trip.floorFound, 4000)
     await this.beat(2, "umbrellas → Northwind, take me there")

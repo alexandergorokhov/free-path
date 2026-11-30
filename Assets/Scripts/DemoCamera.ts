@@ -54,10 +54,10 @@ export class DemoCamera extends BaseScriptComponent {
   gridMaterial: Material
   @input
   @hint("While walking, followers sit here in camera space (cm): lower right, out of the route's way")
-  walkOffset: vec3 = new vec3(11, -9, -70)
+  walkOffset: vec3 = new vec3(12, -8, -66)
   @input
   @hint("While walking, followers shrink to this scale")
-  walkScale: number = 0.42
+  walkScale: number = 0.5
 
   private trip: TripController | null = null
   private cam = new WalkCam()
