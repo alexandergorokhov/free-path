@@ -67,6 +67,7 @@ export class VoiceOut {
     }
     this.audio.audioTrack = next
     this.audio.play(1)
+    print(`[Audio] clip ${next.name}`)
     this.onLine(this.audio.duration > 0 ? this.audio.duration : 1.5)
   }
 }

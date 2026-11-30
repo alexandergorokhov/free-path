@@ -783,6 +783,7 @@ export class TripController extends BaseScriptComponent {
   private playChime(): void {
     if (!this.audio || this._muted) return
     this.audio.play(1)
+    print("[Audio] chime")
     this.router.clipStarted(getTime(), this.audio.duration > 0 ? this.audio.duration : 2)
   }
 }
