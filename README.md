@@ -2,6 +2,8 @@
 
 *Ask the mall anything, follow a friend to it, and get there your way.*
 
+[![Find Your Way Inside: demo video](devpost/video/poster.png)](devpost/video/demo-tour.mp4)
+
 An indoor guide for Snap Specs (Lens Studio 5.23.2). Scan the "You are here" sign, say where you want to go, and follow a route drawn on the floor with Pip, a small dog who walks ahead of you.
 
 > Find Your Way Inside v2 is a new project started Nov 2026. It re-implements ideas from my Round 1 entry, Pathpal, with all new code written from scratch in a fresh Lens Studio project; no Round 1 code or assets were copied. Third-party open-source code (MIT/Apache) is credited in CREDITS.md.
@@ -53,7 +55,7 @@ npm run mutate      # StrykerJS mutation testing, break at 80 % (Windows: npx.cm
 - **Unit tests:** 820 of 820 pass, **100 % coverage** of the core (statements, branches, functions, lines; `npm run coverage` fails below 100 %).
 - **Mutation testing:** 98.29 % overall, every core module ≥ 92.8 % ([`devpost/STRYKER.md`](devpost/STRYKER.md)). Equivalent survivors are explained one per line in [`devpost/MUTANTS.md`](devpost/MUTANTS.md).
 - **LEAF (in-lens) scenarios: 11 of 11 pass** in the Lens Studio preview (smoke, scan-mode-route, route-floor, route-ride-arrive, lift-out, typed-box-route, companion, chat, store-ask, voice-guide, demo-tour); see `Assets/Scripts/leaf/`.
-- **Demo tour:** `demo-tour` plays the whole story in the preview in ~100 s (beat markers `[Tour] n.` in the log); captioned 1080p recording (1:45, title and end cards): [`devpost/video/demo-tour.mp4`](devpost/video/demo-tour.mp4). During Demo walk the preview camera walks the route and looks down at it, the panel moves to the lower right, and a faint 1 m floor grid shows the walking (`DemoCamera`, `core/WalkCam`, `core/PreviewGrid`; preview only, on Specs you walk).
+- **Demo tour:** `demo-tour` plays the whole story in the preview in ~100 s (beat markers `[Tour] n.` in the log); captioned 1080p recording with a soft generated score (1:44): [`devpost/video/demo-tour.mp4`](devpost/video/demo-tour.mp4). During Demo walk the preview camera walks the route and looks down at it, the panel moves to the lower right, and a faint 1 m floor grid shows the walking (`DemoCamera`, `core/WalkCam`, `core/PreviewGrid`; preview only, on Specs you walk).
 - **Adversarial review:** two independent reviewers read the core and the Lens layer; every real bug they found was fixed test-first (git log).
 - No GitHub Actions: everything runs locally.
 

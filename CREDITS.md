@@ -27,3 +27,9 @@ Spectacles Interaction Kit, Spectacles UI Kit, LEAF, Utilities, SnapDecorators: 
 ## Dev tooling
 
 Vitest (MIT), StrykerJS (Apache-2.0), TypeScript (Apache-2.0). Node only, never shipped in the Lens.
+
+## Demo video
+
+| Asset | Source | License |
+|---|---|---|
+| Background music in `devpost/video/demo-tour.mp4` | Generated algorithmically (no samples) with the Lens Studio CLAD `build-music` engine | Apache-2.0 engine; generated audio is license-clean |
