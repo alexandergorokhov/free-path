@@ -122,6 +122,12 @@ export function cameraRig(
   return { pos: { x: target.x - off.x, y: eyeY - off.y, z: target.z - off.z }, rot, camRot };
 }
 
+/** The rig pose maths assume the camera's parent is unrotated and unscaled (as authored at the scene root). */
+export function rigUsable(rot: Q, scale: V3, eps = 1e-4): boolean {
+  if (Math.abs(Math.abs(rot.w) - 1) > eps) return false;
+  return Math.abs(scale.x - 1) <= eps && Math.abs(scale.y - 1) <= eps && Math.abs(scale.z - 1) <= eps;
+}
+
 /** `p` moved to fraction `k` of its distance from `camAt` (followers start closer to the camera for the video). */
 export function pulledHome(camAt: V3, p: V3, k: number): V3 {
   return { x: camAt.x + (p.x - camAt.x) * k, y: camAt.y + (p.y - camAt.y) * k, z: camAt.z + (p.z - camAt.z) * k };

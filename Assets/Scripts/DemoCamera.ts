@@ -1,5 +1,5 @@
 // Owns: the preview-only "walking camera" wiring: while Demo walk runs, moves this object (the camera's parent rig) so the camera walks the route with the demo walker, turns with the path and looks down to the floor; moves the trip panel to the lower right while walking (pulled closer for the video); draws a world-fixed faint 1 m floor grid (preview stand-in for the mall floor) so walking shows (no dark floor: Specs is an additive display, dark renders as see-through); puts rig and panel back on a new scan or when switched off.  Talks to: core/WalkCam, core/PreviewGrid, core/DemoCamState (all maths and decisions), TripController (read only), the camera and follower objects.  Must not: run on Specs (you really walk there), do pose maths or decide state itself, or change the route, the walker or any trip state.
-import {Q, V3, WalkCam, cameraRig, easeToward, followerPose, pulledHome, yawOfRotation} from "./core/WalkCam"
+import {Q, V3, WalkCam, cameraRig, easeToward, followerPose, pulledHome, rigUsable, yawOfRotation} from "./core/WalkCam"
 import {DemoCamState} from "./core/DemoCamState"
 import {Quad, gridQuads} from "./core/PreviewGrid"
 import {PlanFrame} from "./core/PlanFrame"
@@ -63,8 +63,6 @@ export class DemoCamera extends BaseScriptComponent {
   private trip: TripController | null = null
   private cam = new WalkCam()
   private state = new DemoCamState()
-  /** The camera's world height at home (eye height while walking). */
-  private eyeY = 0
   private rigHome: Home | null = null
   private homes: Home[] = []
   private tilt = 0
@@ -85,15 +83,11 @@ export class DemoCamera extends BaseScriptComponent {
     if (!global.deviceInfoSystem.isEditor()) return
     const rt = this.sceneObject.getTransform()
     this.rigHome = {t: rt, pos: rt.getWorldPosition(), rot: rt.getWorldRotation(), scale: rt.getWorldScale()}
-    // The rig pose maths assume an unrotated, unscaled rig (as authored at the scene root).
-    const r = this.rigHome.rot
-    const sc = this.rigHome.scale
-    if (Math.abs(Math.abs(r.w) - 1) > 1e-4 || Math.abs(sc.x - 1) + Math.abs(sc.y - 1) + Math.abs(sc.z - 1) > 1e-4) {
+    if (!rigUsable(toQ(this.rigHome.rot), toV(this.rigHome.scale))) {
       print("[DemoCamera] CameraRig must have no rotation and scale 1; walking camera off")
       this.walkCamera = false
     }
     const camAt = this.camera.getTransform().getWorldPosition()
-    this.eyeY = camAt.y
     for (const so of this.followers ?? []) {
       const t = so.getTransform()
       const pos = fromV(pulledHome(toV(camAt), toV(t.getWorldPosition()), this.followerPull))
@@ -140,11 +134,13 @@ export class DemoCamera extends BaseScriptComponent {
     this.tilt = easeToward(this.tilt, this.tiltDeg, TILT_RATE, dt)
     const pose = this.cam.update(frame!, walker!, cursor!.sliceAhead(LOOK_AHEAD_M), dt)
     const local = {pos: toV(camT.getLocalPosition()), rot: toQ(camT.getLocalRotation())}
-    const r = cameraRig({x: pose.x, z: pose.z}, this.eyeY, pose.yawDeg, this.tilt, local)
     const home = this.rigHome!
+    // Eye height as tracking reports it now (the rig is unrotated and unscaled at home).
+    const eyeY = home.pos.y + local.pos.y
+    const r = cameraRig({x: pose.x, z: pose.z}, eyeY, pose.yawDeg, this.tilt, local)
     home.t.setWorldPosition(fromV(r.pos))
     home.t.setWorldRotation(fromQ(r.rot))
-    const camPos = {x: pose.x, y: this.eyeY, z: pose.z}
+    const camPos = {x: pose.x, y: eyeY, z: pose.z}
     for (const h of this.homes) {
       const f = followerPose(camPos, r.camRot, toV(this.walkOffset), FOLLOWER_TURN_DEG)
       h.t.setWorldPosition(fromV(f.pos))

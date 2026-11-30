@@ -81,8 +81,6 @@ export class DemoTourScenario extends Scenario {
     await this.pinch("QR-Scan")
     await sleep(1500)
     await this.pinch("Mode-stepFree")
-    // A guide left on by an earlier run would hide the route: turn it off (its button exists once routing).
-    if (trip.guideOn) await this.pinch("VoiceGuide")
     await this.beat(1, "scanned, step-free", BEAT_MS * 2)
 
     // 2. Ask the mall: answer from store data, item peek, Sponsored chip, Take me there.
@@ -93,6 +91,8 @@ export class DemoTourScenario extends Scenario {
     await sleep(BEAT_MS * 3)
     await this.pinch("TakeMeThere")
     await this.until("floor found", () => trip.floorFound, 4000)
+    // A guide left on by an earlier run would hide the route: turn it off now the trip section (and its button) shows.
+    if (trip.guideOn) await this.pinch("VoiceGuide")
     await this.beat(2, "umbrellas → Northwind, take me there")
 
     // 3. Walk there with Pip ahead; the camera walks with you.
