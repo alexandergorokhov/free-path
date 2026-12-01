@@ -9,6 +9,8 @@ import {
   distanceText,
   eventCue,
   NOW_M,
+  NEW_DESTINATION,
+  routeStart,
   rideCue,
   roundDistanceM,
   turnCue,
@@ -194,5 +196,18 @@ describe("lineCue", () => {
   it("one fixed line, caption is its text (companion and system lines)", () => {
     expect(lineCue("pip_this_way")).toEqual({ kind: "line", keys: ["pip_this_way"], caption: "This way!" });
     expect(lineCue("pip_hi").caption).toBe("Hi, I'm Pip! Where shall we go?");
+  });
+});
+
+describe("routeStart (D3: which line starts a new route)", () => {
+  it("a first route or a new destination is a fresh start: Let's go, no re-route event", () => {
+    expect(routeStart("")).toEqual({ line: "pip_lets_go", rerouted: false });
+    expect(routeStart(NEW_DESTINATION)).toEqual({ line: "pip_lets_go", rerouted: false });
+    expect(NEW_DESTINATION).toBe("Now to ");
+  });
+  it("off route, lift out or lifts back: a new way, and a re-route event", () => {
+    for (const reason of ["Re-routed. ", "Lift out of service. ", "Lifts working again. "]) {
+      expect(routeStart(reason)).toEqual({ line: "pip_new_way", rerouted: true });
+    }
   });
 });
