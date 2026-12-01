@@ -116,7 +116,7 @@ describe("PanelDock: menu closed, preview (stand-in strip)", () => {
     expect(a.pos.z - b.pos.z).toBeLessThan(30);
   });
 
-  it("goes back in front when the menu opens again"), () => {
+  it("goes back in front when the menu opens again", () => {
     const d = new PanelDock();
     d.update(input());
     settle(d, input({ menuOpen: false }));
@@ -170,3 +170,49 @@ describe("PanelDock: menu closed on Specs", () => {
     expect(d.update(input({ menuOpen: false })).visible).toBe(true);
   });
 });
+
+describe("PanelDock: edges (mutation)", () => {
+  const norm = (q: Q) => Math.hypot(q.w, q.x, q.y, q.z);
+
+  it("turns the short way and stays a unit rotation while easing", () => {
+    for (const camYaw of [-2, 350]) {
+      const d = new PanelDock();
+      d.update(input());
+      // Front faces -8°; the strip faces camYaw - 18° (-20° or -28°): one frame goes most of the way.
+      const p = d.update(input({ menuOpen: false, camRot: yawQ(camYaw) }));
+      near(norm(p.rot), 1, 1e-9);
+      const want = wrapD(camYaw - 18);
+      const got = yawOfRotation(p.rot);
+      expect(got).toBeLessThan(-8 + (want + 8) * 0.5);
+      expect(got).toBeGreaterThan(want - 1);
+    }
+  });
+
+  it("after the strip, the menu re-centres on where you look now, even a small turn away", () => {
+    const d = new PanelDock();
+    d.update(input());
+    d.update(input({ menuOpen: false }));
+    const p = settle(d, input({ camRot: yawQ(10) }));
+    near(yawOfRotation(p.rot), 2, 0.05);
+  });
+
+  it("lazy follow measures from where it was placed, not from the origin", () => {
+    const cam = at(300, 160, -300);
+    const d = new PanelDock();
+    const first = d.update(input({ camPos: cam, camRot: yawQ(40) }));
+    // 80 cm on and 10° more: still the same spot.
+    const p = settle(d, input({ camPos: at(300, 160, -380), camRot: yawQ(50) }));
+    nearV(p.pos, first.pos);
+  });
+
+  it("exactly at the limits (25°, 100 cm) it stays put", () => {
+    const d = new PanelDock();
+    const first = d.update(input());
+    nearV(settle(d, input({ camRot: yawQ(25) })).pos, first.pos);
+    nearV(settle(d, input({ camPos: at(0, 160, -100) })).pos, first.pos);
+  });
+});
+
+function wrapD(d: number): number {
+  return ((((d + 180) % 360) + 360) % 360) - 180;
+}

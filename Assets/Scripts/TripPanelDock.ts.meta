@@ -1,0 +1,53 @@
+- !<AssetImportMetadata/e5fb72f0-fed1-4563-80ea-909e66a4fd1d>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 35ad48f8-b562-4ff4-9805-9d5858eb999b
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 35ad48f8-b562-4ff4-9805-9d5858eb999b
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 9f9f4c84-aa09-4cc7-90db-dc501ed2d7b5
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/9f9f4c84-aa09-4cc7-90db-dc501ed2d7b5>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  ComponentUid: 3e451482-a155-4a65-b12e-ed7b846fdc3a
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    camera: false
+    panelObject: false
+    tripObject: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - tripObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      panelObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @ui {"widget":"label", "label":"Trip panel: in front while the menu is open; away (Specs) or a small strip (preview) once you walk"}'
+    - '// @input SceneObject tripObject {"hint":"Object with the TripController"}'
+    - '// @input SceneObject panelObject {"hint":"The trip panel object (with TripPanelUI)"}'
+    - '// @input SceneObject camera {"hint":"The camera the panel stays with"}'

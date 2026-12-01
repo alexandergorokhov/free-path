@@ -2729,6 +2729,24 @@
   ScriptTypes:
     "":
       {}
+- !<ScriptComponent/8f4bf5c7-f564-4e20-8af7-880a7327269d>
+  PrefabRemaps:
+    []
+  Name: TripPanelDock
+  Enabled: true
+  ScriptAsset: !<reference> 35ad48f8-b562-4ff4-9805-9d5858eb999b
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      tripObject: !<reference.SceneObject> e3df210b-5dda-40e5-bf94-8e80dcd11653
+      panelObject: !<reference.SceneObject> e9f7ea0e-64d2-4e16-8891-3805dec90159
+      camera: !<reference.SceneObject> 00000000-0000-0065-0000-000000000064
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/929cc0f9-d7d3-4366-8f3a-495ffe12db03>
   PrefabRemaps:
     []
@@ -2873,21 +2891,15 @@
   ScriptInputsDefault:
     walkCamera: true
     tiltDeg: true
-    followerPull: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
     "":
       tripObject: !<reference.SceneObject> e3df210b-5dda-40e5-bf94-8e80dcd11653
       camera: !<reference.SceneObject> 00000000-0000-0065-0000-000000000064
-      followers: !<reference.SceneObject[]>
-        - !<reference> e9f7ea0e-64d2-4e16-8891-3805dec90159
       walkCamera: true
       tiltDeg: !<float> -22.000000
-      followerPull: 0.750000
       gridMaterial: !<reference.Material> 298920af-8b18-424e-9148-f708724523f3
-      walkOffset: !<Vec3> {x: 12.000000, y: -8.000000, z: -66.000000}
-      walkScale: 0.500000
   ScriptTypes:
     "":
       {}
@@ -4260,6 +4272,7 @@
     - !<own> e863a374-1448-42b7-9ac1-5ae3a4eb70f8
   Components:
     - !<own> 7f9cb2fe-0e30-4600-92bf-81948af95aaa
+    - !<own> 8f4bf5c7-f564-4e20-8af7-880a7327269d
 - !<RenderMeshVisual/e4291b21-4b61-4af3-9553-080d1b19841e>
   PrefabRemaps:
     []

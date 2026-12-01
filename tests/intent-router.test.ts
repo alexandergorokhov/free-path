@@ -122,7 +122,7 @@ describe("IntentRouter: commands", () => {
 
   it("a command word inside a longer sentence is not a command", () => {
     expect(typed(new IntentRouter(), "stop by the shop on the way home later").kind).toBe("chat");
-    for (const text of ["I said stop", "do it again", "repeat after me", "mute the video", "I will not be quiet", "what is on the menu at the cafe", "show me the menu of the bakery"]) {
+    for (const text of ["I said stop", "do it again", "repeat after me", "mute the video", "I will not be quiet", "what is on the menu at the cafe", "show me the menu of the bakery", "menu for the cafe", "close the menu bag", "I will close the menu"]) {
       expect(typed(new IntentRouter(), text).kind).toBe("chat");
     }
   });

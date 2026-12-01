@@ -7,7 +7,7 @@ export const ECHO_TAIL_S = 1.2;
 /** A bare place name ("coffee", "the cafe please") routes when the phrase has at most this many words and matches exactly (no typos: "stop" is not "shop"). */
 const BARE_MAX_WORDS = 3;
 
-export type Command = "stop" | "repeat" | "mute";
+export type Command = "stop" | "repeat" | "mute" | "menu" | "hideMenu";
 /** An opening-hours question about a store; item questions ("who sells X") have no ask. */
 export type StoreAsk = "open-now" | "opens" | "closes" | "hours";
 export type Intent =
@@ -26,6 +26,8 @@ const COMMANDS: [RegExp, Command][] = [
   [/^(?:please )?(?:stop|cancel)(?: (?:it|that|now|please))*$/, "stop"],
   [/^(?:please )?(?:repeat|again|say (?:that|it) again)(?: (?:that|it|please))*$/, "repeat"],
   [/^(?:please )?(?:mute|be quiet|quiet)(?: (?:please|now))*$/, "mute"],
+  [/^(?:pip )?(?:please )?(?:(?:show|open) (?:the )?)?menu(?: please)*$/, "menu"],
+  [/^(?:pip )?(?:please )?(?:hide|close) (?:the )?menu(?: please)*$/, "hideMenu"],
 ];
 const OPEN_NOW = /^is (.+?) (?:still )?open(?: (?:now|today|right now))?$/;
 const OPEN_CLOSE = /^(?:when|what time) (?:does|do|is) (.+?) (open|clos)(?:e|ing)?(?: (?:today|tonight|tomorrow))?$/;

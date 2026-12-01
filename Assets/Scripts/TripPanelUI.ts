@@ -1,4 +1,4 @@
-// Owns: the trip panel (status line, Walk / Step-free buttons, list of places, trip section: pill, next step, Ride / Demo walk / Lift out, typed box + voice note) built with UI Kit.  Talks to: TripController via events + setters.  Must not: route, hold trip state, or read the map.
+// Owns: the trip panel (status line, Walk / Step-free buttons, list of places, trip section: pill, next step, Ride / Demo walk / Lift out, Voice guide / Fake obstacle / Menu, typed box + voice note) built with UI Kit, and its compact form (preview stand-in strip: buttons and typed box only).  Talks to: TripController via events + setters.  Must not: route, hold trip state, or read the map.
 import {BackPlate} from "SpectaclesUIKit.lspkg/Scripts/BackPlate"
 import {Button} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/Button"
 import {FlexItem} from "SpectaclesUIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexItem"
@@ -40,6 +40,10 @@ export class TripPanelUI extends BaseScriptComponent {
   @ui.group_end
 
   private statusText!: Text
+  private titleText!: Text
+  private tripFlex!: FlexLayout
+  private menuLabel!: Text
+  private compact = false
   private modeRow!: SceneObject
   private placeCol!: SceneObject
   private placeButtons = new Map<string, SceneObject>()
@@ -130,6 +134,20 @@ export class TripPanelUI extends BaseScriptComponent {
     return this._onPlace.publicApi()
   }
 
+  /** Compact: only the stand-in buttons and the typed box (the preview strip while the menu is away). */
+  setCompact(on: boolean): void {
+    if (on === this.compact) return
+    this.compact = on
+    for (const t of [this.titleText, this.statusText, this.pillText, this.nextText]) t.sceneObject.enabled = !on
+    this.menuLabel.text = on ? "Menu" : "Hide menu"
+    this.tripFlex.refreshChildren()
+    this.contentFlex.refreshChildren()
+  }
+  /** Read by LEAF. */
+  get isCompact(): boolean {
+    return this.compact
+  }
+
   /** Shows the mode buttons, the places, or neither. */
   showSection(section: "mode" | "places" | "trip" | "none"): void {
     this.modeRow.enabled = section === "mode"
@@ -179,7 +197,7 @@ export class TripPanelUI extends BaseScriptComponent {
       plate.size = new vec2(r.containerWidth, r.containerHeight)
     })
 
-    this.addColumnText(content, "Where to?", "Headline2", 2.6)
+    this.titleText = this.addColumnText(content, "Where to?", "Headline2", 2.6)
     this.statusText = this.addColumnText(content, "Pinch the QR code on the sign", "Body", 3.6)
     this.statusText.textFill.color = this.statusColor
 
@@ -210,6 +228,7 @@ export class TripPanelUI extends BaseScriptComponent {
     this.tripCol = global.scene.createSceneObject("TripSection")
     this.tripCol.setParent(content)
     const tripFlex = this.tripCol.createComponent(FlexLayout.getTypeName()) as FlexLayout
+    this.tripFlex = tripFlex
     tripFlex.direction = FlexDirection.Column
     tripFlex.alignItems = FlexAlign.Center
     tripFlex.rowGap = 1
@@ -244,10 +263,12 @@ export class TripPanelUI extends BaseScriptComponent {
     const row2Item = row2.createComponent(FlexItem.getTypeName()) as FlexItem
     row2Item.overrideHeight = 3.6
     row2Item.overrideWidth = this.panelWidth - 4
-    const half2 = (this.panelWidth - 4 - 1) / 2
-    this.guideLabel = this.buttonLabel(this.addButton(row2, "VoiceGuide", "Voice guide", half2, 3.4, () => this._onVoiceGuide.invoke()))
-    this.addButton(row2, "FakeObstacle", "Fake obstacle", half2, 3.4, () => this._onFakeObstacle.invoke())
-    const note = this.addColumnText(this.tripCol, "Preview stand-ins: Ride, Demo walk, Lift out, Fake obstacle", "Caption", 1.6)
+    const third2 = (this.panelWidth - 4 - 2) / 3
+    this.guideLabel = this.buttonLabel(this.addButton(row2, "VoiceGuide", "Voice guide", third2, 3.4, () => this._onVoiceGuide.invoke()))
+    this.addButton(row2, "FakeObstacle", "Fake obstacle", third2, 3.4, () => this._onFakeObstacle.invoke())
+    // Same as saying "menu" / "hide menu" (goes through the voice router).
+    this.menuLabel = this.buttonLabel(this.addButton(row2, "MenuBtn", "Hide menu", third2, 3.4, () => this._onTyped.invoke(this.compact ? "menu" : "hide menu")))
+    const note = this.addColumnText(this.tripCol, "Preview stand-ins: Ride, Demo walk, Lift out, Fake obstacle. Menu = saying \"menu\"", "Caption", 1.6)
     note.size = note.size * 0.7
     note.textFill.color = new vec4(1, 0.85, 0.4, 1)
 

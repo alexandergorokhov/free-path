@@ -1,5 +1,5 @@
-// Owns: the preview-only "walking camera" wiring: while Demo walk runs, moves this object (the camera's parent rig) so the camera walks the route with the demo walker, turns with the path and looks down to the floor; moves the trip panel to the lower right while walking (pulled closer for the video); draws a world-fixed faint 1 m floor grid (preview stand-in for the mall floor) so walking shows (no dark floor: Specs is an additive display, dark renders as see-through); puts rig and panel back on a new scan or when switched off.  Talks to: core/WalkCam, core/PreviewGrid, core/DemoCamState (all maths and decisions), TripController (read only), the camera and follower objects.  Must not: run on Specs (you really walk there), do pose maths or decide state itself, or change the route, the walker or any trip state.
-import {Q, V3, WalkCam, cameraRig, easeToward, followerPose, pulledHome, rigUsable, yawOfRotation} from "./core/WalkCam"
+// Owns: the preview-only "walking camera" wiring: while Demo walk runs, moves this object (the camera's parent rig) so the camera walks the route with the demo walker, turns with the path and looks down to the floor; draws a world-fixed faint 1 m floor grid (preview stand-in for the mall floor) so walking shows (no dark floor: Specs is an additive display, dark renders as see-through); puts the rig back on a new scan or when switched off (the trip panel is placed by TripPanelDock).  Talks to: core/WalkCam, core/PreviewGrid, core/DemoCamState (all maths and decisions), TripController (read only), the camera.  Must not: run on Specs (you really walk there), do pose maths or decide state itself, or change the route, the walker or any trip state.
+import {Q, V3, WalkCam, cameraRig, easeToward, rigUsable, yawOfRotation} from "./core/WalkCam"
 import {DemoCamState} from "./core/DemoCamState"
 import {Quad, gridQuads} from "./core/PreviewGrid"
 import {PlanFrame} from "./core/PlanFrame"
@@ -9,8 +9,6 @@ import {TripController} from "./TripController"
 const LOOK_AHEAD_M = 2
 /** How fast the tilt eases in (per second). */
 const TILT_RATE = 2
-/** Followers turn this much toward you while walking (degrees). */
-const FOLLOWER_TURN_DEG = -18
 /** Grid: half-size and spacing (metres), line width (m). */
 const GRID_HALF_M = 40
 const GRID_STEP_M = 1
@@ -37,34 +35,20 @@ export class DemoCamera extends BaseScriptComponent {
   @hint("The camera (a child of this rig)")
   camera: SceneObject
   @input
-  @allowUndefined
-  @hint("Objects that walk with you (the trip panel)")
-  followers: SceneObject[]
-  @input
   @hint("Walk the preview camera during Demo walk")
   walkCamera: boolean = true
   @input
   @hint("Look down this much while walking (degrees, negative = down) so the route and Pip are in view")
   tiltDeg: number = -22
   @input
-  @hint("Followers sit this fraction of their distance from the camera (closer = bigger text in the video)")
-  followerPull: number = 0.75
-  @input
   @allowUndefined
   @hint("Unlit material for the preview floor grid (none = no grid)")
   gridMaterial: Material
-  @input
-  @hint("While walking, followers sit here in camera space (cm): lower right, out of the route's way")
-  walkOffset: vec3 = new vec3(12, -8, -66)
-  @input
-  @hint("While walking, followers shrink to this scale")
-  walkScale: number = 0.5
 
   private trip: TripController | null = null
   private cam = new WalkCam()
   private state = new DemoCamState()
   private rigHome: Home | null = null
-  private homes: Home[] = []
   private tilt = 0
   private grid: RenderMeshVisual | null = null
 
@@ -86,13 +70,6 @@ export class DemoCamera extends BaseScriptComponent {
     if (!rigUsable(toQ(this.rigHome.rot), toV(this.rigHome.scale))) {
       print("[DemoCamera] CameraRig must have no rotation and scale 1; walking camera off")
       this.walkCamera = false
-    }
-    const camAt = this.camera.getTransform().getWorldPosition()
-    for (const so of this.followers ?? []) {
-      const t = so.getTransform()
-      const pos = fromV(pulledHome(toV(camAt), toV(t.getWorldPosition()), this.followerPull))
-      t.setWorldPosition(pos)
-      this.homes.push({t, pos, rot: t.getWorldRotation(), scale: t.getWorldScale()})
     }
     if (this.gridMaterial) {
       this.grid = this.makeVisual("PreviewFloorGrid", new vec4(0.75, 0.8, 0.85, 0.22))
@@ -140,23 +117,16 @@ export class DemoCamera extends BaseScriptComponent {
     const r = cameraRig({x: pose.x, z: pose.z}, eyeY, pose.yawDeg, this.tilt, local)
     home.t.setWorldPosition(fromV(r.pos))
     home.t.setWorldRotation(fromQ(r.rot))
-    const camPos = {x: pose.x, y: eyeY, z: pose.z}
-    for (const h of this.homes) {
-      const f = followerPose(camPos, r.camRot, toV(this.walkOffset), FOLLOWER_TURN_DEG)
-      h.t.setWorldPosition(fromV(f.pos))
-      h.t.setWorldRotation(fromQ(f.rot))
-      h.t.setWorldScale(h.scale.uniformScale(this.walkScale))
-    }
   }
 
   private goHome(): void {
     this.tilt = 0
     this.cam.reset()
-    for (const h of this.rigHome ? [this.rigHome, ...this.homes] : this.homes) {
-      h.t.setWorldPosition(h.pos)
-      h.t.setWorldRotation(h.rot)
-      h.t.setWorldScale(h.scale)
-    }
+    const h = this.rigHome
+    if (!h) return
+    h.t.setWorldPosition(h.pos)
+    h.t.setWorldRotation(h.rot)
+    h.t.setWorldScale(h.scale)
   }
 
   /** The grid on the found floor, aligned with the map. */

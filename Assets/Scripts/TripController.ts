@@ -28,6 +28,7 @@ import {ItemPeek} from "./ItemPeek"
 import {Ahead, OkRoute, RouteCursor} from "./core/RouteCursor"
 import {PlanFrame} from "./core/PlanFrame"
 import {FloorLevel} from "./core/FloorLevel"
+import {MenuState} from "./core/MenuState"
 import {P2} from "./core/RouteShapes"
 import {TripPanelUI} from "./TripPanelUI"
 import {YouAreHereSign} from "./YouAreHereSign"
@@ -68,6 +69,7 @@ export class TripController extends BaseScriptComponent {
   private frame: PlanFrame | null = null
   private _cursor: RouteCursor | null = null
   private floor = new FloorLevel()
+  private menu = new MenuState()
   private lastFloorSample = -1
   private _demoWalk = false
   private simPos: P2 | null = null
@@ -122,6 +124,14 @@ export class TripController extends BaseScriptComponent {
   /** Plan ↔ world frame from the last scan; null before a route starts (read by DemoCamera). */
   get planFrame(): PlanFrame | null {
     return this.frame
+  }
+  /** The trip menu is up (MenuState; read by TripPanelDock and LEAF). */
+  get menuOpen(): boolean {
+    return this.menu.open
+  }
+  /** A sign has been scanned (the panel is in use; read by TripPanelDock). */
+  get scanned(): boolean {
+    return this._flow?.start != null
   }
   /** The checked venue map, or null if it failed validation (read by MallView). */
   get venueMap(): VenueMap | null {
@@ -262,6 +272,7 @@ export class TripController extends BaseScriptComponent {
     print(`[Trip] scan ${code}: ${r.ok ? "ok" : (r as {error: string}).error}`)
     if (!r.ok) return
     this.endTrip()
+    this.menu.routeEnded()
     const panel = this.panel!
     panel.sceneObject.enabled = true
     panel.setStatus(`You're at ${flow.start!.label ?? flow.start!.id}. How do you get around?`)
@@ -330,6 +341,8 @@ export class TripController extends BaseScriptComponent {
       const via = route.legs.find((l) => l.kind !== "walk")?.kind
       panel.setStatus(`${reason}${flow.destination!.label}${via ? ` · via ${via}` : ""}`)
       panel.showSection("trip")
+      // A new destination: the menu goes away (the floor route guides you; "menu" brings it back). Re-routes leave it as it is.
+      if (!start.rerouted) this.menu.routeStarted()
       if (!this._guideOn) this.speak(lineCue(start.line))
       print(`[Trip] route ${route.nodes.map((n) => n.id).join(" > ")} (${route.lengthM.toFixed(1)} m)`)
     } else {
@@ -343,6 +356,7 @@ export class TripController extends BaseScriptComponent {
       panel.setStatus(`${reason}No ${flow.mode === "stepFree" ? "step-free " : ""}way found. Please ask staff at the ${none.askStaff?.label ?? "information desk"}.`)
       panel.setTrip("", "", "", this.liftLabel(), "")
       panel.showSection("trip")
+      this.menu.routeEnded()
       print(`[Trip] no route: ${none.reason}`)
     }
   }
@@ -464,6 +478,7 @@ export class TripController extends BaseScriptComponent {
       this.panel?.setOffer(false)
       if (!flow.cancel().ok) return
       this.stopGuidance()
+      this.menu.routeEnded()
       if (flow.step === "pickPlace") {
         panel.setStatus("Stopped. Pick a place, or say where to.")
         panel.showSection("places")
@@ -471,6 +486,9 @@ export class TripController extends BaseScriptComponent {
         panel.setStatus("Stopped. How do you get around?")
         panel.showSection("mode")
       }
+    } else if (command === "menu" || command === "hideMenu") {
+      this.menu.command(command)
+      print(`[Trip] menu ${this.menu.open ? "shown" : "hidden"}`)
     } else if (command === "repeat") {
       if (this._guideOn) this.repeatAsked = true
       else if (panel.nextStep !== "") panel.setStatus(`Next: ${panel.nextStep}`)
@@ -739,6 +757,7 @@ export class TripController extends BaseScriptComponent {
         this.playChime()
         if (!this._guideOn) this.speak(lineCue("pip_here"))
         panel.setStatus(`You've arrived: ${dest.label ?? dest.id}`)
+        this.menu.routeEnded()
         print(`[Trip] arrived at ${dest.id}`)
       }
       panel.setTrip("Arrived", `${dest.label ?? dest.id} is within 3 m`, "", this.liftLabel(), "")
