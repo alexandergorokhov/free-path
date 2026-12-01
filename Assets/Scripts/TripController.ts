@@ -14,7 +14,7 @@ import {ChatAnswer, CompanionChat} from "./core/CompanionChat"
 import {PipState} from "./core/PipPrompt"
 import {NO_LLM, lensTimer} from "./ChatPorts"
 import {CueScheduler} from "./core/CueScheduler"
-import {Cue, GuideEvent, eventCue, lineCue} from "./core/CuePhrases"
+import {Cue, GuideEvent, NEW_DESTINATION, eventCue, lineCue, routeStart} from "./core/CuePhrases"
 import {HEADS_UP_LABEL, ObstacleDecider, SimulatedHitSource} from "./core/ObstacleDecider"
 import {signedAngleDeg} from "./core/ViewMath"
 import {VoiceOut} from "./VoiceOut"
@@ -311,7 +311,8 @@ export class TripController extends BaseScriptComponent {
     this.chimedFor = ""
     this.guideEvents = []
     this.guide.reset()
-    if (reason !== "") this.guideEvents.push("rerouted")
+    const start = routeStart(reason)
+    if (start.rerouted) this.guideEvents.push("rerouted")
     if (reason.indexOf("out of service") >= 0) this.guideEvents.push("liftOutOfService")
     if (route.ok) {
       this._cursor = new RouteCursor(route as OkRoute)
@@ -320,7 +321,7 @@ export class TripController extends BaseScriptComponent {
       const via = route.legs.find((l) => l.kind !== "walk")?.kind
       panel.setStatus(`${reason}${flow.destination!.label}${via ? ` · via ${via}` : ""}`)
       panel.showSection("trip")
-      if (!this._guideOn) this.speak(lineCue(reason === "" ? "pip_lets_go" : "pip_new_way"))
+      if (!this._guideOn) this.speak(lineCue(start.line))
       print(`[Trip] route ${route.nodes.map((n) => n.id).join(" > ")} (${route.lengthM.toFixed(1)} m)`)
     } else {
       this._cursor = null
@@ -440,7 +441,7 @@ export class TripController extends BaseScriptComponent {
       panel.showSection("mode")
       return
     }
-    this.routeFromHere(this._cursor !== null ? "Now to " : "")
+    this.routeFromHere(this._cursor !== null ? NEW_DESTINATION : "")
   }
 
   private onCommand(command: Command): void {

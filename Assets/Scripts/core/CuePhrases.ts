@@ -116,3 +116,12 @@ export function eventCue(event: GuideEvent): Cue {
 export function lineCue(key: ClipKey): Cue {
   return { kind: "line", keys: [key], caption: CLIP_TEXT[key] };
 }
+
+/** The status prefix for a new destination picked mid-trip or after arriving: a fresh start, not a re-route. */
+export const NEW_DESTINATION = "Now to ";
+
+/** How a new route starts: a first route or a new destination says "Let's go"; any other reason is a re-route. */
+export function routeStart(reason: string): { line: ClipKey; rerouted: boolean } {
+  const rerouted = reason !== "" && reason !== NEW_DESTINATION;
+  return { line: rerouted ? "pip_new_way" : "pip_lets_go", rerouted };
+}
