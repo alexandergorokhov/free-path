@@ -63,3 +63,12 @@ What each MCP call built or checked. One line per action. Newest last.
 | 2026-11-28 | run_leaf_scenario | One at a time: companion, chat, store-ask, voice-guide, smoke, scan-mode-route, route-floor, route-ride-arrive, lift-out, typed-box-route (results read from the log; the MCP call times out while the run continues) | **10 of 10 passed** |
 | 2026-11-28 | CaptureRuntimeViewTool | Pip on the thread at the lift | ok |
 | 2026-11-28 | MovePreviewCamera | Look down at the floor route; reset | ok |
+| 2026-12-01 | RecompileTypeScriptTool | A2: MallView, MallMesh, MallViewState; TripController `venueMap` / `currentFloor` getters | succeeded |
+| 2026-12-01 | ExecuteEditorCode | New `Trip/MallView` (above RouteView so the route draws on top): tripObject, camera, `RouteUnlit` material | wired |
+| 2026-12-01 | RecompileTypeScriptTool | MallViewScenario: helper named `enabled` clashed with `Scenario.enabled` → renamed `isOn` | fixed, succeeded |
+| 2026-12-01 | run_leaf_scenario | mall-view | succeeded |
+| 2026-12-01 | CaptureRuntimeViewTool | Floor 2 from above: storefronts, lift shafts, corridors, escalator / stair markers | ok |
+| 2026-12-01 | CapturePanelScreenshotTool | White sign text unreadable on the pale fascia; label in the dimmed band below the Specs FOV → deeper blue fascia, dark text outline, label moved to top centre | fixed |
+| 2026-12-01 | MovePreviewCamera | Looked left from the entrance ("Information desk" sign reads) and down the west wing | ok |
+| 2026-12-01 | ExecuteEditorCode | `project.save()` | saved |
+| 2026-12-01 | run_leaf_scenario | One at a time: smoke, scan-mode-route, route-floor, route-ride-arrive, lift-out, typed-box-route, companion, chat, voice-guide, store-ask, mall-view; demo-tour (MCP timeout, PASSED 90.8 s in the log) | **12 of 12 passed** |

@@ -73,7 +73,7 @@ Rules that still apply: TDD for any logic (in `core/`, tested); preview-only sta
 
 ## Order
 1. D3 bug (small, TDD)
-2. A1-A4 mall
+2. A1-A4 mall (A1, A2 and A4 done Dec 1: `MallLayout`, `MallMesh`, `MallViewState`, `MallView`, LEAF `mall-view`; A3 props next)
 3. B1/B2 full screen
 4. E pacing
 5. Record

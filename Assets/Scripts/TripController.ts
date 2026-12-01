@@ -123,6 +123,15 @@ export class TripController extends BaseScriptComponent {
   get planFrame(): PlanFrame | null {
     return this.frame
   }
+  /** The checked venue map, or null if it failed validation (read by MallView). */
+  get venueMap(): VenueMap | null {
+    return this.map
+  }
+  /** The floor you are on (route floor, else last floor, else the scanned sign's), or null before a scan (read by MallView). */
+  get currentFloor(): number | null {
+    if (this.frame === null) return null
+    return this._cursor?.floor ?? this.youFloor ?? this._flow?.start?.floor ?? null
+  }
   /** The demo walker's plan point, or null when you walk for real (read by DemoCamera). */
   get walkerPos(): P2 | null {
     return this.simPos
