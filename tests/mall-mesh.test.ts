@@ -1,0 +1,229 @@
+// Owns: tests for MallMesh (MallLayout shapes → faces and name signs, plan metres + height).  Talks to: MallMesh, MallLayout, MapValidator, the demo map.  Must not: touch Lens.
+import { describe, expect, it } from "vitest";
+import { FASCIA_M, Face, MallSign, PILLAR_M, mallMesh } from "../Assets/Scripts/core/MallMesh";
+import { MallBox, MallFloor, mallLayout } from "../Assets/Scripts/core/MallLayout";
+import { validateMap } from "../Assets/Scripts/core/MapValidator";
+import { DEMO_MALL } from "../Assets/Scripts/core/maps/demoMall";
+import { PlanXY } from "../Assets/Scripts/core/PlanFrame";
+
+const demo = () => {
+  const r = validateMap(DEMO_MALL);
+  if (!r.ok) throw new Error(r.errors.join("; "));
+  return r.map;
+};
+const near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(1e-6);
+const sub = (a: PlanXY, b: PlanXY) => ({ x: a.x - b.x, y: a.y - b.y });
+const dot = (a: PlanXY, b: PlanXY) => a.x * b.x + a.y * b.y;
+const cross = (a: PlanXY, b: PlanXY) => a.x * b.y - a.y * b.x;
+
+const box = (over: Partial<MallBox> = {}): MallBox => ({
+  id: "b",
+  kind: "store",
+  label: "Shop",
+  // Door on y = 0 facing -y (toward a corridor below), box goes back to y = 4.
+  corners: [
+    { x: -3, y: 0 },
+    { x: 3, y: 0 },
+    { x: 3, y: 4 },
+    { x: -3, y: 4 },
+  ],
+  widthM: 6,
+  depthM: 4,
+  heightM: 3.2,
+  door: { x: 0, y: 0 },
+  facing: { x: 0, y: -1 },
+  ...over,
+});
+const floorOf = (over: Partial<MallFloor> = {}): MallFloor => ({
+  floor: 1,
+  plate: [
+    { x: -10, y: -10 },
+    { x: 10, y: -10 },
+    { x: 10, y: 10 },
+    { x: -10, y: 10 },
+  ],
+  strips: [],
+  pads: [],
+  boxes: [],
+  flights: [],
+  ...over,
+});
+/** Faces that are vertical and lie on the line y = 0 (the front of `box()`). */
+const frontFaces = (faces: Face[]) => faces.filter((f) => f.pts.every((p) => Math.abs(p.y) < 1e-9));
+
+describe("mallMesh: floor", () => {
+  it("draws the plate lowest, then corridor strips and pads, each as one flat face", () => {
+    const strip = { from: "a", to: "b", kind: "walk" as const, corners: [{ x: 0, y: -1 }, { x: 0, y: 1 }, { x: 5, y: 1 }, { x: 5, y: -1 }] as MallFloor["plate"] };
+    const pad = { id: "a", corners: [{ x: -1, y: -1 }, { x: 1, y: -1 }, { x: 1, y: 1 }, { x: -1, y: 1 }] as MallFloor["plate"] };
+    const m = mallMesh(floorOf({ strips: [strip], pads: [pad] }));
+    const plate = m.faces.filter((f) => f.tone === "plate");
+    const corr = m.faces.filter((f) => f.tone === "corridor");
+    expect(plate).toHaveLength(1);
+    expect(corr).toHaveLength(2);
+    const ph = plate[0].pts[0].h;
+    for (const f of [...plate, ...corr]) for (const p of f.pts) near(p.h, f.pts[0].h);
+    for (const f of corr) expect(f.pts[0].h).toBeGreaterThan(ph);
+    expect(ph).toBeGreaterThan(0);
+    // Below the route thread (2 cm).
+    for (const f of corr) expect(f.pts[0].h).toBeLessThan(0.02);
+    expect(corr[0].pts.map((p) => ({ x: p.x, y: p.y }))).toEqual(strip.corners);
+  });
+
+  it("colours stairs and ramp strips by their kind", () => {
+    const c = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }] as MallFloor["plate"];
+    const m = mallMesh(floorOf({ strips: [{ from: "a", to: "b", kind: "stairs", corners: c }, { from: "b", to: "c", kind: "ramp", corners: c }] }));
+    expect(m.faces.map((f) => f.tone).sort()).toEqual(["plate", "ramp", "stairs"]);
+  });
+
+  it("marks a flight leaving the floor with a flat face from start to end", () => {
+    const m = mallMesh(floorOf({ flights: [{ from: "a", to: "b", kind: "escalator", start: { x: 0, y: 0 }, end: { x: 0, y: 5 }, dir: "up" }] }));
+    const f = m.faces.filter((x) => x.tone === "flight");
+    expect(f).toHaveLength(1);
+    const ys = f[0].pts.map((p) => p.y);
+    near(Math.min(...ys), 0);
+    near(Math.max(...ys), 5);
+    const xs = f[0].pts.map((p) => p.x);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(1);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeLessThan(3);
+    expect(f[0].pts[0].h).toBeGreaterThan(m.faces.find((x) => x.tone === "plate")!.pts[0].h);
+  });
+
+  it("an empty floor has only its plate and no signs", () => {
+    const m = mallMesh(floorOf());
+    expect(m.faces).toHaveLength(1);
+    expect(m.signs).toEqual([]);
+  });
+});
+
+describe("mallMesh: storefronts", () => {
+  const m = mallMesh(floorOf({ boxes: [box()] }));
+
+  it("walls the back and sides from the floor to the roof, and puts a roof on", () => {
+    const walls = m.faces.filter((f) => f.tone === "wall");
+    // back, left, right
+    expect(walls).toHaveLength(3);
+    for (const w of walls) {
+      expect(Math.min(...w.pts.map((p) => p.h))).toBe(0);
+      near(Math.max(...w.pts.map((p) => p.h)), 3.2);
+    }
+    const roof = m.faces.filter((f) => f.tone === "roof");
+    expect(roof).toHaveLength(1);
+    for (const p of roof[0].pts) near(p.h, 3.2);
+  });
+
+  it("leaves the door open: only a fascia above it and two thin pillars at the ends", () => {
+    const front = frontFaces(m.faces);
+    const fascia = front.filter((f) => f.tone === "fascia");
+    expect(fascia).toHaveLength(1);
+    near(Math.min(...fascia[0].pts.map((p) => p.h)), 3.2 - FASCIA_M);
+    near(Math.max(...fascia[0].pts.map((p) => p.h)), 3.2);
+    expect(Math.min(...fascia[0].pts.map((p) => p.x))).toBe(-3);
+    expect(Math.max(...fascia[0].pts.map((p) => p.x))).toBe(3);
+    const pillars = front.filter((f) => f.tone === "wall");
+    expect(pillars).toHaveLength(2);
+    for (const p of pillars) {
+      const xs = p.pts.map((q) => q.x);
+      near(Math.max(...xs) - Math.min(...xs), PILLAR_M);
+      near(Math.max(...p.pts.map((q) => q.h)), 3.2 - FASCIA_M);
+    }
+    // Nothing in the doorway at waist height.
+    const blocks = front.filter((f) => f.pts.some((p) => p.h <= 1) && f.pts.some((p) => p.h >= 1) && Math.min(...f.pts.map((p) => p.x)) <= 0 && Math.max(...f.pts.map((p) => p.x)) >= 0);
+    expect(blocks).toEqual([]);
+  });
+
+  it("works for any orientation: the fascia sits on the front edge", () => {
+    const b = box({
+      corners: [
+        { x: 0, y: 3 },
+        { x: 0, y: -3 },
+        { x: 4, y: -3 },
+        { x: 4, y: 3 },
+      ],
+      door: { x: 0, y: 0 },
+      facing: { x: -1, y: 0 },
+    });
+    const f = mallMesh(floorOf({ boxes: [b] })).faces.find((x) => x.tone === "fascia")!;
+    for (const p of f.pts) near(p.x, 0);
+  });
+
+  it("hangs a name sign just in front of the fascia, facing the corridor", () => {
+    expect(m.signs).toHaveLength(1);
+    const s: MallSign = m.signs[0];
+    expect(s).toMatchObject({ id: "b", label: "Shop", kind: "store", facing: { x: 0, y: -1 } });
+    const out = dot(sub(s.at, { x: 0, y: 0 }), { x: 0, y: -1 });
+    expect(out).toBeGreaterThan(0);
+    expect(out).toBeLessThan(0.1);
+    near(cross(sub(s.at, { x: 0, y: 0 }), { x: 0, y: -1 }), 0);
+    expect(s.at.h).toBeGreaterThan(3.2 - FASCIA_M);
+    expect(s.at.h).toBeLessThan(3.2);
+  });
+
+  it("a place (restroom, store, coffee) is built like a store", () => {
+    const p = mallMesh(floorOf({ boxes: [box({ kind: "place" })] }));
+    expect(p.faces.map((f) => f.tone).sort()).toEqual(m.faces.map((f) => f.tone).sort());
+    expect(p.signs[0].kind).toBe("place");
+  });
+});
+
+describe("mallMesh: lifts and the desk", () => {
+  it("a lift is a closed shaft with lift doors on its front", () => {
+    const m = mallMesh(floorOf({ boxes: [box({ kind: "lift", label: "Lift", heightM: 3.4 })] }));
+    const doors = m.faces.filter((f) => f.tone === "lift");
+    expect(doors).toHaveLength(1);
+    for (const p of doors[0].pts) near(p.y, 0);
+    expect(Math.min(...doors[0].pts.map((p) => p.h))).toBe(0);
+    near(Math.max(...doors[0].pts.map((p) => p.h)), 3.4);
+    expect(m.faces.filter((f) => f.tone === "wall")).toHaveLength(3);
+    expect(m.faces.filter((f) => f.tone === "roof")).toHaveLength(1);
+    expect(m.faces.filter((f) => f.tone === "fascia")).toEqual([]);
+    expect(m.signs).toHaveLength(1);
+    expect(m.signs[0].at.h).toBeLessThan(3.4);
+  });
+
+  it("the desk is a closed counter with its sign above it", () => {
+    const m = mallMesh(floorOf({ boxes: [box({ kind: "desk", label: "Information desk", heightM: 1.1 })] }));
+    const desk = m.faces.filter((f) => f.tone === "desk");
+    // four sides and the top
+    expect(desk).toHaveLength(5);
+    expect(m.faces.filter((f) => f.tone !== "desk" && f.tone !== "plate")).toEqual([]);
+    expect(m.signs[0].at.h).toBeGreaterThan(1.1);
+    expect(m.signs[0].at.h).toBeLessThan(2.5);
+  });
+});
+
+describe("mallMesh: the demo mall", () => {
+  const map = demo();
+  const f1 = mallMesh(mallLayout(map, 1));
+  const f2 = mallMesh(mallLayout(map, 2));
+
+  it("signs each floor with its own store names", () => {
+    const n1 = f1.signs.map((s) => s.label);
+    const n2 = f2.signs.map((s) => s.label);
+    expect(n1).toEqual(expect.arrayContaining(["Northwind Outdoor", "Page Turner Books", "Restroom", "Store", "Information desk", "Lift"]));
+    expect(n2).toEqual(expect.arrayContaining(["Golden Crust Bakery", "Coffee", "Aurora Beauty", "Lift"]));
+    expect(n2).not.toContain("Northwind Outdoor");
+    expect(n1).not.toContain("Coffee");
+  });
+
+  it("keeps every face inside the floor plate and below 4 m", () => {
+    for (const [mesh, lay] of [
+      [f1, mallLayout(map, 1)],
+      [f2, mallLayout(map, 2)],
+    ] as const) {
+      const [lo, , hi] = lay.plate;
+      for (const f of mesh.faces)
+        for (const p of f.pts) {
+          expect(p.x).toBeGreaterThanOrEqual(lo.x - 1e-9);
+          expect(p.x).toBeLessThanOrEqual(hi.x + 1e-9);
+          expect(p.y).toBeGreaterThanOrEqual(lo.y - 1e-9);
+          expect(p.y).toBeLessThanOrEqual(hi.y + 1e-9);
+          expect(p.h).toBeGreaterThanOrEqual(0);
+          expect(p.h).toBeLessThan(4);
+        }
+    }
+  });
+
+  it("is the same every time", () => {
+    expect(mallMesh(mallLayout(map, 1))).toEqual(f1);
+  });
+});
