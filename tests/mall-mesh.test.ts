@@ -88,6 +88,21 @@ describe("mallMesh: floor", () => {
     expect(f[0].pts[0].h).toBeGreaterThan(m.faces.find((x) => x.tone === "plate")!.pts[0].h);
   });
 
+  it("a slanted flight: exact corners, 1.6 m wide, centred on the line", () => {
+    const m = mallMesh(floorOf({ flights: [{ from: "a", to: "b", kind: "stairs", start: { x: 1, y: 2 }, end: { x: 4, y: 6 }, dir: "down" }] }));
+    const f = m.faces.find((x) => x.tone === "flight")!;
+    const want = [
+      { x: 1.64, y: 1.52 },
+      { x: 0.36, y: 2.48 },
+      { x: 3.36, y: 6.48 },
+      { x: 4.64, y: 5.52 },
+    ];
+    f.pts.forEach((p, i) => {
+      near(p.x, want[i].x);
+      near(p.y, want[i].y);
+    });
+  });
+
   it("an empty floor has only its plate and no signs", () => {
     const m = mallMesh(floorOf());
     expect(m.faces).toHaveLength(1);
@@ -99,8 +114,9 @@ describe("mallMesh: storefronts", () => {
   const m = mallMesh(floorOf({ boxes: [box()] }));
 
   it("walls the back and sides from the floor to the roof, and puts a roof on", () => {
-    const walls = m.faces.filter((f) => f.tone === "wall");
-    // back, left, right
+    const front = frontFaces(m.faces);
+    const walls = m.faces.filter((f) => f.tone === "wall" && !front.includes(f));
+    // back, left, right (the pillars are on the front)
     expect(walls).toHaveLength(3);
     for (const w of walls) {
       expect(Math.min(...w.pts.map((p) => p.h))).toBe(0);
@@ -158,6 +174,37 @@ describe("mallMesh: storefronts", () => {
     expect(s.at.h).toBeLessThan(3.2);
   });
 
+  it("a slanted storefront: pillars measured along the front, sign out along its facing, mid-fascia", () => {
+    const b = box({
+      corners: [
+        { x: 1, y: 1 },
+        { x: 4, y: 5 },
+        { x: 2.4, y: 6.2 },
+        { x: -0.6, y: 2.2 },
+      ],
+      widthM: 5,
+      depthM: 2,
+      door: { x: 2.5, y: 3 },
+      facing: { x: 0.8, y: -0.6 },
+    });
+    const s = mallMesh(floorOf({ boxes: [b] }));
+    const pillars = s.faces.filter((f) => f.tone === "wall" && f.pts[2].h < 3.2);
+    expect(pillars).toHaveLength(2);
+    const ends = pillars.map((p) => [p.pts[0], p.pts[1]]);
+    near(ends[0][0].x, 1);
+    near(ends[0][0].y, 1);
+    near(ends[0][1].x, 1.15);
+    near(ends[0][1].y, 1.2);
+    near(ends[1][0].x, 3.85);
+    near(ends[1][0].y, 4.8);
+    near(ends[1][1].x, 4);
+    near(ends[1][1].y, 5);
+    const sign = s.signs[0];
+    near(sign.at.x, 2.524);
+    near(sign.at.y, 2.982);
+    near(sign.at.h, 3.2 - FASCIA_M / 2);
+  });
+
   it("a place (restroom, store, coffee) is built like a store", () => {
     const p = mallMesh(floorOf({ boxes: [box({ kind: "place" })] }));
     expect(p.faces.map((f) => f.tone).sort()).toEqual(m.faces.map((f) => f.tone).sort());
@@ -177,7 +224,8 @@ describe("mallMesh: lifts and the desk", () => {
     expect(m.faces.filter((f) => f.tone === "roof")).toHaveLength(1);
     expect(m.faces.filter((f) => f.tone === "fascia")).toEqual([]);
     expect(m.signs).toHaveLength(1);
-    expect(m.signs[0].at.h).toBeLessThan(3.4);
+    // Just under the shaft top, over the doors (not mid-fascia like a store).
+    near(m.signs[0].at.h, 3.1);
   });
 
   it("the desk is a closed counter with its sign above it", () => {

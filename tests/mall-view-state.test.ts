@@ -52,6 +52,12 @@ describe("MallViewState (preview mall mock-up)", () => {
     expect(run(s, {}).build).toBe(1);
   });
 
+  it("hides when the floor is lost while shown", () => {
+    const s = new MallViewState();
+    run(s, {});
+    expect(run(s, { floor: null })).toEqual({ build: null, hide: true });
+  });
+
   it("hides if switched to device mode while shown", () => {
     const s = new MallViewState();
     run(s, {});
