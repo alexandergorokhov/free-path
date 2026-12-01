@@ -200,7 +200,7 @@ export function mallLayout(map: VenueMap, floor: number): MallFloor {
   for (const s of strips) for (const id of [s.from, s.to]) degree.set(id, (degree.get(id) ?? 0) + 1);
   const h = CORRIDOR_M / 2;
   const pads: MallPad[] = map.nodes
-    .filter((x) => x.floor === floor && (degree.get(x.id) ?? 0) >= 2)
+    .filter((x) => (degree.get(x.id) ?? 0) >= 2)
     .map((x) => ({ id: x.id, corners: [{ x: x.x - h, y: x.y - h }, { x: x.x + h, y: x.y - h }, { x: x.x + h, y: x.y + h }, { x: x.x - h, y: x.y + h }] }));
 
   const boxes: MallBox[] = [];
@@ -215,8 +215,7 @@ export function mallLayout(map: VenueMap, floor: number): MallFloor {
     const dirs = [away, { x: away.y, y: -away.x }, perp(away)];
     const fits = (q: Quad4) =>
       mine.every((s) => !quadsOverlap(q, s.corners)) &&
-      others.every((s) => segmentQuadDistance(byId.get(s.from)!, byId.get(s.to)!, q) >= h && !quadsOverlap(q, s.corners)) &&
-      pads.every((p) => p.id === node.id || !quadsOverlap(q, p.corners)) &&
+      others.every((s) => segmentQuadDistance(byId.get(s.from)!, byId.get(s.to)!, q) >= h) &&
       flights.every((f) => segmentQuadDistance(f.start, f.end, q) >= h) &&
       boxes.every((b) => !quadsOverlap(q, b.corners));
     let placed: MallBox | null = null;

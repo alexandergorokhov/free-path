@@ -56,6 +56,11 @@ describe("quadsOverlap (convex quads)", () => {
 });
 
 describe("segmentQuadDistance", () => {
+  it("works for a clockwise quad too", () => {
+    const cw = [...sq(0, 0, 1, 1)].reverse() as [PlanXY, PlanXY, PlanXY, PlanXY];
+    expect(segmentQuadDistance({ x: 0.2, y: 0.5 }, { x: 0.8, y: 0.5 }, cw)).toBe(0);
+    near(segmentQuadDistance({ x: -1, y: 3 }, { x: 2, y: 3 }, cw), 2);
+  });
   it("0 when the segment crosses or sits inside; else the gap", () => {
     expect(segmentQuadDistance({ x: -1, y: 0.5 }, { x: 2, y: 0.5 }, sq(0, 0, 1, 1))).toBe(0);
     expect(segmentQuadDistance({ x: 0.2, y: 0.5 }, { x: 0.8, y: 0.5 }, sq(0, 0, 1, 1))).toBe(0);
@@ -140,8 +145,59 @@ describe("mallLayout on a tiny map", () => {
       [e("h", "p"), e("h", "w")],
     );
     const b = mallLayout(m2, 1).boxes[0];
-    near(Math.abs(b.facing.y), 1);
+    expect(b.facing).toEqual({ x: 0, y: -1 });
     expect(segmentQuadDistance({ x: 0, y: 0 }, { x: -12, y: 0 }, b.corners)).toBeGreaterThanOrEqual(CORRIDOR_M / 2);
+  });
+
+  it("strip and pad corners are exact", () => {
+    expect(f.strips[0].corners).toEqual([
+      { x: 1.5, y: 0 },
+      { x: -1.5, y: 0 },
+      { x: -1.5, y: 8 },
+      { x: 1.5, y: 8 },
+    ]);
+    expect(f.pads[0].corners).toEqual([
+      { x: -1.5, y: 6.5 },
+      { x: 1.5, y: 6.5 },
+      { x: 1.5, y: 9.5 },
+      { x: -1.5, y: 9.5 },
+    ]);
+  });
+
+  it("facing is exact (no -0), and a door that starts its edge sits right on it too", () => {
+    expect(f.boxes[0].facing).toEqual({ x: 0, y: -1 });
+    const b = mallLayout(tiny([n("shop", -4, 0, "shop", 1, "S"), n("a", 0, 0)], [e("shop", "a")]), 1).boxes[0];
+    expect(b.facing).toEqual({ x: 1, y: 0 });
+    expect(dist(b.door, { x: -4, y: 0 })).toBeLessThan(0.5);
+  });
+
+  it("a door with corridors on both sides (straight through) faces sideways", () => {
+    const b = mallLayout(
+      tiny([n("w", -6, 0), n("shop", 0, 0, "shop", 1, "S"), n("east", 6, 0)], [e("w", "shop"), e("shop", "east")]),
+      1,
+    ).boxes[0];
+    near(Math.abs(b.facing.y), 1);
+    near(b.facing.x, 0);
+  });
+
+  it("a store keeps clear of a stair marker", () => {
+    const m3 = tiny([n("a", 0, 0), n("shop", 0, 4, "shop", 1, "S"), n("st", 1, 5), n("st2", 1, 11, "junction", 2)], [
+      e("a", "shop"),
+      e("st", "st2", "stairs"),
+    ]);
+    const f3 = mallLayout(m3, 1);
+    expect(segmentQuadDistance(f3.flights[0].start, f3.flights[0].end, f3.boxes[0].corners)).toBeGreaterThanOrEqual(CORRIDOR_M / 2);
+  });
+
+  it("flights of other floors are left out", () => {
+    const m4 = tiny([n("a", 0, 0), n("s2", 0, 0, "junction", 2), n("s3", 0, 6, "junction", 3)], [e("s2", "s3", "stairs")]);
+    expect(mallLayout(m4, 1).flights).toEqual([]);
+  });
+
+  it("the plate also holds the stair and escalator markers", () => {
+    const f5 = mallLayout(tiny([n("s1", 0, 0), n("s2", 0, 6, "junction", 2)], [e("s1", "s2", "stairs")]), 1);
+    expect(f5.plate[0]).toEqual({ x: -1, y: -1 });
+    expect(f5.plate[2]).toEqual({ x: 1, y: 7 });
   });
 
   it("an empty floor is empty", () => {
@@ -149,6 +205,12 @@ describe("mallLayout on a tiny map", () => {
     expect(f4.strips).toEqual([]);
     expect(f4.boxes).toEqual([]);
     expect(f4.pads).toEqual([]);
+    expect(f4.plate).toEqual([
+      { x: 0, y: 0 },
+      { x: 0, y: 0 },
+      { x: 0, y: 0 },
+      { x: 0, y: 0 },
+    ]);
   });
 });
 
@@ -184,6 +246,8 @@ describe("mallLayout on the demo mall", () => {
 
     it(`floor ${floor}: no box blocks another corridor, and no two boxes overlap`, () => {
       for (const b of f.boxes) {
+        for (const s of f.strips) expect(quadsOverlap(b.corners, s.corners), `${b.id} on ${s.from}-${s.to}`).toBe(false);
+        for (const fl of f.flights) expect(segmentQuadDistance(fl.start, fl.end, b.corners), `${b.id} vs flight`).toBeGreaterThanOrEqual(CORRIDOR_M / 2);
         for (const s of f.strips) {
           if (s.from === b.id || s.to === b.id) continue;
           const a = byId.get(s.from)!;
