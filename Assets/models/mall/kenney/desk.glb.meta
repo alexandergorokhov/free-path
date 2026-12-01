@@ -1,0 +1,191 @@
+- !<AssetImportMetadata/97ef2174-c1a7-4b1d-9f5f-91f861f53910>
+  ImportedAssetIds:
+    .hidden/metal: !<reference> 4c50b472-f8a6-41e9-a980-82cab239cb54
+    26ba073d67b9d0dd: !<reference> a77df76c-1dd7-47cd-9f82-347bc75363f3
+    273facb9880232c2: !<reference> e33e6694-d931-4791-8918-06be0c467d77
+    2d6735ebb0faa8c1: !<reference> eed546c4-8cb1-4f93-8ec8-3b4d72a02efb
+    3474b258e0419999: !<reference> 397304ec-e265-42bb-90a9-cb0cc2b49cff
+    88ab437fd121cc69: !<reference> 19349da9-17a3-4254-907f-be7e9e02d0f5
+    8c2c6f3cf8d060fd: !<reference> eae99390-73c2-4c10-a079-301fb5f242f4
+    Materials/metal: !<reference> 3d710632-61f1-415b-ba7c-6c9865bbcee3
+    Materials/metal|metal|GraphPassInfo: !<reference> 821c7e68-f9e9-467d-b8c1-a4000e2137d8
+    Materials/wood: !<reference> e3713d41-790b-4596-aaf7-e264ef4e95bf
+    Materials/wood|wood|GraphPassInfo: !<reference> 0cb30889-c8f2-4db0-ab14-26f5cdbaccc0
+    Meshes/Mesh desk: !<reference> edacd37c-b504-46de-bdd6-87bafe559219
+    Meshes/Mesh drawer: !<reference> 5d0aba0a-8ce6-4eea-85c5-5a5a091dfc08
+    Meshes/Mesh drawer1: !<reference> 5aa0a44b-5dd3-4e95-a393-aab1b17ddee8
+    Scene: !<reference> f27373f9-3b27-44ee-a6c0-c0b5e9f7235a
+    aa141e7cce3ef226: !<reference> f32d9de4-e0e9-44d4-a0df-fd23a6d590be
+    b2786ba689310d0d: !<reference> fcfc858c-61a5-4277-8320-5a3df9753ffb
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> f27373f9-3b27-44ee-a6c0-c0b5e9f7235a
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 3588982c-38bc-42c1-b55a-a467fc0fd06d
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<SceneObject/19349da9-17a3-4254-6f80-418161fd2f0a>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> eae99390-73c2-4c10-5f86-cfe04a0dbd0b
+  Components:
+    []
+- !<ObjectPrefabAssetData/3588982c-38bc-42c1-b55a-a467fc0fd06d>
+  Prototype: !<ObjectOwner/65dcc8b3-cd40-48d6-bb92-10f404d93eee>
+    PackagePath: ""
+    objects:
+      - !<own> a77df76c-1dd7-47cd-607d-cb8438ac9c0c
+- !<SceneObject/397304ec-e265-42bb-6f56-34f33d4b6300>
+  PrefabRemaps:
+    []
+  Name: desk(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> f32d9de4-e0e9-44d4-5f20-02dc592a6f41
+  Components:
+    - !<own> eed546c4-8cb1-4f93-7137-c4b28d5fd104
+- !<SceneObject/a77df76c-1dd7-47cd-607d-cb8438ac9c0c>
+  PrefabRemaps:
+    []
+  Name: desk
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 19349da9-17a3-4254-6f80-418161fd2f0a
+  Components:
+    []
+- !<RenderMeshVisual/e33e6694-d931-4791-76e7-f941f3b98288>
+  PrefabRemaps:
+    []
+  Name: Mesh drawer
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> e3713d41-790b-4596-aaf7-e264ef4e95bf
+  Mesh: !<reference> 5d0aba0a-8ce6-4eea-85c5-5a5a091dfc08
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/eae99390-73c2-4c10-5f86-cfe04a0dbd0b>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 397304ec-e265-42bb-6f56-34f33d4b6300
+  Components:
+    []
+- !<RenderMeshVisual/eed546c4-8cb1-4f93-7137-c4b28d5fd104>
+  PrefabRemaps:
+    []
+  Name: Mesh desk
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> e3713d41-790b-4596-aaf7-e264ef4e95bf
+  Mesh: !<reference> edacd37c-b504-46de-bdd6-87bafe559219
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/f32d9de4-e0e9-44d4-5f20-02dc592a6f41>
+  PrefabRemaps:
+    []
+  Name: drawer
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.040000, y: 0.274017, z: -0.164000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> e33e6694-d931-4791-76e7-f941f3b98288
+    - !<own> fcfc858c-61a5-4277-7cdf-a5c2068ac004
+- !<RenderMeshVisual/fcfc858c-61a5-4277-7cdf-a5c2068ac004>
+  PrefabRemaps:
+    []
+  Name: Mesh drawer
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 3d710632-61f1-415b-ba7c-6c9865bbcee3
+  Mesh: !<reference> 5aa0a44b-5dd3-4e95-a393-aab1b17ddee8
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}

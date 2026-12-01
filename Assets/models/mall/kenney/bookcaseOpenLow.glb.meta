@@ -1,0 +1,128 @@
+- !<AssetImportMetadata/187bddc4-9127-4a8b-a27c-74d193a4aa25>
+  ImportedAssetIds:
+    .hidden/wood: !<reference> 49e1c6f6-ef2b-407c-885d-d74d85ed709d
+    26ba073d67b9d0dd: !<reference> bbdd4730-6af8-4aa7-a029-0c33a9a76bee
+    822964ea2e00ce96: !<reference> f2486f0b-033c-4651-96cb-f3dd0aae7d6d
+    88ab437fd121cc69: !<reference> 0f920cb4-a05f-402a-b968-22a34f9ae699
+    8c2c6f3cf8d060fd: !<reference> 79c54314-e9b5-432e-bf42-d5f38b7adb72
+    Materials/wood: !<reference> 98dd03af-d6e7-4c06-8b84-ad218c2ab3f7
+    Materials/wood|wood|GraphPassInfo: !<reference> aadddb50-3935-4146-9439-760b98946c8e
+    Meshes/Mesh bookcaseOpenLow: !<reference> 7211d961-5534-4529-94e6-dc7297abc99d
+    Scene: !<reference> 5f7ba2f2-d552-4e20-958d-0f607b33d199
+    e5a2adacfd164f87: !<reference> d9571dff-b22c-4174-8364-5586e400e9f3
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 5f7ba2f2-d552-4e20-958d-0f607b33d199
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> e4305fee-6cd3-4127-bf76-45c1a7a4f069
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<SceneObject/0f920cb4-a05f-402a-4697-dd5cb0651966>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 79c54314-e9b5-432e-40bd-2a0c7485248d
+  Components:
+    []
+- !<SceneObject/79c54314-e9b5-432e-40bd-2a0c7485248d>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> f2486f0b-033c-4651-6934-0c22f5518292
+  Components:
+    []
+- !<SceneObject/bbdd4730-6af8-4aa7-5fd6-f3cc56589411>
+  PrefabRemaps:
+    []
+  Name: bookcaseOpenLow
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 0f920cb4-a05f-402a-4697-dd5cb0651966
+  Components:
+    []
+- !<RenderMeshVisual/d9571dff-b22c-4174-7c9b-aa791bff160c>
+  PrefabRemaps:
+    []
+  Name: Mesh bookcaseOpenLow
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 98dd03af-d6e7-4c06-8b84-ad218c2ab3f7
+  Mesh: !<reference> 7211d961-5534-4529-94e6-dc7297abc99d
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<ObjectPrefabAssetData/e4305fee-6cd3-4127-bf76-45c1a7a4f069>
+  Prototype: !<ObjectOwner/a09941ff-0f76-4600-95ef-cb306bc46150>
+    PackagePath: ""
+    objects:
+      - !<own> bbdd4730-6af8-4aa7-5fd6-f3cc56589411
+- !<SceneObject/f2486f0b-033c-4651-6934-0c22f5518292>
+  PrefabRemaps:
+    []
+  Name: bookcaseOpenLow(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> d9571dff-b22c-4174-7c9b-aa791bff160c

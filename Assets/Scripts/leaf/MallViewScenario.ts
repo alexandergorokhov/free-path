@@ -1,4 +1,4 @@
-// Owns: LEAF check of the preview mall mock-up: after a scan it shows floor 1 with its store signs and the "preview only" label; after riding the lift it shows floor 2 only; on Specs it never shows.  Talks to: the scene through SIK interactables; TripController, MallView (read only).  Must not: call TripController or MallView methods.
+// Owns: LEAF check of the preview mall mock-up: after a scan it shows floor 1 with its store signs, shop furniture and the "preview only" label; after riding the lift it shows floor 2 only; on Specs it never shows.  Talks to: the scene through SIK interactables; TripController, MallView (read only).  Must not: call TripController or MallView methods.
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
@@ -46,6 +46,7 @@ export class MallViewScenario extends Scenario {
       // Specs: the real mall is there; nothing is drawn.
       expect(mall.shownFloor).toBe(null)
       expect(mall.signTexts.length).toBe(0)
+      expect(mall.propCount).toBe(0)
       return
     }
 
@@ -57,6 +58,9 @@ export class MallViewScenario extends Scenario {
       expect(mall.signTexts.indexOf(name) >= 0).toBe(true)
     }
     expect(mall.signTexts.indexOf("Coffee")).toBe(-1)
+    print(`[MallView] floor 1 props: ${mall.propCount}`)
+    expect(mall.propCount >= 40).toBe(true)
+    expect(this.isOn("MallProps")).toBe(true)
 
     await this.pinch("DemoWalk")
     await this.until("at the lift", () => {
@@ -68,6 +72,7 @@ export class MallViewScenario extends Scenario {
     expect(mall.signTexts.indexOf("Coffee") >= 0).toBe(true)
     expect(mall.signTexts.indexOf("Golden Crust Bakery") >= 0).toBe(true)
     expect(mall.signTexts.indexOf("Northwind Outdoor")).toBe(-1)
+    expect(mall.propCount >= 40).toBe(true)
     print(`[MallView] floor 2 signs: ${mall.signTexts.join(", ")}`)
   }
 }

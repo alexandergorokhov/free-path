@@ -1,0 +1,193 @@
+- !<AssetImportMetadata/94f2f8af-4817-4521-8a64-e43c8fe4bbf0>
+  ImportedAssetIds:
+    .hidden/carpetWhite: !<reference> 7e643fc2-e23a-4967-a78a-3c16d5c2d839
+    095b1d4ea5b5cf73: !<reference> 14e0c536-7359-4664-b631-6565a4566f21
+    26ba073d67b9d0dd: !<reference> f117fa56-78d1-450a-a21a-528b55b15cd4
+    325daa0118621fdd: !<reference> 02819ae7-ca2e-4c2b-a3ae-b51a11b4a643
+    3ef0c4bcccd925a0: !<reference> 3bb468d3-af0a-4ccc-924b-b1eb00c36015
+    88ab437fd121cc69: !<reference> e99d9433-f0bc-4c9e-8f0c-db1ba4d41667
+    8c2c6f3cf8d060fd: !<reference> 9b3c7021-2906-48c0-8774-360ba217b73c
+    Materials/carpetWhite: !<reference> 58a32df2-8bb5-4e86-829d-e2070313de8d
+    Materials/carpetWhite|carpetWhite|GraphPassInfo: !<reference> 79af7b61-c1db-49aa-879e-39c69b412932
+    Materials/metal: !<reference> cdca62c8-185b-4800-8ece-2c12e3be4cf3
+    Materials/metalMedium: !<reference> ea069ab9-ed7b-4029-83c8-ef8a5f757dca
+    Materials/metalMedium|metalMedium|GraphPassInfo: !<reference> b0f6676d-a8c4-41ae-8e1a-236f88ee8e47
+    Materials/metal|metal|GraphPassInfo: !<reference> d8537b2a-312e-4953-97f7-598fb58b5395
+    Meshes/Mesh kitchenCoffeeMachine: !<reference> 5120522b-2d13-453b-9d41-8f3041a98aa7
+    Meshes/Mesh kitchenCoffeeMachine1: !<reference> 91591c5e-33a4-436f-93db-0d50515735db
+    Meshes/Mesh mug: !<reference> cc28da61-7c6a-4947-bb2a-129739d20bcf
+    Scene: !<reference> 56f0c56a-47cd-4168-a417-b39e30f80ef3
+    bf300ec64be2841a: !<reference> ea9b9433-7ca5-43de-8125-4d883bd675d5
+    dc86faa40704bd05: !<reference> 2f55281c-c2f5-4ac4-b6c2-45e6f04fccab
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 56f0c56a-47cd-4168-a417-b39e30f80ef3
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 23c02605-42fa-403c-bc64-270a57c49f5c
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<RenderMeshVisual/02819ae7-ca2e-4c2b-5c51-4ae5ee4b59bc>
+  PrefabRemaps:
+    []
+  Name: Mesh mug
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 58a32df2-8bb5-4e86-829d-e2070313de8d
+  Mesh: !<reference> cc28da61-7c6a-4947-bb2a-129739d20bcf
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/14e0c536-7359-4664-49ce-9a9a5ba990de>
+  PrefabRemaps:
+    []
+  Name: kitchenCoffeeMachine(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.789750, y: 0.585000, z: 0.789750}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> ea9b9433-7ca5-43de-7eda-b277c4298a2a
+  Components:
+    - !<own> 3bb468d3-af0a-4ccc-6db4-4e14ff3c9fea
+    - !<own> 2f55281c-c2f5-4ac4-493d-ba190fb03354
+- !<ObjectPrefabAssetData/23c02605-42fa-403c-bc64-270a57c49f5c>
+  Prototype: !<ObjectOwner/e1c4dfca-88c7-4dcf-a67e-9a5aca570365>
+    PackagePath: ""
+    objects:
+      - !<own> f117fa56-78d1-450a-5de5-ad74aa4ea32b
+- !<RenderMeshVisual/2f55281c-c2f5-4ac4-493d-ba190fb03354>
+  PrefabRemaps:
+    []
+  Name: Mesh kitchenCoffeeMachine
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> cdca62c8-185b-4800-8ece-2c12e3be4cf3
+  Mesh: !<reference> 91591c5e-33a4-436f-93db-0d50515735db
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/3bb468d3-af0a-4ccc-6db4-4e14ff3c9fea>
+  PrefabRemaps:
+    []
+  Name: Mesh kitchenCoffeeMachine
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> ea069ab9-ed7b-4029-83c8-ef8a5f757dca
+  Mesh: !<reference> 5120522b-2d13-453b-9d41-8f3041a98aa7
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/9b3c7021-2906-48c0-788b-c9f45de848c3>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 14e0c536-7359-4664-49ce-9a9a5ba990de
+  Components:
+    []
+- !<SceneObject/e99d9433-f0bc-4c9e-70f3-24e45b2be998>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 9b3c7021-2906-48c0-788b-c9f45de848c3
+  Components:
+    []
+- !<SceneObject/ea9b9433-7ca5-43de-7eda-b277c4298a2a>
+  PrefabRemaps:
+    []
+  Name: mug
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.115147, y: 0.060000, z: -0.097056}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.266223, y: 1.709402, z: 1.266223}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 02819ae7-ca2e-4c2b-5c51-4ae5ee4b59bc
+- !<SceneObject/f117fa56-78d1-450a-5de5-ad74aa4ea32b>
+  PrefabRemaps:
+    []
+  Name: kitchenCoffeeMachine
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> e99d9433-f0bc-4c9e-70f3-24e45b2be998
+  Components:
+    []

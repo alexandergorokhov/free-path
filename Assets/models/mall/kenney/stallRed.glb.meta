@@ -1,0 +1,153 @@
+- !<AssetImportMetadata/1b31181b-bb15-44b0-a208-0059d186ac02>
+  ImportedAssetIds:
+    .hidden/roofRed: !<reference> d9e3372b-78cf-4044-a7be-d6be35610207
+    26ba073d67b9d0dd: !<reference> a336e872-42bb-4334-a270-951af8d23fe5
+    5d355d11d5145a38: !<reference> 9a48c5cd-d904-41f7-b8fe-8fb0e9b6e4f4
+    88ab437fd121cc69: !<reference> 5d3f3342-d3fb-4cfb-97a9-a58b9b1075fa
+    8c2c6f3cf8d060fd: !<reference> 61e956bd-5fad-451a-84e6-f526fad2f8c1
+    Materials/roofRed: !<reference> 66132fb1-31b5-40c7-a531-f32fb2794e50
+    Materials/roofRed|roofRed|GraphPassInfo: !<reference> 2cbf83ae-085e-49e1-abaf-f0a3bafd7999
+    Materials/wood: !<reference> 645be6f6-a041-4c47-aded-6fcd0aaf1fb9
+    Materials/wood|wood|GraphPassInfo: !<reference> b6d62c7c-2cb3-464f-b335-4e3864aef62b
+    Meshes/Mesh stallRed: !<reference> 3f9bc093-102d-4861-95f7-cfcffe22b12a
+    Meshes/Mesh stallRed1: !<reference> cd25fb6b-1d31-4a3e-b4d7-ea0637c60a02
+    Scene: !<reference> 3b2ace27-f96e-48d9-aae3-a2f14f567c06
+    dee2aad9ed393b13: !<reference> c8abfa28-001d-466c-bee7-c30db0a6ea74
+    fe63041ea29d31c2: !<reference> ec025c31-69dc-48e4-91b8-2afab55fac12
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 3b2ace27-f96e-48d9-aae3-a2f14f567c06
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> c58a2310-12fd-455b-9e97-f33b38f20b9b
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<SceneObject/5d3f3342-d3fb-4cfb-6856-5a7464ef8a05>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 61e956bd-5fad-451a-7b19-0ad9052d073e
+  Components:
+    []
+- !<SceneObject/61e956bd-5fad-451a-7b19-0ad9052d073e>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 9a48c5cd-d904-41f7-4701-704f16491b0b
+  Components:
+    []
+- !<SceneObject/9a48c5cd-d904-41f7-4701-704f16491b0b>
+  PrefabRemaps:
+    []
+  Name: stallRed
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> ec025c31-69dc-48e4-6e47-d5054aa053ed
+    - !<own> c8abfa28-001d-466c-4118-3cf24f59158b
+- !<SceneObject/a336e872-42bb-4334-5d8f-6ae5072dc01a>
+  PrefabRemaps:
+    []
+  Name: stallRed
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 5d3f3342-d3fb-4cfb-6856-5a7464ef8a05
+  Components:
+    []
+- !<ObjectPrefabAssetData/c58a2310-12fd-455b-9e97-f33b38f20b9b>
+  Prototype: !<ObjectOwner/86777eea-8767-49f7-8c3b-7df096010b17>
+    PackagePath: ""
+    objects:
+      - !<own> a336e872-42bb-4334-5d8f-6ae5072dc01a
+- !<RenderMeshVisual/c8abfa28-001d-466c-4118-3cf24f59158b>
+  PrefabRemaps:
+    []
+  Name: Mesh stallRed
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 66132fb1-31b5-40c7-a531-f32fb2794e50
+  Mesh: !<reference> cd25fb6b-1d31-4a3e-b4d7-ea0637c60a02
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/ec025c31-69dc-48e4-6e47-d5054aa053ed>
+  PrefabRemaps:
+    []
+  Name: Mesh stallRed
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 645be6f6-a041-4c47-aded-6fcd0aaf1fb9
+  Mesh: !<reference> 3f9bc093-102d-4861-95f7-cfcffe22b12a
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}

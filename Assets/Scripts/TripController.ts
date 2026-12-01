@@ -133,6 +133,10 @@ export class TripController extends BaseScriptComponent {
   get scanned(): boolean {
     return this._flow?.start != null
   }
+  /** The checked store data, or null (read by MallView for each shop's look). */
+  get venueData(): Venue | null {
+    return this.venue
+  }
   /** The checked venue map, or null if it failed validation (read by MallView). */
   get venueMap(): VenueMap | null {
     return this.map

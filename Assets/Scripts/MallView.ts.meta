@@ -30,6 +30,7 @@
   ScriptInputsHidden:
     camera: false
     material: false
+    propPrefabs: false
     tripObject: false
   ScriptTypesHidden:
     {}
@@ -43,6 +44,8 @@
     - tripObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       material: !<reference.Material> 00000000-0000-0000-0000-000000000000
       camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      propPrefabs: !<reference.ObjectPrefab[]>
+        []
   ScriptTypes:
     -
       {}
@@ -51,3 +54,4 @@
     - '// @input SceneObject tripObject {"hint":"Object with the TripController"}'
     - '// @input Asset.Material material {"hint":"Unlit material; cloned per tone"}'
     - "// @input SceneObject camera {\"hint\":\"Camera the 'preview only' label sits in front of\"}"
+    - "// @input Asset.ObjectPrefab[] propPrefabs {\"hint\":\"Shop furniture models; each prefab's name is the MallProps model key (bookcaseOpen, tableRound, …)\"}"

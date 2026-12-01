@@ -1,0 +1,128 @@
+- !<AssetImportMetadata/fa588595-e76f-4fcb-976d-989fbd32d8c1>
+  ImportedAssetIds:
+    .hidden/wood: !<reference> b8c26f47-b572-4243-a7c8-98e7529f6e17
+    26ba073d67b9d0dd: !<reference> 6ac0a519-0d0b-4467-a7b1-6d20eb0df0bb
+    77b94613c8742cde: !<reference> e0350208-120b-4b73-a1fa-c24bab6f1547
+    88ab437fd121cc69: !<reference> c1b55ebc-4f7a-4e04-8a86-e3188a2f6c87
+    8c2c6f3cf8d060fd: !<reference> 82579e47-52e3-4163-9e16-664f49bde153
+    9244b76516d3bb3b: !<reference> 5188e0e7-bbae-4d4b-bbb1-52ae697751cd
+    Materials/wood: !<reference> 665ddc34-838f-4174-9fa4-673b6a65ad9e
+    Materials/wood|wood|GraphPassInfo: !<reference> 67b703d9-c39c-4370-bd48-ad4e750114d2
+    Meshes/Mesh chair: !<reference> 149b4081-1907-425b-8936-3b75aa0fad17
+    Scene: !<reference> 58c13a17-9eb7-479a-bf14-a5dbd8275a3c
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 58c13a17-9eb7-479a-bf14-a5dbd8275a3c
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 88c626e9-8bb4-4a32-9548-4072af5c3da1
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<RenderMeshVisual/5188e0e7-bbae-4d4b-444e-ad519688ae32>
+  PrefabRemaps:
+    []
+  Name: Mesh chair
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 665ddc34-838f-4174-9fa4-673b6a65ad9e
+  Mesh: !<reference> 149b4081-1907-425b-8936-3b75aa0fad17
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/6ac0a519-0d0b-4467-584e-92df14f20f44>
+  PrefabRemaps:
+    []
+  Name: chair
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> c1b55ebc-4f7a-4e04-7579-1ce775d09378
+  Components:
+    []
+- !<SceneObject/82579e47-52e3-4163-61e9-99b0b6421eac>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> e0350208-120b-4b73-5e05-3db45490eab8
+  Components:
+    []
+- !<ObjectPrefabAssetData/88c626e9-8bb4-4a32-9548-4072af5c3da1>
+  Prototype: !<ObjectOwner/adab284b-b82a-40f3-8108-a052878c67e2>
+    PackagePath: ""
+    objects:
+      - !<own> 6ac0a519-0d0b-4467-584e-92df14f20f44
+- !<SceneObject/c1b55ebc-4f7a-4e04-7579-1ce775d09378>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 82579e47-52e3-4163-61e9-99b0b6421eac
+  Components:
+    []
+- !<SceneObject/e0350208-120b-4b73-5e05-3db45490eab8>
+  PrefabRemaps:
+    []
+  Name: chair(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 5188e0e7-bbae-4d4b-444e-ad519688ae32

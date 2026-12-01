@@ -1,0 +1,153 @@
+- !<AssetImportMetadata/97dd0f75-ad32-4ffd-a786-e30cf33aa42d>
+  ImportedAssetIds:
+    .hidden/metal: !<reference> d2eeaa8c-e164-4d37-9a18-41fd809b8553
+    26ba073d67b9d0dd: !<reference> 1358d5a1-06ca-446b-b911-affbdf14e21d
+    88ab437fd121cc69: !<reference> bb5ac2ab-7944-453a-8205-db63bf62d516
+    8c2c6f3cf8d060fd: !<reference> 506e1eec-9718-4609-817a-48497525184f
+    8e9a88dc936a1472: !<reference> f2b439bd-478d-4038-af78-f999123cee7b
+    Materials/metal: !<reference> 5fbdd34a-8b79-4dc2-95f4-bc9fc8924503
+    Materials/metalDark: !<reference> 53be8e4a-b77d-4416-a2a3-b27051020392
+    Materials/metalDark|metalDark|GraphPassInfo: !<reference> 2962e2e2-dec3-4554-b6e7-64dc2c31f6d5
+    Materials/metal|metal|GraphPassInfo: !<reference> dfa8e74a-0602-47ea-a7a8-d38762593ac2
+    Meshes/Mesh trashcan: !<reference> a5259c17-79b5-40b5-b2b7-72a07ad02c0d
+    Meshes/Mesh trashcan1: !<reference> 4ef513a7-be2d-4f39-99ae-020c77d8efe2
+    Scene: !<reference> 723132e0-cf8e-4e99-bf07-6e7276fff934
+    a2cb9cd60841a638: !<reference> e17827a9-ee0b-4a0f-a7ba-f4691d1c558b
+    f82c998d121c7272: !<reference> b5b2310e-eaad-4e2b-a929-72bef9194d9a
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 723132e0-cf8e-4e99-bf07-6e7276fff934
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 1c56fae9-f875-4c78-8ea6-f328bd4e93bc
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<SceneObject/1358d5a1-06ca-446b-46ee-500420eb1de2>
+  PrefabRemaps:
+    []
+  Name: trashcan
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> bb5ac2ab-7944-453a-7dfa-249c409d2ae9
+  Components:
+    []
+- !<ObjectPrefabAssetData/1c56fae9-f875-4c78-8ea6-f328bd4e93bc>
+  Prototype: !<ObjectOwner/5a8292fa-a5eb-49e0-b3c4-f3e9128bf9c1>
+    PackagePath: ""
+    objects:
+      - !<own> 1358d5a1-06ca-446b-46ee-500420eb1de2
+- !<SceneObject/506e1eec-9718-4609-7e85-b7b68adae7b0>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> f2b439bd-478d-4038-5087-0666edc31184
+  Components:
+    []
+- !<RenderMeshVisual/b5b2310e-eaad-4e2b-56d6-8d4106e6b265>
+  PrefabRemaps:
+    []
+  Name: Mesh trashcan
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 53be8e4a-b77d-4416-a2a3-b27051020392
+  Mesh: !<reference> 4ef513a7-be2d-4f39-99ae-020c77d8efe2
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/bb5ac2ab-7944-453a-7dfa-249c409d2ae9>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 506e1eec-9718-4609-7e85-b7b68adae7b0
+  Components:
+    []
+- !<RenderMeshVisual/e17827a9-ee0b-4a0f-5845-0b96e2e3aa74>
+  PrefabRemaps:
+    []
+  Name: Mesh trashcan
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 5fbdd34a-8b79-4dc2-95f4-bc9fc8924503
+  Mesh: !<reference> a5259c17-79b5-40b5-b2b7-72a07ad02c0d
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/f2b439bd-478d-4038-5087-0666edc31184>
+  PrefabRemaps:
+    []
+  Name: trashcan(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 90.000000, z: 0.000000}
+    Scale: {x: 0.472031, y: 0.472031, z: 0.472031}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> e17827a9-ee0b-4a0f-5845-0b96e2e3aa74
+    - !<own> b5b2310e-eaad-4e2b-56d6-8d4106e6b265

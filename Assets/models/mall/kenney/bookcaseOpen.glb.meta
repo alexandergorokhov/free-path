@@ -1,0 +1,128 @@
+- !<AssetImportMetadata/b27a28f9-fd59-41cb-976a-3c9a12af5935>
+  ImportedAssetIds:
+    .hidden/wood: !<reference> 8e59dc87-1bae-4e9e-9b3e-712e34fd2de5
+    26ba073d67b9d0dd: !<reference> 028f7847-2a95-4d3b-a963-3dbc95e8cb4c
+    27ce6d8250648a9b: !<reference> b5596421-9b6f-44fe-b905-748ff9b3e6f1
+    88ab437fd121cc69: !<reference> ee271480-668d-4f47-ac89-ce0f2d3ba353
+    8c2c6f3cf8d060fd: !<reference> 12dd6449-e916-4f66-8921-f993a782ca28
+    8c5b1d1be53366d3: !<reference> ab27352a-2c46-4194-b73f-b2ca20f9510f
+    Materials/wood: !<reference> 6db8acbb-4662-42be-8a29-0e3a4668b575
+    Materials/wood|wood|GraphPassInfo: !<reference> 4de4bf2f-8142-4ae4-8940-87657b296d65
+    Meshes/Mesh bookcaseOpen: !<reference> 40760fb4-9d83-4cbf-8f75-d6efc2733f21
+    Scene: !<reference> 749674fa-4575-411a-8543-2a9178f05118
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 749674fa-4575-411a-8543-2a9178f05118
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 9fa3115b-fd7d-4faa-9ee0-6c8b339da7ed
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<SceneObject/028f7847-2a95-4d3b-569c-c2436a1734b3>
+  PrefabRemaps:
+    []
+  Name: bookcaseOpen
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> ee271480-668d-4f47-5376-31f0d2c45cac
+  Components:
+    []
+- !<SceneObject/12dd6449-e916-4f66-76de-066c587d35d7>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> ab27352a-2c46-4194-48c0-4d35df06aef0
+  Components:
+    []
+- !<ObjectPrefabAssetData/9fa3115b-fd7d-4faa-9ee0-6c8b339da7ed>
+  Prototype: !<ObjectOwner/33c9cb80-96d1-4ca8-838b-e97b61cfdf2f>
+    PackagePath: ""
+    objects:
+      - !<own> 028f7847-2a95-4d3b-569c-c2436a1734b3
+- !<SceneObject/ab27352a-2c46-4194-48c0-4d35df06aef0>
+  PrefabRemaps:
+    []
+  Name: bookcaseOpen(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> b5596421-9b6f-44fe-46fa-8b70064c190e
+- !<RenderMeshVisual/b5596421-9b6f-44fe-46fa-8b70064c190e>
+  PrefabRemaps:
+    []
+  Name: Mesh bookcaseOpen
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6db8acbb-4662-42be-8a29-0e3a4668b575
+  Mesh: !<reference> 40760fb4-9d83-4cbf-8f75-d6efc2733f21
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/ee271480-668d-4f47-5376-31f0d2c45cac>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 12dd6449-e916-4f66-76de-066c587d35d7
+  Components:
+    []

@@ -1,0 +1,178 @@
+- !<AssetImportMetadata/46c38acc-6326-4b44-940c-346db0894513>
+  ImportedAssetIds:
+    .hidden/roof: !<reference> b1fc47ec-6656-44ec-8d7d-8c26b09907ef
+    26ba073d67b9d0dd: !<reference> 5d04f6ff-f8bb-43a5-84ff-1d9a4ccfda8a
+    5cadc8924039f57c: !<reference> a3e05ad3-1066-45ff-81ad-999ef39cd5c8
+    83509d93a12ecbed: !<reference> 9bfd0156-642e-4162-9972-ce561279cda6
+    88ab437fd121cc69: !<reference> f3f1ab5f-09e4-4682-9238-9f0b11945746
+    8c2c6f3cf8d060fd: !<reference> b517d3d5-e140-4ff7-b89f-737568381932
+    Materials/roof: !<reference> 7c3118e8-fb7b-4fc8-8879-d25a529e8d7d
+    Materials/roofLight: !<reference> 45e24171-36e5-402b-ad4e-eb1141f89049
+    Materials/roofLight|roofLight|GraphPassInfo: !<reference> 0189d7a0-173a-49e9-bbd0-dca3f9d59e2d
+    Materials/roof|roof|GraphPassInfo: !<reference> 2b0f7bb1-a7e4-4457-87e9-974a8f54b6c8
+    Materials/wood: !<reference> c74b2e99-1a29-4edf-9537-0911b246599c
+    Materials/wood|wood|GraphPassInfo: !<reference> 500d01b9-309d-4d71-b57a-fbd55080b800
+    Meshes/Mesh bannerGreen: !<reference> 533e8a7a-eef1-4940-91e1-e4a4ed1fef3a
+    Meshes/Mesh bannerGreen1: !<reference> f39affb1-0e19-4bc8-8a88-8b3c24f12f23
+    Meshes/Mesh bannerGreen2: !<reference> fd846c50-37fc-4d62-8179-df4a08c0eda8
+    Scene: !<reference> 8344b7bb-db48-46e7-832d-42b1e2f15a84
+    f72951f90be932aa: !<reference> 7435afc1-6fa3-4eab-ba57-31e363ae8249
+    f82cf182e5bee197: !<reference> b42f8eac-193e-4515-8bee-e804ccd23fa8
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 8344b7bb-db48-46e7-832d-42b1e2f15a84
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 0e0dc20e-39ea-4ea9-ac1a-dbae22b46a54
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<ObjectPrefabAssetData/0e0dc20e-39ea-4ea9-ac1a-dbae22b46a54>
+  Prototype: !<ObjectOwner/613b1d4d-31f3-4fea-9208-3bd9adc0dff8>
+    PackagePath: ""
+    objects:
+      - !<own> 5d04f6ff-f8bb-43a5-7b00-e265b3302575
+- !<SceneObject/5d04f6ff-f8bb-43a5-7b00-e265b3302575>
+  PrefabRemaps:
+    []
+  Name: bannerGreen
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> f3f1ab5f-09e4-4682-6dc7-60f4ee6ba8b9
+  Components:
+    []
+- !<RenderMeshVisual/7435afc1-6fa3-4eab-45a8-ce1c9c517db6>
+  PrefabRemaps:
+    []
+  Name: Mesh bannerGreen
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 45e24171-36e5-402b-ad4e-eb1141f89049
+  Mesh: !<reference> fd846c50-37fc-4d62-8179-df4a08c0eda8
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/9bfd0156-642e-4162-668d-31a9ed863259>
+  PrefabRemaps:
+    []
+  Name: Mesh bannerGreen
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 7c3118e8-fb7b-4fc8-8879-d25a529e8d7d
+  Mesh: !<reference> 533e8a7a-eef1-4940-91e1-e4a4ed1fef3a
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/a3e05ad3-1066-45ff-7e52-66610c632a37>
+  PrefabRemaps:
+    []
+  Name: bannerGreen
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 9bfd0156-642e-4162-668d-31a9ed863259
+    - !<own> b42f8eac-193e-4515-7411-17fb332dc057
+    - !<own> 7435afc1-6fa3-4eab-45a8-ce1c9c517db6
+- !<RenderMeshVisual/b42f8eac-193e-4515-7411-17fb332dc057>
+  PrefabRemaps:
+    []
+  Name: Mesh bannerGreen
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> c74b2e99-1a29-4edf-9537-0911b246599c
+  Mesh: !<reference> f39affb1-0e19-4bc8-8a88-8b3c24f12f23
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/b517d3d5-e140-4ff7-4760-8c8a97c7e6cd>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> a3e05ad3-1066-45ff-7e52-66610c632a37
+  Components:
+    []
+- !<SceneObject/f3f1ab5f-09e4-4682-6dc7-60f4ee6ba8b9>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> b517d3d5-e140-4ff7-4760-8c8a97c7e6cd
+  Components:
+    []

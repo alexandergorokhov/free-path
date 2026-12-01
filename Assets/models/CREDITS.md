@@ -51,3 +51,12 @@ CC-BY 3.0: https://creativecommons.org/licenses/by/3.0/ · CC-BY 4.0: https://cr
 
 ## Devpost credit line (paste)
 3D models: Quaternius (CC0), Kenney (CC0), CreativeTrio (CC0), and via Poly Pizza under CC-BY 3.0: Poly by Google, Bruno Oliveira, jeremy, sirkitree.
+
+## Mall mock-up props: Kenney (CC0)
+
+Source mirror: https://github.com/ETdoFresh/kenney.nl (Furniture Kit 2.0, Fantasy Town Kit 1.0; original packs at https://kenney.nl/assets). License files: `mall/kenney/License-FurnitureKit.txt`, `mall/kenney/License-FantasyTownKit.txt` (both CC0).
+
+| Files (`mall/kenney/`) | Pack |
+|---|---|
+| bookcaseOpen, bookcaseOpenLow, bookcaseClosedWide, kitchenBar, desk, coatRackStanding, kitchenFridgeLarge, kitchenFridgeSmall, plantSmall1, tableRound, chair, stoolBar, kitchenCoffeeMachine, bench, trashcan, televisionModern, speaker, cardboardBoxClosed (.glb) | Furniture Kit |
+| stallRed, stallGreen, overhang, bannerRed, bannerGreen (.glb) | Fantasy Town Kit |

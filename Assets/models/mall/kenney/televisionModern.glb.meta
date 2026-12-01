@@ -1,0 +1,153 @@
+- !<AssetImportMetadata/76677333-bbdb-4f67-819c-7a841e9eebaa>
+  ImportedAssetIds:
+    .hidden/metal: !<reference> aad05cfb-7c4a-47b7-b022-4cc107eac76d
+    26ba073d67b9d0dd: !<reference> 0d94925f-84db-4c5e-b404-57ab29a9b3b6
+    88ab437fd121cc69: !<reference> 5cba893d-1e8a-4d05-a18a-74c52bd4bc09
+    8c2c6f3cf8d060fd: !<reference> 38a8ab03-ffbe-43bc-97cb-2b19ea8ce973
+    94dc85fa8da0d82f: !<reference> ca27e87c-0a93-44d1-850e-bd70cf82f134
+    Materials/metal: !<reference> f87de14d-3e98-427e-b10b-77b6ec115753
+    Materials/metalDark: !<reference> 24d09c8a-003c-47b5-94f1-603ea9394d80
+    Materials/metalDark|metalDark|GraphPassInfo: !<reference> 41ef9450-2b64-4f0a-afcb-fa137c377c71
+    Materials/metal|metal|GraphPassInfo: !<reference> 291a601a-f7fb-464a-b9d4-9e15a5a67994
+    Meshes/Mesh televisionModern: !<reference> 07717d14-2474-4db7-85bc-0299340f4cec
+    Meshes/Mesh televisionModern1: !<reference> 1ecb7559-8e9a-4f90-833d-d27d4acd8b63
+    Scene: !<reference> 24ae4287-9cf0-41b3-80df-a684fc78c0d1
+    bc510b1b4d2fab8e: !<reference> 214a9d97-4189-4eb3-b1cd-1758f54025bb
+    eb4ade7347386bb6: !<reference> 50a63249-0006-4d7c-90cf-5a09a956cdcd
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 24ae4287-9cf0-41b3-80df-a684fc78c0d1
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 930205a0-b2f3-479a-9c4e-d39a31b88ff3
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<SceneObject/0d94925f-84db-4c5e-4bfb-a854d6564c49>
+  PrefabRemaps:
+    []
+  Name: televisionModern
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 5cba893d-1e8a-4d05-5e75-8b3ad42b43f6
+  Components:
+    []
+- !<RenderMeshVisual/214a9d97-4189-4eb3-4e32-e8a70abfda44>
+  PrefabRemaps:
+    []
+  Name: Mesh televisionModern
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 24d09c8a-003c-47b5-94f1-603ea9394d80
+  Mesh: !<reference> 07717d14-2474-4db7-85bc-0299340f4cec
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/38a8ab03-ffbe-43bc-6834-d4e61573168c>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> ca27e87c-0a93-44d1-7af1-428f307d0ecb
+  Components:
+    []
+- !<RenderMeshVisual/50a63249-0006-4d7c-6f30-a5f656a93232>
+  PrefabRemaps:
+    []
+  Name: Mesh televisionModern
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> f87de14d-3e98-427e-b10b-77b6ec115753
+  Mesh: !<reference> 1ecb7559-8e9a-4f90-833d-d27d4acd8b63
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/5cba893d-1e8a-4d05-5e75-8b3ad42b43f6>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 38a8ab03-ffbe-43bc-6834-d4e61573168c
+  Components:
+    []
+- !<ObjectPrefabAssetData/930205a0-b2f3-479a-9c4e-d39a31b88ff3>
+  Prototype: !<ObjectOwner/d06bbf02-3d90-4b1d-b458-1a017ae7df4c>
+    PackagePath: ""
+    objects:
+      - !<own> 0d94925f-84db-4c5e-4bfb-a854d6564c49
+- !<SceneObject/ca27e87c-0a93-44d1-7af1-428f307d0ecb>
+  PrefabRemaps:
+    []
+  Name: televisionModern(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 214a9d97-4189-4eb3-4e32-e8a70abfda44
+    - !<own> 50a63249-0006-4d7c-6f30-a5f656a93232

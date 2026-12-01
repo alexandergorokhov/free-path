@@ -3468,6 +3468,31 @@
       tripObject: !<reference.SceneObject> e3df210b-5dda-40e5-bf94-8e80dcd11653
       material: !<reference.Material> 298920af-8b18-424e-9148-f708724523f3
       camera: !<reference.SceneObject> 00000000-0000-0065-0000-000000000064
+      propPrefabs: !<reference.ObjectPrefab[]>
+        - !<reference> 749674fa-4575-411a-8543-2a9178f05118
+        - !<reference> 5f7ba2f2-d552-4e20-958d-0f607b33d199
+        - !<reference> 8b42fe25-13e4-4101-99a9-d3cbabeb834c
+        - !<reference> c1241f4d-a8a2-4265-a7fe-70ada2f037cc
+        - !<reference> f27373f9-3b27-44ee-a6c0-c0b5e9f7235a
+        - !<reference> 20431696-de28-4189-9ffe-5ee32cd78ebf
+        - !<reference> 059b400e-af40-4789-9cb8-b65d953afec7
+        - !<reference> bb7ac3eb-ce1b-47ce-b2db-10af73dd4bb1
+        - !<reference> c54df102-f7af-4bc5-a7fa-c52e86478260
+        - !<reference> cc52623c-db9a-4a00-a0a6-2c4cc71cb98d
+        - !<reference> 58c13a17-9eb7-479a-bf14-a5dbd8275a3c
+        - !<reference> 42a94239-aae8-4a63-8444-be4abdb511f0
+        - !<reference> 56f0c56a-47cd-4168-a417-b39e30f80ef3
+        - !<reference> b46ac453-bb49-47fb-8e82-827e568ea7a1
+        - !<reference> 723132e0-cf8e-4e99-bf07-6e7276fff934
+        - !<reference> 24ae4287-9cf0-41b3-80df-a684fc78c0d1
+        - !<reference> 23af3b35-d7e7-4e62-a112-466f94d2f63d
+        - !<reference> 6751feb7-ad48-41f6-923d-7732a49b8649
+        - !<reference> 4b0b62af-5eee-45d4-967a-d6bcaf2132fd
+        - !<reference> 3b2ace27-f96e-48d9-aae3-a2f14f567c06
+        - !<reference> 2e0bc440-83cb-408c-9ea9-848bc464c437
+        - !<reference> b9f533f5-80a8-4877-a7a1-6ed26fd67f8a
+        - !<reference> c4901f58-63d2-4a04-a18e-9307fd31dc2d
+        - !<reference> 8344b7bb-db48-46e7-832d-42b1e2f15a84
   ScriptTypes:
     "":
       {}

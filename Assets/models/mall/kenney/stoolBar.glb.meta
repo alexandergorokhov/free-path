@@ -1,0 +1,153 @@
+- !<AssetImportMetadata/6f432348-ff10-4c37-9e86-47e522459f51>
+  ImportedAssetIds:
+    .hidden/carpet: !<reference> 8b24737f-0905-4688-8662-5334231c400d
+    26ba073d67b9d0dd: !<reference> 301244e9-bfb9-4c6a-8e29-3f986dfef4c5
+    88ab437fd121cc69: !<reference> a10a6292-d89d-46fe-b20d-f0ae5eeb63a6
+    8c2c6f3cf8d060fd: !<reference> be5f6126-9849-415b-b86a-916a82f8e8bb
+    Materials/carpet: !<reference> c72c1644-efef-48a4-9746-bb433c6bfcd6
+    Materials/carpet|carpet|GraphPassInfo: !<reference> f4417612-f0e8-4fc7-8879-f09834b32ec4
+    Materials/wood: !<reference> 0c369b20-8b68-474d-b1df-8b8af6609f5e
+    Materials/wood|wood|GraphPassInfo: !<reference> 630c0244-786b-4838-987c-a60aa5fc977f
+    Meshes/Mesh stoolBar: !<reference> 810c1008-de94-4570-8543-476930ffdf6b
+    Meshes/Mesh stoolBar1: !<reference> ab9d5cbe-7b0e-4b76-8cf6-4445971127a2
+    Scene: !<reference> 42a94239-aae8-4a63-8444-be4abdb511f0
+    d80033781797c78c: !<reference> 9d57791d-bd74-4e61-8ca4-4381c9ff5469
+    dd466c7df9133c1e: !<reference> cae8ec92-bd63-431e-a312-33c0d8e3149b
+    ed60925841decedb: !<reference> 05645b8c-18b6-404f-a820-2dedb338c125
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 42a94239-aae8-4a63-8444-be4abdb511f0
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> c0074f01-c507-40d9-a182-8ef2c99094f5
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<SceneObject/05645b8c-18b6-404f-57df-d2124cc73eda>
+  PrefabRemaps:
+    []
+  Name: stoolBar(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 9d57791d-bd74-4e61-735b-bc7e3600ab96
+    - !<own> cae8ec92-bd63-431e-5ced-cc3f271ceb64
+- !<SceneObject/301244e9-bfb9-4c6a-71d6-c06792010b3a>
+  PrefabRemaps:
+    []
+  Name: stoolBar
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> a10a6292-d89d-46fe-4df2-0f51a1149c59
+  Components:
+    []
+- !<RenderMeshVisual/9d57791d-bd74-4e61-735b-bc7e3600ab96>
+  PrefabRemaps:
+    []
+  Name: Mesh stoolBar
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 0c369b20-8b68-474d-b1df-8b8af6609f5e
+  Mesh: !<reference> 810c1008-de94-4570-8543-476930ffdf6b
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/a10a6292-d89d-46fe-4df2-0f51a1149c59>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> be5f6126-9849-415b-4795-6e957d071744
+  Components:
+    []
+- !<SceneObject/be5f6126-9849-415b-4795-6e957d071744>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 05645b8c-18b6-404f-57df-d2124cc73eda
+  Components:
+    []
+- !<ObjectPrefabAssetData/c0074f01-c507-40d9-a182-8ef2c99094f5>
+  Prototype: !<ObjectOwner/a9022238-de50-492a-affa-2c0e788ff59a>
+    PackagePath: ""
+    objects:
+      - !<own> 301244e9-bfb9-4c6a-71d6-c06792010b3a
+- !<RenderMeshVisual/cae8ec92-bd63-431e-5ced-cc3f271ceb64>
+  PrefabRemaps:
+    []
+  Name: Mesh stoolBar
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> c72c1644-efef-48a4-9746-bb433c6bfcd6
+  Mesh: !<reference> ab9d5cbe-7b0e-4b76-8cf6-4445971127a2
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}

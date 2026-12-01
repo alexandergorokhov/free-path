@@ -1,7 +1,9 @@
-// Owns: the preview-only mall mock-up wiring: draws the floor you are on (plate, corridors, open storefronts, lift shafts, the desk, stair / escalator markers) and a name sign over each door, in light colours only (Specs is an additive display: dark renders see-through), with a "Mall mock-up (preview only)" label.  Talks to: core/MallLayout, core/MallMesh, core/MallViewState (all shapes and decisions), TripController (read only), the camera.  Must not: run on Specs (the real mall is there), do layout maths or decide when to show itself, or change the map, the route or any trip state.
+// Owns: the preview-only mall mock-up wiring: draws the floor you are on (plate, corridors, open storefronts, lift shafts, the desk, stair / escalator markers), a name sign over each door and the furniture inside each shop (CC0 models, fitted to size), in light colours only (Specs is an additive display: dark renders see-through), with a "Mall mock-up (preview only)" label.  Talks to: core/MallLayout, core/MallMesh, core/MallProps, core/MallViewState (all shapes, placements and decisions), prop ObjectPrefabs (asset name = model key), TripController (read only), the camera.  Must not: run on Specs (the real mall is there), do layout maths or decide when to show itself, or change the map, the route or any trip state.
 import {mallLayout} from "./core/MallLayout"
 import {Face, MallSign, Tone, mallMesh} from "./core/MallMesh"
 import {MallViewState} from "./core/MallViewState"
+import {MallProp, mallProps, themeFor} from "./core/MallProps"
+import {MallFloor} from "./core/MallLayout"
 import {PlanFrame} from "./core/PlanFrame"
 import {TripController} from "./TripController"
 
@@ -35,12 +37,20 @@ export class MallView extends BaseScriptComponent {
   @input
   @hint("Camera the 'preview only' label sits in front of")
   camera: SceneObject
+  @input
+  @allowUndefined
+  @hint("Shop furniture models; each prefab's name is the MallProps model key (bookcaseOpen, tableRound, …)")
+  propPrefabs: ObjectPrefab[]
 
   private trip: TripController | null = null
   private state = new MallViewState()
   private visuals = new Map<Tone, RenderMeshVisual>()
   private signRoot: SceneObject | null = null
   private label: SceneObject | null = null
+  private propRoot: SceneObject | null = null
+
+  /** Read by LEAF: how many furniture models stand in the shops now. */
+  propCount = 0
 
   /** Read by LEAF: the floor drawn now, or null. */
   get shownFloor(): number | null {
@@ -64,6 +74,8 @@ export class MallView extends BaseScriptComponent {
     for (const tone of Object.keys(TONES) as Tone[]) this.visuals.set(tone, this.makeVisual(tone))
     this.signRoot = global.scene.createSceneObject("MallSigns")
     this.signRoot.setParent(this.sceneObject)
+    this.propRoot = global.scene.createSceneObject("MallProps")
+    this.propRoot.setParent(this.sceneObject)
     this.label = global.scene.createSceneObject("MallMockupLabel")
     this.label.setParent(this.camera)
     this.label.getTransform().setLocalPosition(new vec3(0, 13, -70))
@@ -89,18 +101,89 @@ export class MallView extends BaseScriptComponent {
       floorY: trip.floorY,
     })
     if (a.hide) this.hide()
-    if (a.build !== null) this.build(trip.planFrame!, mallMesh(mallLayout(map!, a.build)))
+    if (a.build !== null) {
+      const layout = mallLayout(map!, a.build)
+      this.build(trip.planFrame!, mallMesh(layout))
+      this.buildProps(trip.planFrame!, layout)
+    }
   }
 
   private hide(): void {
     for (const v of this.visuals.values()) v.sceneObject.enabled = false
     this.clearSigns()
+    this.clearProps()
     if (this.label) this.label.enabled = false
+  }
+
+  private clearProps(): void {
+    if (!this.propRoot) return
+    for (let i = this.propRoot.getChildrenCount() - 1; i >= 0; i--) this.propRoot.getChild(i).destroy()
+    this.propCount = 0
+  }
+
+  private buildProps(frame: PlanFrame, layout: MallFloor): void {
+    this.clearProps()
+    const venue = this.trip!.venueData
+    const missing = new Set<string>()
+    for (const p of mallProps(layout, (b) => themeFor(b, venue))) {
+      const prefab = (this.propPrefabs ?? []).find((x) => x && x.name === p.model)
+      if (!prefab) {
+        missing.add(p.model)
+        continue
+      }
+      this.placeProp(frame, prefab.instantiate(this.propRoot!), p)
+      this.propCount++
+    }
+    if (missing.size > 0) print(`[MallView] no prefab for: ${[...missing].join(", ")}`)
+  }
+
+  /**
+   * Turns the model's front (+z) to the door, scales its longest horizontal side to the prop size, and stands its
+   * footprint centre on the spot. Bounds are measured once, right after instantiating at the (unmoved) origin:
+   * child transforms read after moving the root were stale in testing.
+   */
+  private placeProp(frame: PlanFrame, obj: SceneObject, p: MallProp): void {
+    const t = obj.getTransform()
+    const box = this.boundsOf(obj)
+    if (box === null) return
+    const size = box.max.sub(box.min)
+    const k = (p.sizeM * 100) / Math.max(size.x, size.z, 1e-6)
+    const at = frame.toWorld(p.at, 0)
+    const ahead = frame.toWorld({x: p.at.x + p.facing.x, y: p.at.y + p.facing.y}, 0)
+    const rot = quat.lookAt(new vec3(ahead.x - at.x, 0, ahead.z - at.z).normalize(), vec3.up())
+    // Bottom-centre of the model in its own (unrotated, unscaled) space.
+    const base = new vec3((box.min.x + box.max.x) / 2, box.min.y, (box.min.z + box.max.z) / 2)
+    const off = rot.multiplyVec3(base.uniformScale(k))
+    t.setWorldRotation(rot)
+    t.setWorldScale(vec3.one().uniformScale(k))
+    t.setWorldPosition(new vec3(at.x - off.x, at.y + 0.5 - off.y, at.z - off.z))
+  }
+
+  private boundsOf(obj: SceneObject): {min: vec3; max: vec3} | null {
+    let min = new vec3(Infinity, Infinity, Infinity)
+    let max = new vec3(-Infinity, -Infinity, -Infinity)
+    const visit = (so: SceneObject) => {
+      const v = so.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+      if (v && v.mesh) {
+        const m = so.getTransform().getWorldTransform()
+        const a = v.mesh.aabbMin
+        const b = v.mesh.aabbMax
+        for (const x of [a.x, b.x]) for (const y of [a.y, b.y]) for (const z of [a.z, b.z]) {
+          const w = m.multiplyPoint(new vec3(x, y, z))
+          min = vec3.min(min, w)
+          max = vec3.max(max, w)
+        }
+      }
+      for (let i = 0; i < so.getChildrenCount(); i++) visit(so.getChild(i))
+    }
+    visit(obj)
+    return isFinite(min.x) ? {min, max} : null
   }
 
   private build(frame: PlanFrame, m: {faces: Face[]; signs: MallSign[]}): void {
     for (const [tone, v] of this.visuals) {
-      const faces = m.faces.filter((f) => f.tone === tone)
+      // No roofs: the shops are open-topped so the furniture shows in overhead shots (from inside they are above eye level anyway).
+      const faces = tone === "roof" ? [] : m.faces.filter((f) => f.tone === tone)
       v.sceneObject.enabled = faces.length > 0
       if (faces.length > 0) v.mesh = this.meshOf(frame, faces)
     }

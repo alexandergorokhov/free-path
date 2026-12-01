@@ -113,12 +113,12 @@ describe("mallProps: one storefront", () => {
     checkApart(props);
   });
 
-  it("keeps the doorway clear: nothing within 1 m of the door in front of it", () => {
+  it("keeps the doorway clear: nothing within 0.8 m of the door in front of it (small shops are only 2 m deep)", () => {
     for (const theme of ["books", "convenience", "electronics", "food", "cafe", "clothing", "outdoor", "shoes", "toys", "beauty", "home and garden", "general"]) {
       const b = box();
       for (const p of mallProps(floorOf([b]), () => theme)) {
         const { u, v } = local(p, b);
-        expect(Math.abs(u) > 1 || v - p.sizeM / 2 > 1).toBe(true);
+        expect(Math.abs(u) > 0.8 || v - p.sizeM / 2 > 0.8).toBe(true);
       }
     }
   });

@@ -1,0 +1,153 @@
+- !<AssetImportMetadata/a25e0c3d-37a2-4df0-b384-a8b46591053d>
+  ImportedAssetIds:
+    .hidden/wood: !<reference> 35285e73-4ac9-40e1-b1e4-2b6013e1399f
+    26ba073d67b9d0dd: !<reference> f0beefd0-22a2-4bee-ac78-0fa210132b35
+    2cabde2cca652346: !<reference> 476ea078-6df0-42a2-85c9-1097d8683ceb
+    63e893ae5afd0869: !<reference> d34d97a8-abdf-457a-9c6d-e02ca5230972
+    88ab437fd121cc69: !<reference> 5d0cb6d1-aaf4-40a7-ba57-f9dca8ef1f82
+    8ab7020ee5fbd6de: !<reference> 16a14106-2302-4d13-8a2e-220d863da5e9
+    8c2c6f3cf8d060fd: !<reference> 830d82ce-02ea-441b-b841-6e561338db77
+    Materials/wood: !<reference> 572be2ee-650e-4c01-962d-731f0a49101f
+    Materials/woodDark: !<reference> 9b6a4023-d30c-45c3-b669-c64a42d11bee
+    Materials/woodDark|woodDark|GraphPassInfo: !<reference> cb4bc0b0-f96d-4dbf-ac76-b90418ccafb2
+    Materials/wood|wood|GraphPassInfo: !<reference> d0989aa4-b560-48fe-8232-ee1588723e1f
+    Meshes/Mesh cardboardBoxClosed: !<reference> e803ea87-e49e-4837-9bea-41e263af6722
+    Meshes/Mesh cardboardBoxClosed1: !<reference> 58974480-26ea-4023-89dd-a75630a1f937
+    Scene: !<reference> 6751feb7-ad48-41f6-923d-7732a49b8649
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 6751feb7-ad48-41f6-923d-7732a49b8649
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 9a90773c-d35b-43c1-bbc4-f0d70a5c6efc
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<RenderMeshVisual/16a14106-2302-4d13-75d1-ddf279c25a16>
+  PrefabRemaps:
+    []
+  Name: Mesh cardboardBoxClosed
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 572be2ee-650e-4c01-962d-731f0a49101f
+  Mesh: !<reference> e803ea87-e49e-4837-9bea-41e263af6722
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/476ea078-6df0-42a2-7a36-ef682797c314>
+  PrefabRemaps:
+    []
+  Name: cardboardBoxClosed(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 16a14106-2302-4d13-75d1-ddf279c25a16
+    - !<own> d34d97a8-abdf-457a-6392-1fd35adcf68d
+- !<SceneObject/5d0cb6d1-aaf4-40a7-45a8-06235710e07d>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 830d82ce-02ea-441b-47be-91a9ecc72488
+  Components:
+    []
+- !<SceneObject/830d82ce-02ea-441b-47be-91a9ecc72488>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 476ea078-6df0-42a2-7a36-ef682797c314
+  Components:
+    []
+- !<ObjectPrefabAssetData/9a90773c-d35b-43c1-bbc4-f0d70a5c6efc>
+  Prototype: !<ObjectOwner/be20441a-6402-4ae6-b902-31ba9eefa763>
+    PackagePath: ""
+    objects:
+      - !<own> f0beefd0-22a2-4bee-5387-f05defecd4ca
+- !<RenderMeshVisual/d34d97a8-abdf-457a-6392-1fd35adcf68d>
+  PrefabRemaps:
+    []
+  Name: Mesh cardboardBoxClosed
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 9b6a4023-d30c-45c3-b669-c64a42d11bee
+  Mesh: !<reference> 58974480-26ea-4023-89dd-a75630a1f937
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/f0beefd0-22a2-4bee-5387-f05defecd4ca>
+  PrefabRemaps:
+    []
+  Name: cardboardBoxClosed
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 5d0cb6d1-aaf4-40a7-45a8-06235710e07d
+  Components:
+    []

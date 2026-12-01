@@ -1,0 +1,153 @@
+- !<AssetImportMetadata/4b538aa6-dbe5-4f85-8e8a-0cb844c2731b>
+  ImportedAssetIds:
+    .hidden/roof: !<reference> 80e735bc-ed83-4b02-9515-ed0816ad8157
+    0ad735970cbe0b81: !<reference> 63f55263-50f4-45e6-8f61-9034295b70f3
+    0ec01e1ab7606e4a: !<reference> 70f3704a-6b29-4749-9b9a-34eb6c141d9b
+    26ba073d67b9d0dd: !<reference> 9b67c7ce-5a47-447a-af10-211e98f66765
+    282f1ac73e8bab0b: !<reference> 3ea6f8d9-659d-4a18-a0c0-88997087f58c
+    88ab437fd121cc69: !<reference> 18095dbf-61a8-4aa9-98e1-694a212310c0
+    8c2c6f3cf8d060fd: !<reference> 2c49047a-9d09-4534-8686-3e769fa947b6
+    Materials/roof: !<reference> 6a6b789c-bfa8-41d6-800a-d2af8d824f62
+    Materials/roof|roof|GraphPassInfo: !<reference> cb4fcdd3-cc53-4749-b8f8-0748c8bea222
+    Materials/wood: !<reference> 68fa8132-70fd-4032-ad62-b96be04ad701
+    Materials/wood|wood|GraphPassInfo: !<reference> 9092b969-35fc-4f17-a7ae-91aac85e8970
+    Meshes/Mesh stallGreen: !<reference> e9da6b24-3828-4f1b-951f-a1488e5ab328
+    Meshes/Mesh stallGreen1: !<reference> e392cd94-4dad-4891-9a72-d6e2fa1dfbf9
+    Scene: !<reference> 2e0bc440-83cb-408c-9ea9-848bc464c437
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 2e0bc440-83cb-408c-9ea9-848bc464c437
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 19d57577-37e8-4208-abf3-0ecd1a2a6c68
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<SceneObject/18095dbf-61a8-4aa9-671e-96b5dedcef3f>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 2c49047a-9d09-4534-7979-c1896056b849
+  Components:
+    []
+- !<ObjectPrefabAssetData/19d57577-37e8-4208-abf3-0ecd1a2a6c68>
+  Prototype: !<ObjectOwner/efae1f40-414c-4d7f-a37c-e5bbe616d1bb>
+    PackagePath: ""
+    objects:
+      - !<own> 9b67c7ce-5a47-447a-50ef-dee16709989a
+- !<SceneObject/2c49047a-9d09-4534-7979-c1896056b849>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 63f55263-50f4-45e6-709e-6fcbd6a48f0c
+  Components:
+    []
+- !<RenderMeshVisual/3ea6f8d9-659d-4a18-5f3f-77668f780a73>
+  PrefabRemaps:
+    []
+  Name: Mesh stallGreen
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6a6b789c-bfa8-41d6-800a-d2af8d824f62
+  Mesh: !<reference> e392cd94-4dad-4891-9a72-d6e2fa1dfbf9
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/63f55263-50f4-45e6-709e-6fcbd6a48f0c>
+  PrefabRemaps:
+    []
+  Name: stallGreen
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 70f3704a-6b29-4749-6465-cb1493ebe264
+    - !<own> 3ea6f8d9-659d-4a18-5f3f-77668f780a73
+- !<RenderMeshVisual/70f3704a-6b29-4749-6465-cb1493ebe264>
+  PrefabRemaps:
+    []
+  Name: Mesh stallGreen
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 68fa8132-70fd-4032-ad62-b96be04ad701
+  Mesh: !<reference> e9da6b24-3828-4f1b-951f-a1488e5ab328
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/9b67c7ce-5a47-447a-50ef-dee16709989a>
+  PrefabRemaps:
+    []
+  Name: stallGreen
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 18095dbf-61a8-4aa9-671e-96b5dedcef3f
+  Components:
+    []

@@ -1,0 +1,178 @@
+- !<AssetImportMetadata/fc2b284c-dab7-4986-9618-246ab47b6f91>
+  ImportedAssetIds:
+    .hidden/metal: !<reference> 502e1274-e25f-418c-a419-6b1b7b57de72
+    0fdd8bbd529cf6e2: !<reference> fe7c0a55-06d6-494d-b7b7-763e29c911b1
+    26ba073d67b9d0dd: !<reference> 24c09906-151c-40b7-981f-02a14c18b820
+    6ffac1ed119961ba: !<reference> 9148441c-ef6d-4b0b-a57c-40490b621c18
+    8197c47c825e3c21: !<reference> 18201feb-792b-4a5c-afeb-c01a86b70e0d
+    88ab437fd121cc69: !<reference> d792f377-f3aa-4439-b734-460209343b35
+    8c2c6f3cf8d060fd: !<reference> 960989a9-914a-4389-9e07-11c75da0e8e5
+    Materials/metal: !<reference> 72a55996-d626-469c-b726-4b9eab4f277c
+    Materials/metal|metal|GraphPassInfo: !<reference> e4678402-92c6-4c5b-9ec2-e6d7aa1c3da3
+    Materials/wood: !<reference> ec8838af-5499-4d21-8ce7-7f4625fecc57
+    Materials/woodDark: !<reference> 59ebb617-fb7f-4af2-9072-fb58430a7d50
+    Materials/woodDark|woodDark|GraphPassInfo: !<reference> 5af460bd-a794-41aa-a70b-b85b09797e3b
+    Materials/wood|wood|GraphPassInfo: !<reference> e1643ee5-97b0-4240-8906-df5a56c60c7a
+    Meshes/Mesh kitchenBar: !<reference> 69d1eeaf-b672-437b-aec0-a2066f34456f
+    Meshes/Mesh kitchenBar1: !<reference> 522a583e-053f-4a77-8479-79273b1c00c2
+    Meshes/Mesh kitchenBar2: !<reference> 8fad8f12-165e-4b0a-864a-fdf4eb272d03
+    Scene: !<reference> c1241f4d-a8a2-4265-a7fe-70ada2f037cc
+    eb1ecff4cbb91462: !<reference> 6687e07c-33c9-40a4-96b6-9a10ef8712d9
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> c1241f4d-a8a2-4265-a7fe-70ada2f037cc
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 638a15e0-1540-4d08-bc6e-7d630c7d3ce6
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<RenderMeshVisual/18201feb-792b-4a5c-5014-3fe57948f1f2>
+  PrefabRemaps:
+    []
+  Name: Mesh kitchenBar
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> ec8838af-5499-4d21-8ce7-7f4625fecc57
+  Mesh: !<reference> 69d1eeaf-b672-437b-aec0-a2066f34456f
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/24c09906-151c-40b7-67e0-fd5eb3e747df>
+  PrefabRemaps:
+    []
+  Name: kitchenBar
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> d792f377-f3aa-4439-48cb-b9fdf6cbc4ca
+  Components:
+    []
+- !<ObjectPrefabAssetData/638a15e0-1540-4d08-bc6e-7d630c7d3ce6>
+  Prototype: !<ObjectOwner/e0a7e70d-92fd-402b-add7-b04820692012>
+    PackagePath: ""
+    objects:
+      - !<own> 24c09906-151c-40b7-67e0-fd5eb3e747df
+- !<RenderMeshVisual/6687e07c-33c9-40a4-6949-65ef1078ed26>
+  PrefabRemaps:
+    []
+  Name: Mesh kitchenBar
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 72a55996-d626-469c-b726-4b9eab4f277c
+  Mesh: !<reference> 522a583e-053f-4a77-8479-79273b1c00c2
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/9148441c-ef6d-4b0b-5a83-bfb6f49de3e7>
+  PrefabRemaps:
+    []
+  Name: Mesh kitchenBar
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 59ebb617-fb7f-4af2-9072-fb58430a7d50
+  Mesh: !<reference> 8fad8f12-165e-4b0a-864a-fdf4eb272d03
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/960989a9-914a-4389-61f8-ee38a25f171a>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> fe7c0a55-06d6-494d-4848-89c1d636ee4e
+  Components:
+    []
+- !<SceneObject/d792f377-f3aa-4439-48cb-b9fdf6cbc4ca>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 960989a9-914a-4389-61f8-ee38a25f171a
+  Components:
+    []
+- !<SceneObject/fe7c0a55-06d6-494d-4848-89c1d636ee4e>
+  PrefabRemaps:
+    []
+  Name: kitchenBar(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 18201feb-792b-4a5c-5014-3fe57948f1f2
+    - !<own> 6687e07c-33c9-40a4-6949-65ef1078ed26
+    - !<own> 9148441c-ef6d-4b0b-5a83-bfb6f49de3e7

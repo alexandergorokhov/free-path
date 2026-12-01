@@ -1,0 +1,128 @@
+- !<AssetImportMetadata/f7f67261-266c-4f07-95c1-4d9a59f62090>
+  ImportedAssetIds:
+    .hidden/wood: !<reference> defa766c-8edb-4d8a-980a-a72fe8d1ca37
+    007cebf6ec5a0b65: !<reference> c8e0bc79-2285-4fd4-a887-427f3451217c
+    1bf1a9e450daa2e1: !<reference> 58463ac0-bb76-48ab-b839-6784c53bb453
+    26ba073d67b9d0dd: !<reference> e13b6ac2-449e-4a33-9fad-7e121d7458bb
+    88ab437fd121cc69: !<reference> 62fe6c78-3fda-4267-80fa-c8d16422c8a7
+    8c2c6f3cf8d060fd: !<reference> d697b4e6-97e3-43ff-883b-6c9c7810dc04
+    Materials/wood: !<reference> 5cf72d5e-bfb1-455e-9c42-519cb3a75075
+    Materials/wood|wood|GraphPassInfo: !<reference> 51d3d904-c678-45a0-b255-1c67fc92eee4
+    Meshes/Mesh coatRackStanding: !<reference> 1befadfe-a6b9-4b47-b8c5-55d166429a34
+    Scene: !<reference> 20431696-de28-4189-9ffe-5ee32cd78ebf
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 20431696-de28-4189-9ffe-5ee32cd78ebf
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 3057bf94-6191-4606-b542-f57e741cdaea
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<ObjectPrefabAssetData/3057bf94-6191-4606-b542-f57e741cdaea>
+  Prototype: !<ObjectOwner/2f739dfe-c138-4ba4-b808-8602e3c9c19b>
+    PackagePath: ""
+    objects:
+      - !<own> e13b6ac2-449e-4a33-6052-81ede28ba744
+- !<SceneObject/58463ac0-bb76-48ab-47c6-987b3ac44bac>
+  PrefabRemaps:
+    []
+  Name: coatRackStanding(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> c8e0bc79-2285-4fd4-5778-bd80cbaede83
+- !<SceneObject/62fe6c78-3fda-4267-7f05-372e9bdd3758>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> d697b4e6-97e3-43ff-77c4-936387ef23fb
+  Components:
+    []
+- !<RenderMeshVisual/c8e0bc79-2285-4fd4-5778-bd80cbaede83>
+  PrefabRemaps:
+    []
+  Name: Mesh coatRackStanding
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 5cf72d5e-bfb1-455e-9c42-519cb3a75075
+  Mesh: !<reference> 1befadfe-a6b9-4b47-b8c5-55d166429a34
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/d697b4e6-97e3-43ff-77c4-936387ef23fb>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 58463ac0-bb76-48ab-47c6-987b3ac44bac
+  Components:
+    []
+- !<SceneObject/e13b6ac2-449e-4a33-6052-81ede28ba744>
+  PrefabRemaps:
+    []
+  Name: coatRackStanding
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 62fe6c78-3fda-4267-7f05-372e9bdd3758
+  Components:
+    []

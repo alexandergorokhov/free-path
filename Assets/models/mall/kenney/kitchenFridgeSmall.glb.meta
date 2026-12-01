@@ -1,0 +1,241 @@
+- !<AssetImportMetadata/06e9dc4e-1b3b-41a5-9c56-6ec100f7fb08>
+  ImportedAssetIds:
+    .hidden/glass: !<reference> f78a808d-7595-411f-b81e-1347992efffb
+    00f40e0290146831: !<reference> 5ffe1fd9-328c-4034-9b07-253181b573eb
+    04a834118886a650: !<reference> f3f52a48-0776-41d7-bd3e-448aebbeecff
+    1c59f2ba50893604: !<reference> 197ef603-b30d-4b80-be6c-27fe42413799
+    238daf9290fdf070: !<reference> d10d87c9-bb7e-4194-8a4b-cb108beb5b74
+    26ba073d67b9d0dd: !<reference> 8c5708fd-77e6-487a-b0e4-5407683938dd
+    4eb277d334c679d5: !<reference> 284f6555-aef7-45f2-838e-0429def99b8b
+    4f1b14de1b6d9329: !<reference> ea63163f-9439-4450-9d3b-9ffe127344a7
+    6719c6f0e962316d: !<reference> 384dc7e0-f33f-4481-8a46-3035284eab64
+    88ab437fd121cc69: !<reference> 5d2109ce-304d-4466-9589-d37381e64478
+    8c2c6f3cf8d060fd: !<reference> 506477d4-a644-4f45-84cb-cf3226c16797
+    Materials/glass: !<reference> a2cf1161-87e9-4dcb-bbce-8b4f459a78b5
+    Materials/glass|glass|GraphPassInfo: !<reference> 2f5b0a8b-b6bc-4a3a-8583-47e7fe88e9b1
+    Materials/metal: !<reference> 2bcfb305-cdbe-42b3-b0c8-54bf2d631bb2
+    Materials/metalDark: !<reference> b370836f-d364-441c-941f-005bdd09db0f
+    Materials/metalDark|metalDark|GraphPassInfo: !<reference> 7a622587-0c81-4d22-929f-12159d0b6ddd
+    Materials/metalLight: !<reference> a9289ebb-4663-449c-a523-91b74662f5a2
+    Materials/metalLight|metalLight|GraphPassInfo: !<reference> d2dc1c10-f864-4165-b48a-7abe784e69dc
+    Materials/metal|metal|GraphPassInfo: !<reference> 5d7d9a19-7a65-4242-9b76-190297d1bd72
+    Meshes/Mesh doorFridge: !<reference> c12ed9bb-ffcd-4be9-9730-01cf794b8314
+    Meshes/Mesh doorFridge1: !<reference> 16f00c5f-e996-4d94-b277-b03f0018c63e
+    Meshes/Mesh doorFridge2: !<reference> 080b99e2-6bff-473b-9a08-c8905e7c1c9c
+    Meshes/Mesh kitchenFridgeSmall: !<reference> 201b8d74-c860-4206-bd78-74980ff9dcf7
+    Meshes/Mesh kitchenFridgeSmall1: !<reference> 740745de-5223-45f6-8737-188d75f73851
+    Scene: !<reference> bb7ac3eb-ce1b-47ce-b2db-10af73dd4bb1
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> bb7ac3eb-ce1b-47ce-b2db-10af73dd4bb1
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> f3d3d654-41ae-487d-9c30-aa37f1be3298
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<RenderMeshVisual/197ef603-b30d-4b80-4193-d801bdbec866>
+  PrefabRemaps:
+    []
+  Name: Mesh kitchenFridgeSmall
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> a9289ebb-4663-449c-a523-91b74662f5a2
+  Mesh: !<reference> 201b8d74-c860-4206-bd78-74980ff9dcf7
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/284f6555-aef7-45f2-7c71-fbd621066474>
+  PrefabRemaps:
+    []
+  Name: kitchenFridgeSmall(Clone)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> d10d87c9-bb7e-4194-75b4-34ef7414a48b
+  Components:
+    - !<own> 197ef603-b30d-4b80-4193-d801bdbec866
+    - !<own> 384dc7e0-f33f-4481-75b9-cfcad7b1549b
+- !<RenderMeshVisual/384dc7e0-f33f-4481-75b9-cfcad7b1549b>
+  PrefabRemaps:
+    []
+  Name: Mesh kitchenFridgeSmall
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> b370836f-d364-441c-941f-005bdd09db0f
+  Mesh: !<reference> 740745de-5223-45f6-8737-188d75f73851
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/506477d4-a644-4f45-7b34-30cdd93e9868>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 284f6555-aef7-45f2-7c71-fbd621066474
+  Components:
+    []
+- !<SceneObject/5d2109ce-304d-4466-6a76-2c8c7e19bb87>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 506477d4-a644-4f45-7b34-30cdd93e9868
+  Components:
+    []
+- !<RenderMeshVisual/5ffe1fd9-328c-4034-64f8-dace7e4a8c14>
+  PrefabRemaps:
+    []
+  Name: Mesh doorFridge
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> a2cf1161-87e9-4dcb-bbce-8b4f459a78b5
+  Mesh: !<reference> 16f00c5f-e996-4d94-b277-b03f0018c63e
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/8c5708fd-77e6-487a-4f1b-abf897c6c722>
+  PrefabRemaps:
+    []
+  Name: kitchenFridgeSmall
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 5d2109ce-304d-4466-6a76-2c8c7e19bb87
+  Components:
+    []
+- !<SceneObject/d10d87c9-bb7e-4194-75b4-34ef7414a48b>
+  PrefabRemaps:
+    []
+  Name: doorFridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.026844, y: 0.086824, z: -0.025000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> f3f52a48-0776-41d7-42c1-bb7514411300
+    - !<own> 5ffe1fd9-328c-4034-64f8-dace7e4a8c14
+    - !<own> ea63163f-9439-4450-62c4-6001ed8cbb58
+- !<RenderMeshVisual/ea63163f-9439-4450-62c4-6001ed8cbb58>
+  PrefabRemaps:
+    []
+  Name: Mesh doorFridge
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 2bcfb305-cdbe-42b3-b0c8-54bf2d631bb2
+  Mesh: !<reference> 080b99e2-6bff-473b-9a08-c8905e7c1c9c
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<ObjectPrefabAssetData/f3d3d654-41ae-487d-9c30-aa37f1be3298>
+  Prototype: !<ObjectOwner/b3da2d7b-d377-4efa-98c1-b075eefd1ef5>
+    PackagePath: ""
+    objects:
+      - !<own> 8c5708fd-77e6-487a-4f1b-abf897c6c722
+- !<RenderMeshVisual/f3f52a48-0776-41d7-42c1-bb7514411300>
+  PrefabRemaps:
+    []
+  Name: Mesh doorFridge
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> a9289ebb-4663-449c-a523-91b74662f5a2
+  Mesh: !<reference> c12ed9bb-ffcd-4be9-9730-01cf794b8314
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
