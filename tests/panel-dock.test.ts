@@ -1,4 +1,4 @@
-// Owns: tests for PanelDock (where the trip panel sits: in front while you choose, docked low and to the side while a route is on).  Talks to: PanelDock, WalkCam (quaternion helpers).  Must not: touch Lens.
+// Owns: tests for PanelDock (where the trip panel sits: in front while the menu is open; when it is closed, hidden on Specs and a small preview stand-in strip docked low and to the side in the preview).  Talks to: PanelDock, WalkCam (quaternion helpers).  Must not: touch Lens.
 import { describe, expect, it } from "vitest";
 import { DockInput, PanelDock } from "../Assets/Scripts/core/PanelDock";
 import { Q, V3, qAxisAngle, qMul, qRotate, yawOfRotation } from "../Assets/Scripts/core/WalkCam";
@@ -7,7 +7,7 @@ const UP: V3 = { x: 0, y: 1, z: 0 };
 const yawQ = (deg: number): Q => qAxisAngle(UP, deg);
 const pitched = (yawDeg: number, pitchDeg: number): Q => qMul(yawQ(yawDeg), qAxisAngle({ x: 1, y: 0, z: 0 }, pitchDeg));
 const at = (x: number, y: number, z: number): V3 => ({ x, y, z });
-const input = (over: Partial<DockInput> = {}): DockInput => ({ routeOn: false, camPos: at(0, 160, 0), camRot: yawQ(0), dt: 1 / 30, ...over });
+const input = (over: Partial<DockInput> = {}): DockInput => ({ menuOpen: true, preview: true, camPos: at(0, 160, 0), camRot: yawQ(0), dt: 1 / 30, ...over });
 const near = (a: number, b: number, eps = 1e-6) => expect(Math.abs(a - b)).toBeLessThan(eps);
 const nearV = (a: V3, b: V3, eps = 1e-6) => {
   near(a.x, b.x, eps);
@@ -26,12 +26,13 @@ const inYawFrame = (p: V3, cam: V3, yawDeg: number): V3 => qRotate(yawQ(-yawDeg)
 const FRONT = at(8, -3, -56);
 const SIDE = at(12, -8, -66);
 
-describe("PanelDock: choosing (no route)", () => {
+describe("PanelDock: menu open", () => {
   it("first frame snaps in front of you, slightly right, upright, full size", () => {
     const d = new PanelDock();
     const p = d.update(input());
     nearV(p.pos, at(8, 157, -56));
     expect(p.scale).toBe(1);
+    expect(p.visible).toBe(true);
     expect(d.mode).toBe("front");
     // Turned a little toward you (it sits to the right).
     near(yawOfRotation(p.rot), -8, 1e-4);
@@ -85,12 +86,12 @@ describe("PanelDock: choosing (no route)", () => {
   });
 });
 
-describe("PanelDock: walking (route on)", () => {
+describe("PanelDock: menu closed, preview (stand-in strip)", () => {
   it("docks low and to the right at half size, out of the path ahead", () => {
     const d = new PanelDock();
     d.update(input());
-    const p = settle(d, input({ routeOn: true }));
-    expect(d.mode).toBe("side");
+    const p = settle(d, input({ menuOpen: false }));
+    expect(d.mode).toBe("dock");
     nearV(p.pos, at(160 * 0 + SIDE.x, 160 + SIDE.y, SIDE.z), 0.05);
     near(p.scale, 0.5, 1e-3);
     near(yawOfRotation(p.rot), -18, 0.05);
@@ -98,19 +99,28 @@ describe("PanelDock: walking (route on)", () => {
 
   it("follows the camera tightly, tilt included, so it stays in view when you look down at the route", () => {
     const d = new PanelDock();
-    d.update(input({ routeOn: true }));
+    d.update(input({ menuOpen: false }));
     const rot = pitched(30, -22);
     const cam = at(200, 160, -300);
-    const p = settle(d, input({ routeOn: true, camPos: cam, camRot: rot }));
+    const p = settle(d, input({ menuOpen: false, camPos: cam, camRot: rot }));
     const o = qRotate(rot, SIDE);
     nearV(p.pos, at(cam.x + o.x, cam.y + o.y, cam.z + o.z), 0.05);
   });
 
-  it("goes back in front when the route ends (arrived or stopped)", () => {
+  it("keeps up while walking: one frame closes most of the gap (in front it is gentler)", () => {
+    const d = new PanelDock();
+    d.update(input({ menuOpen: false }));
+    const a = d.update(input({ menuOpen: false }));
+    const b = d.update(input({ menuOpen: false, camPos: at(0, 160, -30) }));
+    expect(a.pos.z - b.pos.z).toBeGreaterThan(30 * 0.5);
+    expect(a.pos.z - b.pos.z).toBeLessThan(30);
+  });
+
+  it("goes back in front when the menu opens again"), () => {
     const d = new PanelDock();
     d.update(input());
-    settle(d, input({ routeOn: true }));
-    const p = settle(d, input({ routeOn: false }));
+    settle(d, input({ menuOpen: false }));
+    const p = settle(d, input({ menuOpen: true }));
     expect(d.mode).toBe("front");
     nearV(p.pos, at(8, 157, -56), 0.05);
     near(p.scale, 1, 1e-3);
@@ -119,7 +129,7 @@ describe("PanelDock: walking (route on)", () => {
   it("grows and shrinks smoothly, not in one jump", () => {
     const d = new PanelDock();
     d.update(input());
-    const p = d.update(input({ routeOn: true }));
+    const p = d.update(input({ menuOpen: false }));
     expect(p.scale).toBeLessThan(1);
     expect(p.scale).toBeGreaterThan(0.5);
   });
@@ -127,8 +137,36 @@ describe("PanelDock: walking (route on)", () => {
   it("a big frame gap lands exactly on target (no overshoot)", () => {
     const d = new PanelDock();
     d.update(input());
-    const p = d.update(input({ routeOn: true, dt: 5 }));
+    const p = d.update(input({ menuOpen: false, dt: 5 }));
     near(p.scale, 0.5, 1e-6);
     nearV(p.pos, at(SIDE.x, 160 + SIDE.y, SIDE.z), 1e-6);
+  });
+});
+
+describe("PanelDock: menu closed on Specs", () => {
+  it("hides the panel completely", () => {
+    const d = new PanelDock();
+    d.update(input({ preview: false }));
+    const p = d.update(input({ preview: false, menuOpen: false }));
+    expect(p.visible).toBe(false);
+    expect(d.mode).toBe("hidden");
+  });
+
+  it('"menu" brings it back right in front of where you look now, with no fly-in from the old spot', () => {
+    const d = new PanelDock();
+    d.update(input({ preview: false }));
+    d.update(input({ preview: false, menuOpen: false }));
+    const cam = at(500, 160, -900);
+    const p = d.update(input({ preview: false, camPos: cam, camRot: yawQ(120) }));
+    expect(p.visible).toBe(true);
+    expect(p.scale).toBe(1);
+    nearV(inYawFrame(p.pos, cam, 120), FRONT, 1e-6);
+    near(yawOfRotation(p.rot), 112, 1e-4);
+  });
+
+  it("stays visible in the preview when the menu is closed (the strip)", () => {
+    const d = new PanelDock();
+    d.update(input());
+    expect(d.update(input({ menuOpen: false })).visible).toBe(true);
   });
 });

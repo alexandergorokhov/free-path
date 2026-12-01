@@ -107,13 +107,22 @@ describe("IntentRouter: commands", () => {
     ["be quiet", "mute"],
     ["quiet please", "mute"],
     ["please mute", "mute"],
+    ["menu", "menu"],
+    ["Menu please", "menu"],
+    ["show menu", "menu"],
+    ["show the menu", "menu"],
+    ["open the menu", "menu"],
+    ["Pip, menu", "menu"],
+    ["hide menu", "hideMenu"],
+    ["close the menu", "hideMenu"],
+    ["hide the menu please", "hideMenu"],
   ])("%s → %s", (text, command) => {
     expect(typed(new IntentRouter(), text)).toEqual({ kind: "command", command });
   });
 
   it("a command word inside a longer sentence is not a command", () => {
     expect(typed(new IntentRouter(), "stop by the shop on the way home later").kind).toBe("chat");
-    for (const text of ["I said stop", "do it again", "repeat after me", "mute the video", "I will not be quiet"]) {
+    for (const text of ["I said stop", "do it again", "repeat after me", "mute the video", "I will not be quiet", "what is on the menu at the cafe", "show me the menu of the bakery"]) {
       expect(typed(new IntentRouter(), text).kind).toBe("chat");
     }
   });
