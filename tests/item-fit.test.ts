@@ -58,6 +58,15 @@ describe("fitItem", () => {
     near(f.scale.x / f.scale.y, 1 / 3);
   });
 
+  it("finds the largest side along x or z too, with offset bounds and import scale", () => {
+    const fx = fitItem({ x: -3, y: -1, z: 1 }, { x: 5, y: 1, z: 2 }, { x: 2, y: 1, z: 1 }, ID, 8);
+    near(8 * fx.scale.x, 8);
+    const fz = fitItem({ x: 0, y: 0, z: -2 }, { x: 1, y: 1, z: 6 }, { x: 1, y: 1, z: 2 }, ID, 8);
+    near(8 * fz.scale.z, 8);
+    const fy = fitItem({ x: 0, y: -4, z: 0 }, { x: 1, y: 2, z: 1 }, { x: 1, y: 2, z: 1 }, ID, 6);
+    near(6 * fy.scale.y, 6);
+  });
+
   it("leaves an empty or flat-zero model alone", () => {
     const f = fitItem({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, root, ID, 10);
     expect(f.scale).toEqual(root);
