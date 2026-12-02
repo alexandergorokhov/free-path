@@ -1,8 +1,9 @@
-// Owns: whether the trip menu is up: open while you choose, gone once a destination is picked (the floor route guides you), back on "menu", away again on "hide menu", back by itself on arrival or stop.  Talks to: nothing (TripController reports events, TripPanelDock reads `open`).  Must not: touch Lens types or globals, route, or place the panel.
+// Owns: whether the trip menu is up: open while you set up (scan, mode, place), gone once a destination is picked (the floor route guides you), back on "menu", away again on "hide menu", back by itself on stop or a rescan; arriving leaves it as it is (Pip tells you; say "menu" for the next place).  Talks to: nothing (TripController reports events, TripPanelDock reads `open`).  Must not: touch Lens types or globals, route, or place the panel.
 
 export class MenuState {
   private _open = true;
-  private routeOn = false;
+  /** Setting up (after a scan or stop): the menu is the only thing to look at, so it cannot be hidden. */
+  private settingUp = true;
 
   get open(): boolean {
     return this._open;
@@ -10,19 +11,22 @@ export class MenuState {
 
   /** A route to a new destination has started. */
   routeStarted(): void {
-    this.routeOn = true;
+    this.settingUp = false;
     this._open = false;
   }
 
-  /** You arrived or said stop: time to pick the next place. */
+  /** You said stop, rescanned, or no route was found: time to set up again. */
   routeEnded(): void {
-    this.routeOn = false;
+    this.settingUp = true;
     this._open = true;
   }
+
+  /** You arrived: the menu stays as it is. */
+  arrived(): void {}
 
   /** A spoken (or typed) menu command. */
   command(c: "menu" | "hideMenu"): void {
     if (c === "menu") this._open = true;
-    else if (this.routeOn) this._open = false;
+    else if (!this.settingUp) this._open = false;
   }
 }

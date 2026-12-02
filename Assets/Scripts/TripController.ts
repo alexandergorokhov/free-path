@@ -761,7 +761,7 @@ export class TripController extends BaseScriptComponent {
         this.playChime()
         if (!this._guideOn) this.speak(lineCue("pip_here"))
         panel.setStatus(`You've arrived: ${dest.label ?? dest.id}`)
-        this.menu.routeEnded()
+        this.menu.arrived()
         print(`[Trip] arrived at ${dest.id}`)
       }
       panel.setTrip("Arrived", `${dest.label ?? dest.id} is within 3 m`, "", this.liftLabel(), "")
