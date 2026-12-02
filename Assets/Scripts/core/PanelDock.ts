@@ -7,9 +7,9 @@ const UP: V3 = { x: 0, y: 1, z: 0 };
 export const FRONT_OFFSET: V3 = { x: 8, y: -3, z: -56 };
 const FRONT_TURN_DEG = -8;
 /** Preview strip while the menu is closed: camera space (cm), turn (deg) and scale. */
-export const SIDE_OFFSET: V3 = { x: 12, y: -8, z: -66 };
+export const SIDE_OFFSET: V3 = { x: 14, y: -11, z: -66 };
 const SIDE_TURN_DEG = -18;
-const SIDE_SCALE = 0.5;
+const SIDE_SCALE = 0.4;
 /** Front panel re-centres when you turn more than this (deg) or walk more than this (cm) from where it was placed. */
 const DEAD_ZONE_DEG = 25;
 const MOVE_CM = 100;
