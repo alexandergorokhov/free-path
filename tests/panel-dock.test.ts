@@ -24,7 +24,7 @@ const settle = (d: PanelDock, i: DockInput, secs = 3) => {
 const inYawFrame = (p: V3, cam: V3, yawDeg: number): V3 => qRotate(yawQ(-yawDeg), { x: p.x - cam.x, y: p.y - cam.y, z: p.z - cam.z });
 
 const FRONT = at(8, -3, -56);
-const SIDE = at(12, -8, -66);
+const SIDE = at(14, -11, -66);
 
 describe("PanelDock: menu open", () => {
   it("first frame snaps in front of you, slightly right, upright, full size", () => {
@@ -87,13 +87,13 @@ describe("PanelDock: menu open", () => {
 });
 
 describe("PanelDock: menu closed, preview (stand-in strip)", () => {
-  it("docks low and to the right at half size, out of the path ahead", () => {
+  it("docks low and to the right at 0.4 size, out of the path ahead (and clear of Pip's caption)", () => {
     const d = new PanelDock();
     d.update(input());
     const p = settle(d, input({ menuOpen: false }));
     expect(d.mode).toBe("dock");
     nearV(p.pos, at(160 * 0 + SIDE.x, 160 + SIDE.y, SIDE.z), 0.05);
-    near(p.scale, 0.5, 1e-3);
+    near(p.scale, 0.4, 1e-3);
     near(yawOfRotation(p.rot), -18, 0.05);
   });
 
@@ -131,14 +131,14 @@ describe("PanelDock: menu closed, preview (stand-in strip)", () => {
     d.update(input());
     const p = d.update(input({ menuOpen: false }));
     expect(p.scale).toBeLessThan(1);
-    expect(p.scale).toBeGreaterThan(0.5);
+    expect(p.scale).toBeGreaterThan(0.4);
   });
 
   it("a big frame gap lands exactly on target (no overshoot)", () => {
     const d = new PanelDock();
     d.update(input());
     const p = d.update(input({ menuOpen: false, dt: 5 }));
-    near(p.scale, 0.5, 1e-6);
+    near(p.scale, 0.4, 1e-6);
     nearV(p.pos, at(SIDE.x, 160 + SIDE.y, SIDE.z), 1e-6);
   });
 });
