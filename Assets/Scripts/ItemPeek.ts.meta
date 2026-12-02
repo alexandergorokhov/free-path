@@ -50,4 +50,4 @@
   InputLines:
     - '// @input SceneObject camera {"hint":"Camera (your head)"}'
     - "// @input Asset.ObjectPrefab[] itemPrefabs {\"hint\":\"Item models; each prefab's name is the venue model key (mug, umbrella, …)\"}"
-    - '// @input float itemSizeCm = 18 {"hint":"Largest side of an item peek, in cm (models come in at very different sizes)"}'
+    - '// @input float itemSizeCm = 10 {"hint":"Largest side of an item peek, in cm (models come in at very different sizes)"}'

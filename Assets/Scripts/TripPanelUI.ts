@@ -73,6 +73,8 @@ export class TripPanelUI extends BaseScriptComponent {
   /** Shows or hides the "Take me there" button under the typed box. */
   setOffer(on: boolean): void {
     this.takeBtn.enabled = on
+    // Inner column first (else the button lands on top of the typed box), then the panel.
+    this.askFlex.refreshChildren()
     this.contentFlex.refreshChildren()
   }
   private _onFakeObstacle = new Event<void>()
@@ -87,6 +89,7 @@ export class TripPanelUI extends BaseScriptComponent {
     this.guideLabel.text = text
   }
   private askCol!: SceneObject
+  private askFlex!: FlexLayout
   private typedBox!: TextInputField
   private voiceNote!: Text
 
@@ -296,6 +299,7 @@ export class TripPanelUI extends BaseScriptComponent {
     this.askCol = global.scene.createSceneObject("AskBox")
     this.askCol.setParent(content)
     const askFlex = this.askCol.createComponent(FlexLayout.getTypeName()) as FlexLayout
+    this.askFlex = askFlex
     askFlex.direction = FlexDirection.Column
     askFlex.alignItems = FlexAlign.Center
     askFlex.rowGap = 0.6

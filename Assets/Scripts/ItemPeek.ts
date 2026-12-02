@@ -14,7 +14,7 @@ export class ItemPeek extends BaseScriptComponent {
   itemPrefabs: ObjectPrefab[]
   @input
   @hint("Largest side of an item peek, in cm (models come in at very different sizes)")
-  itemSizeCm: number = 18
+  itemSizeCm: number = 10
 
   private shown: SceneObject | null = null
   private chip: Text | null = null
@@ -29,6 +29,15 @@ export class ItemPeek extends BaseScriptComponent {
   get chipText(): string {
     return this._chipText
   }
+  /** Read by LEAF: the shown model's largest side now (cm), 0 when none. */
+  get modelSizeCm(): number {
+    if (!this.shown) return 0
+    const b = this.localBoundsOf(this.shown)
+    if (b === null) return 0
+    const s = b.max.sub(b.min)
+    const k = this.shown.getTransform().getWorldScale()
+    return Math.max(s.x * k.x, s.y * k.y, s.z * k.z)
+  }
   get hasModel(): boolean {
     return this.shown !== null
   }
@@ -36,9 +45,9 @@ export class ItemPeek extends BaseScriptComponent {
   onAwake(): void {
     const so = global.scene.createSceneObject("DealChip")
     so.setParent(this.sceneObject)
-    so.getTransform().setLocalPosition(new vec3(0, -9, 0))
+    so.getTransform().setLocalPosition(new vec3(0, -6.5, 0))
     const t = so.createComponent("Component.Text") as Text
-    t.size = 34
+    t.size = 22
     t.horizontalAlignment = HorizontalAlignment.Center
     t.textFill.color = new vec4(1, 0.8, 0.35, 1)
     glassText(t, 1)
@@ -54,7 +63,8 @@ export class ItemPeek extends BaseScriptComponent {
     const fwd = cam.getWorldRotation().multiplyVec3(new vec3(0, 0, -1))
     const flat = new vec3(fwd.x, 0, fwd.z).normalize()
     const right = new vec3(-flat.z, 0, flat.x)
-    const at = cam.getWorldPosition().add(flat.uniformScale(45)).add(right.uniformScale(-10)).add(new vec3(0, -9, 0))
+    // In front of the open menu, over its lower part (the Specs view is only about 34° wide: there is no room beside it).
+    const at = cam.getWorldPosition().add(flat.uniformScale(45)).add(right.uniformScale(-5)).add(new vec3(0, -2, 0))
     this.sceneObject.getTransform().setWorldPosition(at)
     this.sceneObject.getTransform().setWorldRotation(quat.lookAt(flat.uniformScale(-1), vec3.up()))
     if (modelKey) {
@@ -76,16 +86,35 @@ export class ItemPeek extends BaseScriptComponent {
     this.hideAt = getTime() + SHOW_S
   }
 
-  /** Scales the item so its largest side is itemSizeCm and centres it on the peek point. */
+  /**
+   * Scales the item so its largest side is itemSizeCm and centres it on the peek point. Measured in the model's own
+   * space (its local transforms chained): world transforms of a just-made or just-scaled child read back stale here,
+   * so a fit from world bounds came out far too big or too small. Keeps the prefab root's import scale (GLB roots
+   * come in at x100) and multiplies it.
+   */
   private fitSize(obj: SceneObject): void {
     const t = obj.getTransform()
-    t.setLocalScale(vec3.one())
+    const b = this.localBoundsOf(obj)
+    if (b === null) return
+    const size = b.max.sub(b.min)
+    const rootScale = t.getWorldScale()
+    const biggest = Math.max(size.x * rootScale.x, size.y * rootScale.y, size.z * rootScale.z)
+    if (!isFinite(biggest) || biggest <= 0) return
+    const scale = rootScale.uniformScale(this.itemSizeCm / biggest)
+    t.setWorldScale(scale)
+    // Put the box centre on the peek point: root = here - rotation * (centre * scale).
+    const c = b.min.add(b.max).uniformScale(0.5)
+    const off = t.getWorldRotation().multiplyVec3(new vec3(c.x * scale.x, c.y * scale.y, c.z * scale.z))
+    t.setWorldPosition(this.sceneObject.getTransform().getWorldPosition().sub(off))
+  }
+
+  /** Bounds of every mesh under obj, in obj's own space (its local transforms chained, the root's own left out). */
+  private localBoundsOf(obj: SceneObject): {min: vec3; max: vec3} | null {
     let min = new vec3(Infinity, Infinity, Infinity)
     let max = new vec3(-Infinity, -Infinity, -Infinity)
-    const visit = (so: SceneObject) => {
+    const visit = (so: SceneObject, m: mat4) => {
       const v = so.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
       if (v && v.mesh) {
-        const m = so.getTransform().getWorldTransform()
         const a = v.mesh.aabbMin
         const b = v.mesh.aabbMax
         for (const x of [a.x, b.x]) for (const y of [a.y, b.y]) for (const z of [a.z, b.z]) {
@@ -94,18 +123,14 @@ export class ItemPeek extends BaseScriptComponent {
           max = vec3.max(max, p)
         }
       }
-      for (let i = 0; i < so.getChildrenCount(); i++) visit(so.getChild(i))
+      for (let i = 0; i < so.getChildrenCount(); i++) {
+        const c = so.getChild(i)
+        const ct = c.getTransform()
+        visit(c, m.mult(mat4.compose(ct.getLocalPosition(), ct.getLocalRotation(), ct.getLocalScale())))
+      }
     }
-    visit(obj)
-    const size = max.sub(min)
-    const biggest = Math.max(size.x, size.y, size.z)
-    if (!isFinite(biggest) || biggest <= 0) return
-    const k = this.itemSizeCm / biggest
-    t.setLocalScale(vec3.one().uniformScale(k))
-    // Move it so the box centre sits on the peek point.
-    const centre = min.add(max).uniformScale(0.5)
-    const here = this.sceneObject.getTransform().getWorldPosition()
-    t.setWorldPosition(t.getWorldPosition().add(here.sub(centre).uniformScale(k)))
+    visit(obj, mat4.identity())
+    return isFinite(min.x) ? {min, max} : null
   }
 
   clear(): void {

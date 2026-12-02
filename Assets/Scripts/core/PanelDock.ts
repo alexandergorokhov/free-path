@@ -4,7 +4,7 @@ import { Q, V3, easeToward, qAxisAngle, qMul, qRotate, yawOfRotation } from "./W
 const UP: V3 = { x: 0, y: 1, z: 0 };
 
 /** Panel in front while the menu is open: camera-yaw space (cm, -z ahead), turned toward you (deg). */
-export const FRONT_OFFSET: V3 = { x: 8, y: -3, z: -56 };
+export const FRONT_OFFSET: V3 = { x: -1, y: -2, z: -72 };
 const FRONT_TURN_DEG = -8;
 /** Preview strip while the menu is closed: camera space (cm), turn (deg) and scale. */
 export const SIDE_OFFSET: V3 = { x: 14, y: -11, z: -66 };

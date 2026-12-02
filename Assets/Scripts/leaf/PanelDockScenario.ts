@@ -1,4 +1,4 @@
-// Owns: LEAF check that the menu gets out of the way: in front while choosing; once a destination is picked it shrinks to the preview stand-in strip low and to the right (still there mid-walk); Menu (= saying "menu") brings the full menu back in front, Hide menu puts it away; back in front on arrival.  Talks to: the scene through SIK interactables; TripController, TripPanelDock, TripPanelUI (read only), the camera.  Must not: call TripController or TripPanelDock methods.
+// Owns: LEAF check that the menu gets out of the way: in front while choosing; once a destination is picked it shrinks to the preview stand-in strip low and to the right (still there mid-walk); Menu (= saying "menu") brings the full menu back in front, Hide menu puts it away; stays away on arrival (Pip says you are there).  Talks to: the scene through SIK interactables; TripController, TripPanelDock, TripPanelUI (read only), the camera.  Must not: call TripController or TripPanelDock methods.
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
