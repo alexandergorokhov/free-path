@@ -73,7 +73,7 @@ Rules that still apply: TDD for any logic (in `core/`, tested); preview-only sta
 
 ## Order
 1. D3 bug (small, TDD)
-2. A1-A4 mall (A1, A2 and A4 done Dec 1: `MallLayout`, `MallMesh`, `MallViewState`, `MallView`, LEAF `mall-view`; A3 props done Dec 2: they show after the scale fix). Dec 2 look pass: square, see-through glass panels and captions (`GlassStyle`, LEAF `glass-look`); the menu stays away on arrival. Dec 2 round 2 (two fresh reviews applied): frosted tint that shows on the additive display; shop sign bands coloured by store type and walls shaded; docked strip smaller, keeps its status line; open menu centred at 72 cm (it overflowed the Specs view); item peek fitted by core `ItemFit` (was 3-5x off) and spinning in place over the place buttons; sign centred; LEAF `ask-look`; 15 of 15 LEAF pass
+2. A1-A4 mall (A1, A2 and A4 done Dec 1: `MallLayout`, `MallMesh`, `MallViewState`, `MallView`, LEAF `mall-view`; A3 props done Dec 2: they show after the scale fix). Dec 2 look pass: square, see-through glass panels and captions (`GlassStyle`, LEAF `glass-look`); the menu stays away on arrival. Dec 2 round 2 (two fresh reviews applied): frosted tint that shows on the additive display; shop sign bands coloured by store type and walls shaded; docked strip smaller, keeps its status line; open menu centred at 72 cm (it overflowed the Specs view); item peek fitted by core `ItemFit` (was 3-5x off) and spinning in place over the place buttons; LEAF `ask-look`; 15 of 15 LEAF pass
 3. B1/B2 full screen
 4. E pacing
 5. Record
