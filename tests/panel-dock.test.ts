@@ -23,14 +23,14 @@ const settle = (d: PanelDock, i: DockInput, secs = 3) => {
 /** Panel position in the camera's yaw-only frame (x right, y up, -z ahead). */
 const inYawFrame = (p: V3, cam: V3, yawDeg: number): V3 => qRotate(yawQ(-yawDeg), { x: p.x - cam.x, y: p.y - cam.y, z: p.z - cam.z });
 
-const FRONT = at(4, -2, -72);
+const FRONT = at(-1, -2, -72);
 const SIDE = at(14, -11, -66);
 
 describe("PanelDock: menu open", () => {
-  it("first frame snaps in front of you at reading distance (72 cm, the distance its text is sized for), slightly right, upright, full size", () => {
+  it("first frame snaps in front of you at reading distance (72 cm, the distance its text is sized for), centred in the narrow Specs view, upright, full size", () => {
     const d = new PanelDock();
     const p = d.update(input());
-    nearV(p.pos, at(4, 158, -72));
+    nearV(p.pos, at(-1, 158, -72));
     expect(p.scale).toBe(1);
     expect(p.visible).toBe(true);
     expect(d.mode).toBe("front");
@@ -41,7 +41,7 @@ describe("PanelDock: menu open", () => {
   it("uses your heading only: looking down does not drop the panel to the floor", () => {
     const d = new PanelDock();
     const p = d.update(input({ camRot: pitched(0, -40) }));
-    nearV(p.pos, at(4, 158, -72));
+    nearV(p.pos, at(-1, 158, -72));
   });
 
   it("stays put while you look around a little (lazy follow)", () => {
@@ -122,7 +122,7 @@ describe("PanelDock: menu closed, preview (stand-in strip)", () => {
     settle(d, input({ menuOpen: false }));
     const p = settle(d, input({ menuOpen: true }));
     expect(d.mode).toBe("front");
-    nearV(p.pos, at(4, 158, -72), 0.05);
+    nearV(p.pos, at(-1, 158, -72), 0.05);
     near(p.scale, 1, 1e-3);
   });
 
