@@ -1,5 +1,6 @@
-// Owns: the item peek: a small 3D model of the item a store answer is about, floating in front of you and slowly turning, plus its deal chip ("Sponsored" when paid).  Talks to: item ObjectPrefabs (asset name = venue model key), the camera.  Must not: pick the item or the deal (core StoreQuery does).
+// Owns: the item peek: a small 3D model of the item a store answer is about, floating in front of you and slowly turning, plus its deal chip ("Sponsored" when paid), in front of the open menu's left side.  Talks to: core/ItemFit (size and centring), item ObjectPrefabs (asset name = venue model key), the camera.  Must not: pick the item or the deal (core StoreQuery does), or do fit maths.
 import {glassText} from "./GlassStyle"
+import {fitItem} from "./core/ItemFit"
 
 const SHOW_S = 12
 const SPIN_DEG_S = 40
@@ -17,6 +18,8 @@ export class ItemPeek extends BaseScriptComponent {
   itemSizeCm: number = 10
 
   private shown: SceneObject | null = null
+  /** The model hangs under this pivot, centred on it; the pivot spins, so the model turns in place. */
+  private spin: SceneObject | null = null
   private chip: Text | null = null
   private hideAt = 0
   private _model = ""
@@ -35,7 +38,7 @@ export class ItemPeek extends BaseScriptComponent {
     const b = this.localBoundsOf(this.shown)
     if (b === null) return 0
     const s = b.max.sub(b.min)
-    const k = this.shown.getTransform().getWorldScale()
+    const k = this.shown.getTransform().getLocalScale()
     return Math.max(s.x * k.x, s.y * k.y, s.z * k.z)
   }
   get hasModel(): boolean {
@@ -53,6 +56,8 @@ export class ItemPeek extends BaseScriptComponent {
     glassText(t, 1)
     this.chip = t
     so.enabled = false
+    this.spin = global.scene.createSceneObject("Spin")
+    this.spin.setParent(this.sceneObject)
     this.createEvent("UpdateEvent").bind(() => this.tick())
   }
 
@@ -63,14 +68,16 @@ export class ItemPeek extends BaseScriptComponent {
     const fwd = cam.getWorldRotation().multiplyVec3(new vec3(0, 0, -1))
     const flat = new vec3(fwd.x, 0, fwd.z).normalize()
     const right = new vec3(-flat.z, 0, flat.x)
-    // In front of the open menu, over its lower part (the Specs view is only about 34° wide: there is no room beside it).
-    const at = cam.getWorldPosition().add(flat.uniformScale(45)).add(right.uniformScale(-5)).add(new vec3(0, -2, 0))
+    // In front of the open menu's left side, over the place buttons, clear of the answer above and "Take me there"
+    // below (the Specs view is only about 34° wide: there is no room beside the menu).
+    const at = cam.getWorldPosition().add(flat.uniformScale(45)).add(right.uniformScale(-6)).add(new vec3(0, -1.5, 0))
     this.sceneObject.getTransform().setWorldPosition(at)
     this.sceneObject.getTransform().setWorldRotation(quat.lookAt(flat.uniformScale(-1), vec3.up()))
     if (modelKey) {
       const prefab = (this.itemPrefabs ?? []).find((p) => p && p.name === modelKey)
       if (prefab) {
-        const obj = prefab.instantiate(this.sceneObject)
+        this.spin!.getTransform().setLocalRotation(quat.quatIdentity())
+        const obj = prefab.instantiate(this.spin!)
         this.fitSize(obj)
         this.shown = obj
         this._model = modelKey
@@ -87,25 +94,17 @@ export class ItemPeek extends BaseScriptComponent {
   }
 
   /**
-   * Scales the item so its largest side is itemSizeCm and centres it on the peek point. Measured in the model's own
-   * space (its local transforms chained): world transforms of a just-made or just-scaled child read back stale here,
-   * so a fit from world bounds came out far too big or too small. Keeps the prefab root's import scale (GLB roots
-   * come in at x100) and multiplies it.
+   * Sizes the item and centres it on the spin pivot (core/ItemFit), all in local space: world transforms of a
+   * just-made child read back stale here, so a fit from world bounds came out far too big or too small.
    */
   private fitSize(obj: SceneObject): void {
     const t = obj.getTransform()
     const b = this.localBoundsOf(obj)
     if (b === null) return
-    const size = b.max.sub(b.min)
-    const rootScale = t.getWorldScale()
-    const biggest = Math.max(size.x * rootScale.x, size.y * rootScale.y, size.z * rootScale.z)
-    if (!isFinite(biggest) || biggest <= 0) return
-    const scale = rootScale.uniformScale(this.itemSizeCm / biggest)
-    t.setWorldScale(scale)
-    // Put the box centre on the peek point: root = here - rotation * (centre * scale).
-    const c = b.min.add(b.max).uniformScale(0.5)
-    const off = t.getWorldRotation().multiplyVec3(new vec3(c.x * scale.x, c.y * scale.y, c.z * scale.z))
-    t.setWorldPosition(this.sceneObject.getTransform().getWorldPosition().sub(off))
+    const r = t.getLocalRotation()
+    const f = fitItem(b.min, b.max, t.getLocalScale(), {w: r.w, x: r.x, y: r.y, z: r.z}, this.itemSizeCm)
+    t.setLocalScale(new vec3(f.scale.x, f.scale.y, f.scale.z))
+    t.setLocalPosition(new vec3(f.pos.x, f.pos.y, f.pos.z))
   }
 
   /** Bounds of every mesh under obj, in obj's own space (its local transforms chained, the root's own left out). */
@@ -142,8 +141,8 @@ export class ItemPeek extends BaseScriptComponent {
   }
 
   private tick(): void {
-    if (this.shown) {
-      const t = this.shown.getTransform()
+    if (this.shown && this.spin) {
+      const t = this.spin.getTransform()
       t.setLocalRotation(t.getLocalRotation().multiply(quat.angleAxis((SPIN_DEG_S * getDeltaTime() * Math.PI) / 180, vec3.up())))
     }
     if ((this.shown || this._chipText) && getTime() > this.hideAt) this.clear()

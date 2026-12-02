@@ -1,4 +1,4 @@
-// Owns: LEAF check of how the store-question beat looks: the open menu (with the "Take me there" offer) fits inside the view, the offer button sits below the typed box (not on it), and the item model is shown at about its set size.  Talks to: the scene through SIK interactables and the UI Kit text field (text set as if typed); ItemPeek, BackPlate (read only), the camera.  Must not: call TripController methods or change any placement.
+// Owns: LEAF check of how the store-question beat looks: the open menu (with the "Take me there" offer) fits inside the preview camera view, the offer button sits below the typed box (not on it), and the item model is shown at about its set size.  Talks to: the scene through SIK interactables and the UI Kit text field (text set as if typed); ItemPeek, BackPlate (read only), the camera.  Must not: call TripController methods or change any placement.
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
@@ -41,7 +41,7 @@ export class AskLookScenario extends Scenario {
     // Let the panel settle after the offer button appears.
     await sleep(1200)
 
-    // The item is shown at about its set size (spinning, so its box varies a little), not 100x off.
+    // The item is shown at about its set size, not 100x off (the fit maths itself is unit-tested in core/ItemFit).
     const size = peek.modelSizeCm
     print(`[AskLook] item ${peek.model} ${size.toFixed(1)} cm`)
     expect(size > 8 && size < 20).toBe(true)
