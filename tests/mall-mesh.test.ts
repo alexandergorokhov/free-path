@@ -274,4 +274,17 @@ describe("mallMesh: the demo mall", () => {
   it("is the same every time", () => {
     expect(mallMesh(mallLayout(map, 1))).toEqual(f1);
   });
+
+  it("tags every storefront, lift and desk face with its box (so each shop can get its own colour), and nothing else", () => {
+    const lay = mallLayout(map, 1);
+    const ids = new Set(lay.boxes.map((b) => b.id));
+    const boxTones = new Set(["wall", "roof", "fascia", "lift", "desk"]);
+    for (const f of f1.faces) {
+      if (boxTones.has(f.tone)) expect(ids.has(f.boxId ?? "")).toBe(true);
+      else expect(f.boxId).toBeUndefined();
+    }
+    for (const b of lay.boxes) expect(f1.faces.some((f) => f.boxId === b.id)).toBe(true);
+    const fascia = f1.faces.filter((f) => f.tone === "fascia");
+    expect(new Set(fascia.map((f) => f.boxId)).size).toBe(fascia.length);
+  });
 });
