@@ -1,4 +1,6 @@
 // Owns: the item peek: a small 3D model of the item a store answer is about, floating in front of you and slowly turning, plus its deal chip ("Sponsored" when paid).  Talks to: item ObjectPrefabs (asset name = venue model key), the camera.  Must not: pick the item or the deal (core StoreQuery does).
+import {glassText} from "./GlassStyle"
+
 const SHOW_S = 12
 const SPIN_DEG_S = 40
 
@@ -39,6 +41,7 @@ export class ItemPeek extends BaseScriptComponent {
     t.size = 34
     t.horizontalAlignment = HorizontalAlignment.Center
     t.textFill.color = new vec4(1, 0.8, 0.35, 1)
+    glassText(t, 1)
     this.chip = t
     so.enabled = false
     this.createEvent("UpdateEvent").bind(() => this.tick())

@@ -1,13 +1,17 @@
-// Owns: drawing the companion dog (Pip): place it on the floor at the pacer's pose, turn it (travel direction or toward you), play one Shiba clip at a time, a caption bubble above it.  Talks to: core CompanionPacer pose + CompanionAnim (read), PlanFrame, the model's AnimationPlayer, the camera.  Must not: decide where the dog goes, what it says, or which anim (core does).
+// Owns: drawing the companion dog (Pip): place it on the floor at the pacer's pose, turn it (travel direction or toward you), play one Shiba clip at a time, a caption bubble above it (square glass box, GlassStyle).  Talks to: core CompanionPacer pose + CompanionAnim (read), PlanFrame, the model's AnimationPlayer, the camera.  Must not: decide where the dog goes, what it says, or which anim (core does).
 import {CompanionPose} from "./core/CompanionPacer"
 import {ChatState, LogicalAnim, SHIBA_CLIPS, chooseAnim} from "./core/CompanionAnim"
 import {PlanFrame} from "./core/PlanFrame"
+import {glassText} from "./GlassStyle"
 
 /** Position smoothing (per second) so the dog glides instead of snapping each frame. */
 const FOLLOW_RATE = 8
 const TURN_RATE = 6
 /** Longest one-shot clip we use (Jump_ToIdle is about 1.33 s). */
 const ONE_SHOT_S = 1.4
+/** The caption reads like the panel text at this distance (cm) at scale 1; it grows beyond it, up to the max scale. */
+const CAPTION_READ_CM = 65
+const CAPTION_MAX_SCALE = 7
 
 @component
 export class CompanionView extends BaseScriptComponent {
@@ -63,14 +67,15 @@ export class CompanionView extends BaseScriptComponent {
   private makeCaption(): Text {
     const so = global.scene.createSceneObject("Caption")
     so.setParent(this.sceneObject)
-    so.getTransform().setLocalPosition(new vec3(0, 55, 0))
+    so.getTransform().setLocalPosition(new vec3(0, 60, 0))
     const t = so.createComponent("Component.Text") as Text
     t.size = 36
     t.horizontalAlignment = HorizontalAlignment.Center
     t.verticalAlignment = VerticalAlignment.Bottom
     t.horizontalOverflow = HorizontalOverflow.Wrap
-    t.layoutRect = Rect.create(-18, 18, -6, 6)
-    t.textFill.color = new vec4(1, 0.85, 0.55, 1)
+    t.layoutRect = Rect.create(-14, 14, 0, 10)
+    t.textFill.color = new vec4(1, 0.9, 0.65, 1)
+    glassText(t, 1.2)
     t.text = ""
     return t
   }
@@ -131,6 +136,9 @@ export class CompanionView extends BaseScriptComponent {
       const at = ct.getWorldPosition()
       const back = new vec3(cam.x - at.x, 0, cam.z - at.z)
       if (back.length > 1e-3) ct.setWorldRotation(quat.lookAt(back.normalize(), vec3.up()))
+      // Same reading size as the panel text wherever Pip is: grow with distance.
+      const k = Math.min(CAPTION_MAX_SCALE, Math.max(1, cam.distance(at) / CAPTION_READ_CM))
+      ct.setWorldScale(vec3.one().uniformScale(k))
     }
   }
 

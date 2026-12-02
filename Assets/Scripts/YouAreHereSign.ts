@@ -1,7 +1,8 @@
-// Owns: the "You are here" sign with its QR code. Preview stand-in: pinching the QR counts as the scan.  Talks to: TripController via onScan.  Must not: decide what the code means.
+// Owns: the "You are here" sign with its QR code. Preview stand-in: pinching the QR counts as the scan. Square glass look (GlassStyle).  Talks to: TripController via onScan.  Must not: decide what the code means.
 import {BackPlate} from "SpectaclesUIKit.lspkg/Scripts/BackPlate"
 import {Button} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/Button"
 import Event, {PublicApi} from "SpectaclesInteractionKit.lspkg/Utils/Event"
+import {glassButton, glassPlate} from "./GlassStyle"
 
 @component
 export class YouAreHereSign extends BaseScriptComponent {
@@ -30,6 +31,7 @@ export class YouAreHereSign extends BaseScriptComponent {
     this.sceneObject.createComponent("Component.Canvas")
     const plate = this.sceneObject.createComponent(BackPlate.getTypeName()) as BackPlate
     plate.size = new vec2(this.qrSizeCm + 8, this.qrSizeCm + 22)
+    glassPlate(plate)
 
     const top = this.qrSizeCm / 2 + 6
     this.addText("You are here", 80, new vec3(0, top, 0.6), new vec4(1, 1, 1, 1))
@@ -41,6 +43,7 @@ export class YouAreHereSign extends BaseScriptComponent {
     qr.getTransform().setLocalPosition(new vec3(0, 0, 0.6))
     const btn = qr.createComponent(Button.getTypeName()) as Button
     btn.size = new vec3(this.qrSizeCm, this.qrSizeCm, 1)
+    glassButton(btn)
     const label = global.scene.createSceneObject("QRLabel")
     label.setParent(qr)
     label.getTransform().setLocalPosition(new vec3(0, 0, 0.08))

@@ -83,6 +83,8 @@ export class MallView extends BaseScriptComponent {
     lt.text = "Mall mock-up (preview only)"
     lt.size = 28
     lt.depthTest = false
+    // Drawn last so shop furniture in front of the camera never hides it.
+    lt.renderOrder = 1000
     lt.textFill.color = new vec4(1, 0.85, 0.4, 0.9)
     lt.horizontalAlignment = HorizontalAlignment.Center
     lt.horizontalOverflow = HorizontalOverflow.Overflow
@@ -155,7 +157,8 @@ export class MallView extends BaseScriptComponent {
     const base = new vec3((box.min.x + box.max.x) / 2, box.min.y, (box.min.z + box.max.z) / 2)
     const off = rot.multiplyVec3(base.uniformScale(k))
     t.setWorldRotation(rot)
-    t.setWorldScale(vec3.one().uniformScale(k))
+    // k is relative to the size measured now, which includes the prefab root's import scale (GLB roots come in at x100).
+    t.setWorldScale(t.getWorldScale().uniformScale(k))
     t.setWorldPosition(new vec3(at.x - off.x, at.y + 0.5 - off.y, at.z - off.z))
   }
 

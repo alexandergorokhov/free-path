@@ -1,4 +1,4 @@
-// Owns: the trip panel (status line, Walk / Step-free buttons, list of places, trip section: pill, next step, Ride / Demo walk / Lift out, Voice guide / Fake obstacle / Menu, typed box + voice note) built with UI Kit, and its compact form (preview stand-in strip: buttons and typed box only).  Talks to: TripController via events + setters.  Must not: route, hold trip state, or read the map.
+// Owns: the trip panel (square, semi-transparent glass look via GlassStyle; status line, Walk / Step-free buttons, list of places, trip section: pill, next step, Ride / Demo walk / Lift out, Voice guide / Fake obstacle / Menu, typed box + voice note) built with UI Kit, and its compact form (preview stand-in strip: buttons and typed box only).  Talks to: TripController via events + setters.  Must not: route, hold trip state, or read the map.
 import {BackPlate} from "SpectaclesUIKit.lspkg/Scripts/BackPlate"
 import {Button} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/Button"
 import {FlexItem} from "SpectaclesUIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexItem"
@@ -6,6 +6,7 @@ import {FlexLayout} from "SpectaclesUIKit.lspkg/Scripts/Components/Layout2D/Flex
 import {FlexAlign, FlexAlignSelf, FlexDirection, FlexJustify} from "SpectaclesUIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexTypes"
 import {TextInputField} from "SpectaclesUIKit.lspkg/Scripts/Components/TextInputField/TextInputField"
 import Event, {PublicApi} from "SpectaclesInteractionKit.lspkg/Utils/Event"
+import {glassButton, glassPlate} from "./GlassStyle"
 
 type TextRole = "Headline2" | "Subheadline" | "Button" | "Body" | "Caption"
 const TYPE_SCALE: Record<TextRole, {size: number; weight: number}> = {
@@ -47,6 +48,7 @@ export class TripPanelUI extends BaseScriptComponent {
   private modeRow!: SceneObject
   private placeCol!: SceneObject
   private placeButtons = new Map<string, SceneObject>()
+  private buttons: Button[] = []
   private tripCol!: SceneObject
   private contentFlex!: FlexLayout
   private pillText!: Text
@@ -108,13 +110,18 @@ export class TripPanelUI extends BaseScriptComponent {
     return this._onLiftOut.publicApi()
   }
 
-  /** Trip section texts. Empty ride / lift labels show a dash. */
+  /** Trip section texts. An empty ride / lift / walk label shows the button's name, dimmed (nothing to do right now). */
   setTrip(pill: string, next: string, ride: string, lift: string, walk: string): void {
     this.pillText.text = pill
     this.nextText.text = next
-    this.rideLabel.text = ride === "" ? "—" : ride
-    this.liftLabel.text = lift === "" ? "—" : lift
-    this.walkLabel.text = walk
+    this.setLabel(this.rideLabel, ride, "Ride")
+    this.setLabel(this.liftLabel, lift, "Lift out")
+    this.setLabel(this.walkLabel, walk, "Demo walk")
+  }
+
+  private setLabel(t: Text, text: string, idle: string): void {
+    t.text = text === "" ? idle : text
+    t.textFill.color = text === "" ? new vec4(1, 1, 1, 0.35) : new vec4(1, 1, 1, 1)
   }
   /** Read by LEAF. */
   get pill(): string {
@@ -178,6 +185,7 @@ export class TripPanelUI extends BaseScriptComponent {
   onAwake(): void {
     this.sceneObject.createComponent("Component.Canvas")
     const plate = this.sceneObject.createComponent(BackPlate.getTypeName()) as BackPlate
+    glassPlate(plate)
 
     const content = global.scene.createSceneObject("Content")
     content.setParent(this.sceneObject)
@@ -195,6 +203,8 @@ export class TripPanelUI extends BaseScriptComponent {
     flex.paddingRight = 2
     flex.onLayoutComplete.add((r) => {
       plate.size = new vec2(r.containerWidth, r.containerHeight)
+      // Layout can resize buttons, and UI Kit then puts its rounded corners back.
+      for (const b of this.buttons) glassButton(b)
     })
 
     this.titleText = this.addColumnText(content, "Where to?", "Headline2", 2.6)
@@ -249,9 +259,9 @@ export class TripPanelUI extends BaseScriptComponent {
     tripRowItem.overrideHeight = 3.6
     tripRowItem.overrideWidth = this.panelWidth - 4
     const third = (this.panelWidth - 4 - 2) / 3
-    this.rideLabel = this.buttonLabel(this.addButton(row, "Ride", "—", third, 3.4, () => this._onRide.invoke()))
+    this.rideLabel = this.buttonLabel(this.addButton(row, "Ride", "Ride", third, 3.4, () => this._onRide.invoke()))
     this.walkLabel = this.buttonLabel(this.addButton(row, "DemoWalk", "Demo walk", third, 3.4, () => this._onDemoWalk.invoke()))
-    this.liftLabel = this.buttonLabel(this.addButton(row, "LiftOut", "—", third, 3.4, () => this._onLiftOut.invoke()))
+    this.liftLabel = this.buttonLabel(this.addButton(row, "LiftOut", "Lift out", third, 3.4, () => this._onLiftOut.invoke()))
     const row2 = global.scene.createSceneObject("TripButtons2")
     row2.setParent(this.tripCol)
     const row2Flex = row2.createComponent(FlexLayout.getTypeName()) as FlexLayout
@@ -359,6 +369,8 @@ export class TripPanelUI extends BaseScriptComponent {
     so.setParent(parent)
     const btn = so.createComponent(Button.getTypeName()) as Button
     btn.size = new vec3(w, h, 1)
+    this.buttons.push(btn)
+    glassButton(btn)
     const labelSo = global.scene.createSceneObject("ButtonLabel")
     labelSo.setParent(so)
     labelSo.getTransform().setLocalPosition(new vec3(0, 0, BUTTON_LABEL_Z))
