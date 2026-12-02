@@ -1,4 +1,4 @@
-// Owns: the preview-only mall mock-up wiring: draws the floor you are on (plate, corridors, open storefronts, lift shafts, the desk, stair / escalator markers), a name sign over each door and the furniture inside each shop (CC0 models, fitted to size), in light colours only (Specs is an additive display: dark renders see-through), with a "Mall mock-up (preview only)" label.  Talks to: core/MallLayout, core/MallMesh, core/MallProps, core/MallViewState (all shapes, placements and decisions), prop ObjectPrefabs (asset name = model key), TripController (read only), the camera.  Must not: run on Specs (the real mall is there), do layout maths or decide when to show itself, or change the map, the route or any trip state.
+// Owns: the preview-only mall mock-up wiring: draws the floor you are on (plate, corridors, open storefronts, lift shafts, the desk, stair / escalator markers), a name sign over each door and the furniture inside each shop (CC0 models, fitted to size), each shop's sign band in its own light colour by store type, walls shaded by the way they face, in light colours only (Specs is an additive display: dark renders see-through), with a "Mall mock-up (preview only)" label.  Talks to: core/MallLayout, core/MallMesh, core/MallProps, core/MallViewState (all shapes, placements and decisions), prop ObjectPrefabs (asset name = model key), TripController (read only), the camera.  Must not: run on Specs (the real mall is there), do layout maths or decide when to show itself, or change the map, the route or any trip state.
 import {mallLayout} from "./core/MallLayout"
 import {Face, MallSign, Tone, mallMesh} from "./core/MallMesh"
 import {MallViewState} from "./core/MallViewState"
@@ -21,6 +21,25 @@ const TONES: Record<Tone, [number, number, number, number]> = {
   desk: [0.95, 0.85, 0.65, 1],
 }
 const FLAT: Tone[] = ["plate", "corridor", "stairs", "ramp", "flight"]
+/** Sign band colour per shop theme (core/MallProps.themeFor): light pastels, so each shop reads apart. */
+const THEME_FASCIA: Record<string, [number, number, number]> = {
+  books: [0.5, 0.7, 1],
+  outdoor: [0.5, 0.85, 0.6],
+  convenience: [1, 0.78, 0.4],
+  electronics: [0.68, 0.58, 1],
+  toys: [1, 0.62, 0.72],
+  cafe: [0.95, 0.62, 0.42],
+  food: [0.98, 0.72, 0.4],
+  beauty: [1, 0.68, 0.88],
+  "home and garden": [0.55, 0.88, 0.55],
+  clothing: [0.55, 0.8, 0.95],
+  shoes: [0.9, 0.72, 0.5],
+  general: [0.55, 0.72, 0.92],
+  none: [0.75, 0.8, 0.88],
+}
+/** Walls get one of three shades by which way they face (a fixed light from one side), so corners read. */
+const LIGHT = {x: 0.6, y: 0.8}
+const SHADES = [0.78, 0.88, 1]
 /** Sign text: size and object scale (world cm). */
 const SIGN_SIZE = 48
 const SIGN_SCALE = 6
@@ -44,7 +63,8 @@ export class MallView extends BaseScriptComponent {
 
   private trip: TripController | null = null
   private state = new MallViewState()
-  private visuals = new Map<Tone, RenderMeshVisual>()
+  /** One visual per colour group (tone, shop colour or wall shade), made on first use. */
+  private visuals = new Map<string, RenderMeshVisual>()
   private signRoot: SceneObject | null = null
   private label: SceneObject | null = null
   private propRoot: SceneObject | null = null
@@ -71,7 +91,6 @@ export class MallView extends BaseScriptComponent {
     t.setWorldPosition(vec3.zero())
     t.setWorldRotation(quat.quatIdentity())
     t.setWorldScale(vec3.one())
-    for (const tone of Object.keys(TONES) as Tone[]) this.visuals.set(tone, this.makeVisual(tone))
     this.signRoot = global.scene.createSceneObject("MallSigns")
     this.signRoot.setParent(this.sceneObject)
     this.propRoot = global.scene.createSceneObject("MallProps")
@@ -105,7 +124,7 @@ export class MallView extends BaseScriptComponent {
     if (a.hide) this.hide()
     if (a.build !== null) {
       const layout = mallLayout(map!, a.build)
-      this.build(trip.planFrame!, mallMesh(layout))
+      this.build(trip.planFrame!, mallMesh(layout), layout)
       this.buildProps(trip.planFrame!, layout)
     }
   }
@@ -153,10 +172,11 @@ export class MallView extends BaseScriptComponent {
     const at = frame.toWorld(p.at, 0)
     const ahead = frame.toWorld({x: p.at.x + p.facing.x, y: p.at.y + p.facing.y}, 0)
     const rot = quat.lookAt(new vec3(ahead.x - at.x, 0, ahead.z - at.z).normalize(), vec3.up())
-    // Bottom-centre of the model in its own (unrotated, unscaled) space.
-    const base = new vec3((box.min.x + box.max.x) / 2, box.min.y, (box.min.z + box.max.z) / 2)
+    // Bottom-centre of the model as instantiated (root at the origin, with its import rotation and scale).
+    const base = new vec3((box.min.x + box.max.x) / 2, box.min.y, (box.min.z + box.max.z) / 2).sub(t.getWorldPosition())
     const off = rot.multiplyVec3(base.uniformScale(k))
-    t.setWorldRotation(rot)
+    // Turn on top of the import rotation, so a model authored lying down stays upright.
+    t.setWorldRotation(rot.multiply(t.getWorldRotation()))
     // k is relative to the size measured now, which includes the prefab root's import scale (GLB roots come in at x100).
     t.setWorldScale(t.getWorldScale().uniformScale(k))
     t.setWorldPosition(new vec3(at.x - off.x, at.y + 0.5 - off.y, at.z - off.z))
@@ -183,12 +203,24 @@ export class MallView extends BaseScriptComponent {
     return isFinite(min.x) ? {min, max} : null
   }
 
-  private build(frame: PlanFrame, m: {faces: Face[]; signs: MallSign[]}): void {
-    for (const [tone, v] of this.visuals) {
+  private build(frame: PlanFrame, m: {faces: Face[]; signs: MallSign[]}, layout: MallFloor): void {
+    const venue = this.trip!.venueData
+    const theme = new Map(layout.boxes.map((b) => [b.id, themeFor(b, venue)]))
+    const groups = new Map<string, {rgba: [number, number, number, number]; flat: boolean; faces: Face[]}>()
+    for (const f of m.faces) {
       // No roofs: the shops are open-topped so the furniture shows in overhead shots (from inside they are above eye level anyway).
-      const faces = tone === "roof" ? [] : m.faces.filter((f) => f.tone === tone)
-      v.sceneObject.enabled = faces.length > 0
-      if (faces.length > 0) v.mesh = this.meshOf(frame, faces)
+      if (f.tone === "roof") continue
+      const [key, rgba] = this.colourOf(f, theme)
+      const g = groups.get(key) ?? {rgba, flat: FLAT.includes(f.tone), faces: []}
+      g.faces.push(f)
+      groups.set(key, g)
+    }
+    for (const v of this.visuals.values()) v.sceneObject.enabled = false
+    for (const [key, g] of groups) {
+      const v = this.visuals.get(key) ?? this.makeVisual(key, g.rgba, g.flat)
+      this.visuals.set(key, v)
+      v.mesh = this.meshOf(frame, g.faces)
+      v.sceneObject.enabled = true
     }
     this.clearSigns()
     for (const s of m.signs) this.addSign(frame, s)
@@ -229,16 +261,34 @@ export class MallView extends BaseScriptComponent {
     t.outlineSettings.fill.color = new vec4(0.1, 0.15, 0.25, 1)
   }
 
-  private makeVisual(tone: Tone): RenderMeshVisual {
-    const so = global.scene.createSceneObject(`Mall ${tone}`)
+  /** Colour group of a face: sign bands by shop theme, walls by the way they face, the rest by tone. */
+  private colourOf(f: Face, theme: Map<string, string>): [string, [number, number, number, number]] {
+    if (f.tone === "fascia") {
+      const t = theme.get(f.boxId ?? "") ?? "none"
+      const [r, g, b] = THEME_FASCIA[t] ?? THEME_FASCIA.none
+      return [`fascia ${t}`, [r, g, b, 1]]
+    }
+    if (f.tone === "wall") {
+      const dx = f.pts[1].x - f.pts[0].x
+      const dy = f.pts[1].y - f.pts[0].y
+      const l = Math.hypot(dx, dy) || 1
+      const lit = Math.abs((-dy / l) * LIGHT.x + (dx / l) * LIGHT.y)
+      const i = Math.min(SHADES.length - 1, Math.floor(lit * SHADES.length))
+      const [r, g, b, a] = TONES.wall
+      return [`wall ${i}`, [r * SHADES[i], g * SHADES[i], b * SHADES[i], a]]
+    }
+    return [f.tone, TONES[f.tone]]
+  }
+
+  private makeVisual(key: string, [r, g, b, al]: [number, number, number, number], flat: boolean): RenderMeshVisual {
+    const so = global.scene.createSceneObject(`Mall ${key}`)
     so.setParent(this.sceneObject)
     const v = so.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
     const m = this.material.clone()
-    const [r, g, b, al] = TONES[tone]
     m.mainPass.baseColor = new vec4(r, g, b, al)
     m.mainPass.twoSided = true
     m.mainPass.blendMode = BlendMode.Normal
-    m.mainPass.depthWrite = !FLAT.includes(tone)
+    m.mainPass.depthWrite = !flat
     v.mainMaterial = m
     so.enabled = false
     return v

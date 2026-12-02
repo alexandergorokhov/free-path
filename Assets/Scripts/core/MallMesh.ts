@@ -1,4 +1,4 @@
-// Owns: turning one MallLayout floor into flat and upright faces (plan metres x/y plus height h in metres) with a tone each, and the name signs above the store doors, for the preview-only mall mock-up.  Talks to: MallLayout, PlanFrame (PlanXY type).  Must not: touch Lens types or globals, pick colours, change the layout, or be drawn on Specs.
+// Owns: turning one MallLayout floor into flat and upright faces (plan metres x/y plus height h in metres) with a tone each (box faces also carry their box id), and the name signs above the store doors, for the preview-only mall mock-up.  Talks to: MallLayout, PlanFrame (PlanXY type).  Must not: touch Lens types or globals, pick colours, change the layout, or be drawn on Specs.
 import { BoxKind, MallBox, MallFloor, Quad4 } from "./MallLayout";
 import { PlanXY } from "./PlanFrame";
 
@@ -28,6 +28,8 @@ export interface P3 {
 export interface Face {
   tone: Tone;
   pts: [P3, P3, P3, P3];
+  /** The storefront, lift or desk this face belongs to (none for floors, corridors and flights). */
+  boxId?: string;
 }
 export interface MallSign {
   id: string;
@@ -62,6 +64,10 @@ function flightQuad(s: PlanXY, e: PlanXY): Quad4 {
 }
 
 function boxFaces(b: MallBox): Face[] {
+  return shellFaces(b).map((f) => ({ ...f, boxId: b.id }));
+}
+
+function shellFaces(b: MallBox): Face[] {
   const [fl, fr, br, bl] = b.corners;
   const H = b.heightM;
   if (b.kind === "desk") return [upright(fl, fr, 0, H, "desk"), upright(fr, br, 0, H, "desk"), upright(br, bl, 0, H, "desk"), upright(bl, fl, 0, H, "desk"), flat(b.corners, H, "desk")];

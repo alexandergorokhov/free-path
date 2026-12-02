@@ -28,7 +28,7 @@ export class MallViewScenario extends Scenario {
 
   private isOn(name: string): boolean {
     const so = findSceneObjectByName(name)
-    return so !== null && so.isEnabledInHierarchy
+    return !!so && so.isEnabledInHierarchy
   }
 
   async run(): Promise<void> {
@@ -52,7 +52,10 @@ export class MallViewScenario extends Scenario {
 
     expect(mall.shownFloor).toBe(1)
     expect(this.isOn("Mall corridor")).toBe(true)
-    expect(this.isOn("Mall wall")).toBe(true)
+    // Walls come in shades by the way they face; each shop's sign band has its type's colour.
+    expect(["Mall wall 0", "Mall wall 1", "Mall wall 2"].filter((n) => this.isOn(n)).length >= 2).toBe(true)
+    expect(this.isOn("Mall fascia outdoor")).toBe(true)
+    expect(this.isOn("Mall fascia books")).toBe(true)
     expect(this.isOn("MallMockupLabel")).toBe(true)
     for (const name of ["Northwind Outdoor", "Page Turner Books", "Information desk", "Restroom", "Lift"]) {
       expect(mall.signTexts.indexOf(name) >= 0).toBe(true)
