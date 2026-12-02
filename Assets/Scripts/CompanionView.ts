@@ -11,7 +11,7 @@ const TURN_RATE = 6
 const ONE_SHOT_S = 1.4
 /** The caption reads like the panel text at this distance (cm) at scale 1; it grows beyond it, up to the max scale. */
 const CAPTION_READ_CM = 65
-const CAPTION_MAX_SCALE = 7
+const CAPTION_MAX_SCALE = 4
 
 @component
 export class CompanionView extends BaseScriptComponent {

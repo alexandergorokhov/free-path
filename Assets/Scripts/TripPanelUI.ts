@@ -1,4 +1,4 @@
-// Owns: the trip panel (square, semi-transparent glass look via GlassStyle; status line, Walk / Step-free buttons, list of places, trip section: pill, next step, Ride / Demo walk / Lift out, Voice guide / Fake obstacle / Menu, typed box + voice note) built with UI Kit, and its compact form (preview stand-in strip: buttons and typed box only).  Talks to: TripController via events + setters.  Must not: route, hold trip state, or read the map.
+// Owns: the trip panel (square, semi-transparent glass look via GlassStyle; status line, Walk / Step-free buttons, list of places, trip section: pill, next step, Ride / Demo walk / Lift out, Voice guide / Fake obstacle / Menu, typed box + voice note) built with UI Kit, and its compact form (preview stand-in strip: status line, buttons and typed box).  Talks to: TripController via events + setters.  Must not: route, hold trip state, or read the map.
 import {BackPlate} from "SpectaclesUIKit.lspkg/Scripts/BackPlate"
 import {Button} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/Button"
 import {FlexItem} from "SpectaclesUIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexItem"
@@ -17,6 +17,8 @@ const TYPE_SCALE: Record<TextRole, {size: number; weight: number}> = {
   Caption: {size: 38, weight: 500},
 }
 const BUTTON_LABEL_Z = 0.08
+const DIM_LABEL = new vec4(1, 1, 1, 0.35)
+const FULL_LABEL = new vec4(1, 1, 1, 1)
 
 export type PanelPlace = {id: string; label: string}
 export type PanelMode = "walk" | "stepFree"
@@ -119,9 +121,12 @@ export class TripPanelUI extends BaseScriptComponent {
     this.setLabel(this.walkLabel, walk, "Demo walk")
   }
 
+  /** Called every frame: only touches the text when it changes. */
   private setLabel(t: Text, text: string, idle: string): void {
-    t.text = text === "" ? idle : text
-    t.textFill.color = text === "" ? new vec4(1, 1, 1, 0.35) : new vec4(1, 1, 1, 1)
+    const want = text === "" ? idle : text
+    if (t.text === want) return
+    t.text = want
+    t.textFill.color = text === "" ? DIM_LABEL : FULL_LABEL
   }
   /** Read by LEAF. */
   get pill(): string {
@@ -141,11 +146,12 @@ export class TripPanelUI extends BaseScriptComponent {
     return this._onPlace.publicApi()
   }
 
-  /** Compact: only the stand-in buttons and the typed box (the preview strip while the menu is away). */
+  /** Compact: the status line, the stand-in buttons and the typed box (the preview strip while the menu is away). */
   setCompact(on: boolean): void {
     if (on === this.compact) return
     this.compact = on
-    for (const t of [this.titleText, this.statusText, this.pillText, this.nextText]) t.sceneObject.enabled = !on
+    // The status line stays: it is where "You've arrived" and Pip's offline replies show while the menu is away.
+    for (const t of [this.titleText, this.pillText, this.nextText]) t.sceneObject.enabled = !on
     this.menuLabel.text = on ? "Menu" : "Hide menu"
     this.tripFlex.refreshChildren()
     this.contentFlex.refreshChildren()

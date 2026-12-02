@@ -55,6 +55,16 @@ describe("MenuState", () => {
     expect(m.open).toBe(false);
   });
 
+  it("arriving and then saying stop brings it back, and it cannot be hidden then", () => {
+    const m = new MenuState();
+    m.routeStarted();
+    m.arrived();
+    m.routeEnded();
+    expect(m.open).toBe(true);
+    m.command("hideMenu");
+    expect(m.open).toBe(true);
+  });
+
   it("arriving with the menu up leaves it up", () => {
     const m = new MenuState();
     m.routeStarted();

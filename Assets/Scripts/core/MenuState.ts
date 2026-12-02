@@ -1,4 +1,4 @@
-// Owns: whether the trip menu is up: open while you set up (scan, mode, place), gone once a destination is picked (the floor route guides you), back on "menu", away again on "hide menu", back by itself on stop or a rescan; arriving leaves it as it is (Pip tells you; say "menu" for the next place).  Talks to: nothing (TripController reports events, TripPanelDock reads `open`).  Must not: touch Lens types or globals, route, or place the panel.
+// Owns: whether the trip menu is up: open while you set up (scan, mode, place), gone once a destination is picked (the floor route guides you), back on "menu", away again on "hide menu", back by itself on stop, a rescan or when no route is found; arriving leaves it as it is (Pip tells you; say "menu" for the next place).  Talks to: nothing (TripController reports events, TripPanelDock reads `open`).  Must not: touch Lens types or globals, route, or place the panel.
 
 export class MenuState {
   private _open = true;

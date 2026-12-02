@@ -666,7 +666,8 @@ export class TripController extends BaseScriptComponent {
   }
 
   private onDemoWalk(): void {
-    if (!this._cursor || !this.floor.found) return
+    // Nothing to walk once you are there (and a press here must not carry over to the next route).
+    if (!this._cursor || !this.floor.found || this._cursor.status === "arrived") return
     this._demoWalk = !this._demoWalk
     if (this._demoWalk && this.simPos === null) this.simPos = this.cursor!.sliceAhead(0)[0]
     print(`[Trip] demo walk ${this._demoWalk ? "on" : "off"}`)
