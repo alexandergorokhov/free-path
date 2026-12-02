@@ -79,7 +79,8 @@ export class PanelDockScenario extends Scenario {
 
     await this.until("arrived", () => trip.cursor!.status === "arrived", 30000)
     await sleep(300)
-    expect(dock.mode).toBe("front")
-    expect(trip.menuOpen).toBe(true)
+    // Arriving does not throw the menu back in front of you: Pip says you are there, "menu" brings it back.
+    expect(trip.menuOpen).toBe(false)
+    expect(dock.mode).toBe("dock")
   }
 }

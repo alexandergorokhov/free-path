@@ -28,13 +28,39 @@ describe("MenuState", () => {
     expect(m.open).toBe(true);
   });
 
-  it("comes back by itself when you arrive or stop (time to pick the next place)", () => {
+  it("comes back by itself when you stop or rescan (time to pick again)", () => {
     const a = new MenuState();
     a.routeStarted();
     a.routeEnded();
     expect(a.open).toBe(true);
     a.command("hideMenu");
     expect(a.open).toBe(true);
+  });
+
+  it("stays away when you arrive (Pip says so; \"menu\" brings it back)", () => {
+    const m = new MenuState();
+    m.routeStarted();
+    m.arrived();
+    expect(m.open).toBe(false);
+    m.command("menu");
+    expect(m.open).toBe(true);
+  });
+
+  it('after arriving, "hide menu" puts it away again', () => {
+    const m = new MenuState();
+    m.routeStarted();
+    m.arrived();
+    m.command("menu");
+    m.command("hideMenu");
+    expect(m.open).toBe(false);
+  });
+
+  it("arriving with the menu up leaves it up", () => {
+    const m = new MenuState();
+    m.routeStarted();
+    m.command("menu");
+    m.arrived();
+    expect(m.open).toBe(true);
   });
 
   it("a new destination while the menu is up closes it again", () => {
