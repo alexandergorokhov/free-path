@@ -1,6 +1,6 @@
 // Owns: tests for MallMesh (MallLayout shapes → faces and name signs, plan metres + height).  Talks to: MallMesh, MallLayout, MapValidator, the demo map.  Must not: touch Lens.
 import { describe, expect, it } from "vitest";
-import { FASCIA_M, Face, MallSign, PILLAR_M, mallMesh } from "../Assets/Scripts/core/MallMesh";
+import { FASCIA_M, Face, MallSign, OUTER_WALL_M, PILLAR_M, mallMesh } from "../Assets/Scripts/core/MallMesh";
 import { MallBox, MallFloor, mallLayout } from "../Assets/Scripts/core/MallLayout";
 import { validateMap } from "../Assets/Scripts/core/MapValidator";
 import { DEMO_MALL } from "../Assets/Scripts/core/maps/demoMall";
@@ -12,6 +12,7 @@ const demo = () => {
   return r.map;
 };
 const near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(1e-6);
+const near0 = (a: PlanXY, b: PlanXY) => Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9;
 const sub = (a: PlanXY, b: PlanXY) => ({ x: a.x - b.x, y: a.y - b.y });
 const dot = (a: PlanXY, b: PlanXY) => a.x * b.x + a.y * b.y;
 const cross = (a: PlanXY, b: PlanXY) => a.x * b.y - a.y * b.x;
@@ -103,10 +104,32 @@ describe("mallMesh: floor", () => {
     });
   });
 
-  it("an empty floor has only its plate and no signs", () => {
+  it("an empty floor has only its plate, its outer walls and no signs", () => {
     const m = mallMesh(floorOf());
-    expect(m.faces).toHaveLength(1);
+    expect(m.faces.map((f) => f.tone).sort()).toEqual(["outer", "outer", "outer", "outer", "plate"]);
     expect(m.signs).toEqual([]);
+  });
+
+  it("rings the plate with outer walls from the floor up to OUTER_WALL_M, one along each plate edge", () => {
+    const m = mallMesh(floorOf());
+    const outer = m.faces.filter((f) => f.tone === "outer");
+    expect(OUTER_WALL_M).toBeGreaterThan(3);
+    expect(OUTER_WALL_M).toBeLessThan(4);
+    const plate = floorOf().plate;
+    const edges = plate.map((a, i) => [a, plate[(i + 1) % 4]]);
+    for (const [a, b] of edges) {
+      const f = outer.find((o) => near0(o.pts[0], a) && near0(o.pts[1], b));
+      expect(f).toBeDefined();
+      expect(f!.pts.map((p) => p.h)).toEqual([0, 0, OUTER_WALL_M, OUTER_WALL_M]);
+      expect(near0(f!.pts[2], b) && near0(f!.pts[3], a)).toBe(true);
+      expect(f!.boxId).toBeUndefined();
+    }
+  });
+
+  it("a floor with no plate (nothing on it) gets no outer walls", () => {
+    const z = { x: 0, y: 0 };
+    const m = mallMesh(floorOf({ plate: [z, z, z, z] }));
+    expect(m.faces.filter((f) => f.tone === "outer")).toEqual([]);
   });
 });
 
