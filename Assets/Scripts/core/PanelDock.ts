@@ -13,7 +13,7 @@ const SIDE_SCALE = 0.36;
 /** Front panel re-centres when you turn more than this (deg) or walk more than this (cm) from where it was placed. */
 const DEAD_ZONE_DEG = 25;
 const MOVE_CM = 100;
-/** Easing rate (per second): gentle in front, tight when docked so the strip does not trail. */
+/** Easing rate (per second): gentle in front; docked, only the turn is eased (the position walks with you). */
 const RATE = 8;
 const SIDE_RATE = 20;
 
@@ -103,6 +103,11 @@ export class PanelDock {
       this.pos = { x: easeToward(p.x, target.x, r, i.dt), y: easeToward(p.y, target.y, r, i.dt), z: easeToward(p.z, target.z, r, i.dt) };
       this.rot = easeQ(this.rot, targetRot, r, i.dt);
       this.scale = easeToward(this.scale, targetScale, r, i.dt);
+      if (docked) {
+        // Head-locked in position: an eased position trails a walking camera, so the strip came closer, lower and bigger.
+        const o = qRotate(qMul(this.rot, qAxisAngle(UP, -SIDE_TURN_DEG)), SIDE_OFFSET);
+        this.pos = { x: i.camPos.x + o.x, y: i.camPos.y + o.y, z: i.camPos.z + o.z };
+      }
     }
     return { visible: true, pos: { ...this.pos! }, rot: { ...this.rot }, scale: this.scale };
   }
