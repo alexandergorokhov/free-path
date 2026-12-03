@@ -74,12 +74,12 @@ Rules that still apply: TDD for any logic (in `core/`, tested); preview-only sta
 ## Order
 1. D3 bug (small, TDD)
 2. A1-A4 mall (A1, A2 and A4 done Dec 1: `MallLayout`, `MallMesh`, `MallViewState`, `MallView`, LEAF `mall-view`; A3 props done Dec 2: they show after the scale fix). Dec 2 look pass: square, see-through glass panels and captions (`GlassStyle`, LEAF `glass-look`); the menu stays away on arrival. Dec 2 round 2 (two fresh reviews applied): frosted tint that shows on the additive display; shop sign bands coloured by store type and walls shaded; docked strip smaller, keeps its status line; open menu centred at 72 cm (it overflowed the Specs view); item peek fitted by core `ItemFit` (was 3-5x off) and spinning in place over the place buttons; LEAF `ask-look`; 15 of 15 LEAF pass
-3. B1/B2 full screen
-4. E pacing
-5. Record
-6. C intro and D1/D2 sound
-7. G script
-8. Final cut
+3. B1/B2 full screen (Dec 3: B2. The Specs view is recorded at full height, 936 x 1070 px from the 4K monitor, over a soft blurred copy of itself; lower thirds over the picture's bottom-left; a small "preview render" label)
+4. E pacing (Dec 3: "Is Northwind open?" beat after the scan; café and arrival beats +2 s; tour 106 s)
+5. Record (Dec 3: ffmpeg gdigrab of the Preview panel while LEAF demo-tour runs; record 200 s, the LEAF reload takes about 45 s before the run)
+6. C intro and D1/D2 sound (Dec 3: `devpost/video/script.json` holds every word; `tools/render_intro.py` renders the intro voice with Kokoro; `tools/make_music.py` makes 3 warm candidates a/b/c in `devpost/video/music/`. Alex picks one)
+7. G script (Dec 3: `tools/cut_demo.py` cuts intro + tour + end card and mixes the voice, Pip's clips and the chime at their logged times, music ducked)
+8. Final cut (`devpost/video/final.mp4`, about 2:10)
 9. F auto-tour button
 10. Fresh review, all LEAF, push
 

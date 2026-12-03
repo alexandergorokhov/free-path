@@ -47,9 +47,11 @@ export class DemoTourScenario extends Scenario {
     throw new Error(`timed out waiting for: ${what}`)
   }
 
-  private beat(n: number, what: string, ms: number = BEAT_MS): Promise<void> {
+  /** Logs the beat (its actions are done), holds it so it can be watched, then logs its end (the video cut reads both). */
+  private async beat(n: number, what: string, ms: number = BEAT_MS): Promise<void> {
     print(`[Tour] ${n}. ${what}`)
-    return sleep(ms)
+    await sleep(ms)
+    print(`[Tour] ${n} end`)
   }
 
   private async walkTo(trip: TripController, what: string): Promise<void> {
