@@ -36,6 +36,13 @@ export class MallViewScenario extends Scenario {
     const trip = findSceneObjectByName("Trip").getComponent(TripController.getTypeName()) as TripController
     const mall = findSceneObjectByName("MallView").getComponent(MallView.getTypeName()) as MallView
 
+    // Preview: the mock-up is already around you before the scan (the sign's floor), closed off by its outer walls.
+    if (global.deviceInfoSystem.isEditor()) {
+      expect(mall.shownFloor).toBe(1)
+      expect(["Mall outer 0", "Mall outer 1", "Mall outer 2"].some((n) => this.isOn(n))).toBe(true)
+      expect(this.isOn("Mall ceiling")).toBe(true)
+    }
+
     await this.pinch("QR-Scan")
     await this.pinch("Mode-stepFree")
     await this.pinch("Place-coffee")

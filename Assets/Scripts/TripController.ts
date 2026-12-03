@@ -3,7 +3,7 @@ import {validateMap} from "./core/MapValidator"
 import {DEMO_MALL} from "./core/maps/demoMall"
 import {TripFlow} from "./core/TripFlow"
 import {MapNode, Mode, VenueMap} from "./core/MapTypes"
-import {nearestNode, placesOf} from "./core/RouteModel"
+import {nearestNode, nodeForSign, placesOf} from "./core/RouteModel"
 import {Command, IntentRouter} from "./core/IntentRouter"
 import {KeepAlive} from "./core/KeepAlive"
 import {VoiceListener} from "./VoiceListener"
@@ -36,6 +36,8 @@ import {RouteView} from "./RouteView"
 
 /** Preview stand-in until World Query is checked (NOTES day-1 #6): floor = eyes − 1.5 m. */
 const EYE_HEIGHT_CM = 150
+/** Preview: build the mall mock-up this long after start (s), once the camera has settled. */
+const PRE_SCAN_MALL_S = 0.3
 const FLOOR_SAMPLE_S = 0.2
 const DEMO_WALK_MPS = 2
 /** Ride notice + chime when the next ride is this close. */
@@ -106,6 +108,7 @@ export class TripController extends BaseScriptComponent {
   private peek: ItemPeek | null = null
   /** Frame from the last scan, before any route (preview mall only). */
   private scanFrame: PlanFrame | null = null
+  private scanFloor: number | null = null
   private lastStoreId: string | null = null
   private offerNode: string | null = null
   private _lastStoreText = ""
@@ -150,15 +153,15 @@ export class TripController extends BaseScriptComponent {
   }
   /**
    * Preview mall mock-up only (read by MallView): the route's frame, floor and floor height once a route runs; between a
-   * scan and the first route, the frame from the scan (you at the sign, floor 1.5 m below your eyes), so the mall shows
-   * while you set up.
+   * scan and the first route, the frame from the scan (you at the sign, floor 1.5 m below your eyes); before any scan,
+   * the sign's node with you facing it (preview stand-in: you already stand in the mall), so the mall shows from the start.
    */
   get mallFrame(): PlanFrame | null {
     return this.frame ?? this.scanFrame
   }
   get mallFloor(): number | null {
     if (this.frame !== null) return this.currentFloor
-    return this.scanFrame !== null ? this._flow?.start?.floor ?? null : null
+    return this.scanFrame !== null ? this.scanFloor : null
   }
   get mallFloorY(): number | null {
     // A new frame starts with the floor 1.5 m below your eyes; finding it only ever refines that (no blink while it looks).
@@ -299,6 +302,7 @@ export class TripController extends BaseScriptComponent {
     this.endTrip()
     this.menu.routeEnded()
     this.scanFrame = this.frameHere()
+    this.scanFloor = flow.start!.floor
     const panel = this.panel!
     panel.sceneObject.enabled = true
     panel.setStatus(`You're at ${flow.start!.label ?? flow.start!.id}. How do you get around?`)
@@ -345,13 +349,12 @@ export class TripController extends BaseScriptComponent {
   }
 
   /** Plan frame with you standing at the scanned sign's node, facing your gaze. */
-  private frameHere(): PlanFrame {
-    const flow = this._flow!
+  private frameHere(at: {x: number; y: number} = this._flow!.start!): PlanFrame {
     const cam = this.camera.getTransform()
     const p = cam.getWorldPosition()
     const look = cam.getWorldRotation().multiplyVec3(new vec3(0, 0, -1))
     const yawDeg = (Math.atan2(-look.x, -look.z) * 180) / Math.PI
-    return new PlanFrame({anchorWorld: {x: p.x, z: p.z}, anchorPlan: {x: flow.start!.x, y: flow.start!.y}, yawDeg, floorY: p.y - EYE_HEIGHT_CM})
+    return new PlanFrame({anchorWorld: {x: p.x, z: p.z}, anchorPlan: {x: at.x, y: at.y}, yawDeg, floorY: p.y - EYE_HEIGHT_CM})
   }
 
   /** Take the flow's current route (after start, lift out, or off route). */
@@ -733,6 +736,14 @@ export class TripController extends BaseScriptComponent {
     if (this.sign) {
       const show = !(this.scanned && this.menu.open)
       if (this.sign.sceneObject.enabled !== show) this.sign.sceneObject.enabled = show
+      // Preview only: you already stand in the (mock-up) mall before you scan, at the sign in front of you.
+      if (this.scanFrame === null && this.map && global.deviceInfoSystem.isEditor() && getTime() > PRE_SCAN_MALL_S) {
+        const node = nodeForSign(this.map, this.sign.signCode)
+        if (node) {
+          this.scanFrame = this.frameHere(node)
+          this.scanFloor = node.floor
+        }
+      }
     }
     const frame = this.frame
     if (!flow || !frame || !this.panel || !this.view) return

@@ -1,4 +1,4 @@
-// Owns: the preview-only mall mock-up wiring: draws the floor you are on (plate, corridors, open storefronts, lift shafts, the desk, stair / escalator markers), a name sign over each door and the furniture inside each shop (CC0 models, fitted to size), each shop's sign band in its own light colour by store type, walls shaded by the way they face, in light colours only (Specs is an additive display: dark renders see-through), with a "Mall mock-up (preview only)" label.  Talks to: core/MallLayout, core/MallMesh, core/MallProps, core/MallViewState (all shapes, placements and decisions), prop ObjectPrefabs (asset name = model key), TripController (read only), the camera.  Must not: run on Specs (the real mall is there), do layout maths or decide when to show itself, or change the map, the route or any trip state.
+// Owns: the preview-only mall mock-up wiring: draws the floor you are on (plate, corridors, open storefronts, glass lift shafts, the desk, stair / escalator markers), a name sign over each door and the furniture inside each shop (CC0 models, fitted to size), each shop's sign band in its own light colour by store type, walls shaded by the way they face, in light colours only (Specs is an additive display: dark renders see-through), with a "Mall mock-up (preview only)" label.  Talks to: core/MallLayout, core/MallMesh, core/MallProps, core/MallViewState (all shapes, placements and decisions), prop ObjectPrefabs (asset name = model key), TripController (read only), the camera.  Must not: run on Specs (the real mall is there), do layout maths or decide when to show itself, or change the map, the route or any trip state.
 import {mallLayout} from "./core/MallLayout"
 import {Face, MallSign, Tone, mallMesh} from "./core/MallMesh"
 import {MallViewState} from "./core/MallViewState"
@@ -42,6 +42,8 @@ const THEME_FASCIA: Record<string, [number, number, number]> = {
   general: [0.55, 0.72, 0.92],
   none: [0.75, 0.8, 0.88],
 }
+/** Lift shafts: a light blue glass you can see through (no depth write, like the floors). */
+const LIFT_GLASS: [number, number, number, number] = [0.7, 0.85, 1, 0.28]
 /** Walls get one of three shades by which way they face (a fixed light from one side), so corners read. */
 const LIGHT = {x: 0.6, y: 0.8}
 const SHADES = [0.78, 0.88, 1]
@@ -212,12 +214,15 @@ export class MallView extends BaseScriptComponent {
   private build(frame: PlanFrame, m: {faces: Face[]; signs: MallSign[]}, layout: MallFloor): void {
     const venue = this.trip!.venueData
     const theme = new Map(layout.boxes.map((b) => [b.id, themeFor(b, venue)]))
+    const lifts = new Set(layout.boxes.filter((b) => b.kind === "lift").map((b) => b.id))
     const groups = new Map<string, {rgba: [number, number, number, number]; flat: boolean; faces: Face[]}>()
     for (const f of m.faces) {
       // No roofs: the shops are open-topped so the furniture shows in overhead shots (from inside they are above eye level anyway).
       if (f.tone === "roof") continue
-      const [key, rgba] = this.colourOf(f, theme)
-      const g = groups.get(key) ?? {rgba, flat: FLAT.includes(f.tone), faces: []}
+      // Lift shafts are glass: you walk right up to them (and ride them), and an opaque shaft filled the whole view.
+      const glass = f.boxId !== undefined && lifts.has(f.boxId)
+      const [key, rgba]: [string, [number, number, number, number]] = glass ? ["lift glass", LIFT_GLASS] : this.colourOf(f, theme)
+      const g = groups.get(key) ?? {rgba, flat: glass || FLAT.includes(f.tone), faces: []}
       g.faces.push(f)
       groups.set(key, g)
     }
