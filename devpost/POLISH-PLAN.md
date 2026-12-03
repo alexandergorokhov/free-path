@@ -79,9 +79,9 @@ Rules that still apply: TDD for any logic (in `core/`, tested); preview-only sta
 5. Record (Dec 3: ffmpeg gdigrab of the Preview panel while LEAF demo-tour runs; record 200 s, the LEAF reload takes about 45 s before the run)
 6. C intro and D1/D2 sound (Dec 3: `devpost/video/script.json` holds every word; `tools/render_intro.py` renders the intro voice with Kokoro; `tools/make_music.py` makes 3 warm candidates a/b/c in `devpost/video/music/`. Alex picks one)
 7. G script (Dec 3: `tools/cut_demo.py` cuts intro + tour + end card and mixes the voice, Pip's clips and the chime at their logged times, music ducked)
-8. Final cut (`devpost/video/final.mp4`, about 2:10)
-9. F auto-tour button
-10. Fresh review, all LEAF, push
+8. Final cut (`devpost/video/final.mp4`, about 2:10) (Dec 3: `tools/cut_demo.py` makes `final-a/b/c.mp4`, 2:11, -16 LUFS, one per music candidate; Alex picks, then copy to `final.mp4`)
+9. F auto-tour button (Dec 3: done. "▶ Auto tour (preview)" under the sign, editor only; core `AutoTour.ts` (Stryker 96.6%) + `AutoTourDriver.ts`; LEAF auto-tour passes)
+10. Fresh review, all LEAF, push (Dec 3: 16 of 16 LEAF passed; push waits for Alex)
 
 ## How to play with it now (Lens Studio Preview)
 Use the mouse in the Preview panel; the Specs device simulation is on.

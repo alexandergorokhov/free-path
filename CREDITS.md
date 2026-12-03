@@ -33,3 +33,6 @@ Vitest (MIT), StrykerJS (Apache-2.0), TypeScript (Apache-2.0). Node only, never 
 | Asset | Source | License |
 |---|---|---|
 | Background music in `devpost/video/demo-tour.mp4` | Generated algorithmically (no samples) with the Lens Studio CLAD `build-music` engine | Apache-2.0 engine; generated audio is license-clean |
+| Background music in `devpost/video/final-*.mp4` | Our own synth, `tools/make_music.py` (sine partials in numpy, no samples) | Own code; numpy is BSD-3-Clause (tool only) |
+| Intro voice-over | Kokoro-82M `af_heart` (Apache-2.0) via kokoro-onnx (MIT), `tools/render_intro.py` | as the voice clips above |
+| Pip's lines and the route chime in the video | The lens's own bundled clips (`Assets/Audio/voice/`, `Assets/GeneratedSFX/route_chime.wav`) mixed by `tools/cut_demo.py` (ffmpeg, LGPL, tool only) | as above |
