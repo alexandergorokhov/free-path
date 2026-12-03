@@ -53,6 +53,7 @@ export class TripPanelUI extends BaseScriptComponent {
   private placeCol!: SceneObject
   private placeButtons = new Map<string, SceneObject>()
   private buttons: Button[] = []
+  private clicks = new Map<string, {so: SceneObject; onClick: () => void}>()
   private tripCol!: SceneObject
   private contentFlex!: FlexLayout
   private pillText!: Text
@@ -420,6 +421,20 @@ export class TripPanelUI extends BaseScriptComponent {
     this.answerCol.enabled = false
   }
 
+  /** Does what pinching the named button does, if it shows (the preview Auto tour presses like a person). */
+  press(name: string): boolean {
+    const c = this.clicks.get(name)
+    if (!c || !c.so.isEnabledInHierarchy) return false
+    c.onClick()
+    return true
+  }
+
+  /** Types the text in the box and presses Go (the preview Auto tour). */
+  typeAndGo(text: string): void {
+    this.typedBox.text = text
+    this.submitTyped()
+  }
+
   private submitTyped(): void {
     const text = this.typedBox.text ?? ""
     if (text.trim() === "") return
@@ -479,6 +494,7 @@ export class TripPanelUI extends BaseScriptComponent {
     item.overrideWidth = w
     item.overrideHeight = h
     btn.onTriggerUp.add(onClick)
+    this.clicks.set(name, {so, onClick})
     return so
   }
 }

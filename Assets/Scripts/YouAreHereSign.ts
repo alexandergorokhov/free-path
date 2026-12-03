@@ -1,4 +1,4 @@
-// Owns: the "You are here" sign with its QR code. Preview stand-in: pinching the QR counts as the scan. Square glass look (GlassStyle).  Talks to: TripController via onScan.  Must not: decide what the code means.
+// Owns: the "You are here" sign with its QR code. Preview stand-ins: pinching the QR counts as the scan; an "Auto tour" button under it (preview only) plays the demo story.  Square glass look (GlassStyle).  Talks to: TripController via onScan, AutoTourDriver via onAutoTour.  Must not: decide what the code means, or show the Auto tour button on Specs.
 import {BackPlate} from "SpectaclesUIKit.lspkg/Scripts/BackPlate"
 import {Button} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/Button"
 import Event, {PublicApi} from "SpectaclesInteractionKit.lspkg/Utils/Event"
@@ -25,6 +25,23 @@ export class YouAreHereSign extends BaseScriptComponent {
 
   get onScan(): PublicApi<string> {
     return this._onScan.publicApi()
+  }
+
+  private _onAutoTour = new Event<void>()
+  private tourLabel: Text | null = null
+
+  get onAutoTour(): PublicApi<void> {
+    return this._onAutoTour.publicApi()
+  }
+
+  /** Does what pinching the QR does (the preview Auto tour). */
+  scan(): void {
+    this._onScan.invoke(this.signCode)
+  }
+
+  /** "Auto tour" / "Stop tour". */
+  setTourLabel(text: string): void {
+    if (this.tourLabel) this.tourLabel.text = text
   }
 
   onAwake(): void {
@@ -54,6 +71,29 @@ export class YouAreHereSign extends BaseScriptComponent {
     t.horizontalAlignment = HorizontalAlignment.Center
     t.verticalAlignment = VerticalAlignment.Center
     btn.onTriggerUp.add(() => this._onScan.invoke(this.signCode))
+    if (global.deviceInfoSystem.isEditor()) this.addTourButton()
+  }
+
+  /** Preview only: a small button under the sign that plays the demo story (no LEAF panel needed). */
+  private addTourButton(): void {
+    const so = global.scene.createSceneObject("AutoTour")
+    so.setParent(this.sceneObject)
+    so.getTransform().setLocalPosition(new vec3(0, -this.qrSizeCm / 2 - 10, 0.6))
+    const btn = so.createComponent(Button.getTypeName()) as Button
+    btn.setTheme("SnapOS2", "Primary")
+    btn.size = new vec3(this.qrSizeCm, 4, 1)
+    glassButton(btn)
+    const label = global.scene.createSceneObject("AutoTourLabel")
+    label.setParent(so)
+    label.getTransform().setLocalPosition(new vec3(0, 0, 0.08))
+    const t = label.createComponent("Component.Text") as Text
+    t.text = "▶ Auto tour (preview)"
+    t.size = 48
+    t.depthTest = true
+    t.horizontalAlignment = HorizontalAlignment.Center
+    t.verticalAlignment = VerticalAlignment.Center
+    this.tourLabel = t
+    btn.onTriggerUp.add(() => this._onAutoTour.invoke())
   }
 
   private addText(text: string, size: number, pos: vec3, color: vec4): void {

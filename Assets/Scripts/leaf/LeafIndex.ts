@@ -16,6 +16,7 @@ import {MallViewScenario} from "./MallViewScenario"
 import {PanelDockScenario} from "./PanelDockScenario"
 import {GlassLookScenario} from "./GlassLookScenario"
 import {AskLookScenario} from "./AskLookScenario"
+import {AutoTourScenario} from "./AutoTourScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -36,5 +37,6 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "panel-dock", typename: PanelDockScenario.getTypeName()},
     {id: "glass-look", typename: GlassLookScenario.getTypeName()},
     {id: "ask-look", typename: AskLookScenario.getTypeName()},
+    {id: "auto-tour", typename: AutoTourScenario.getTypeName()},
   ]
 }
