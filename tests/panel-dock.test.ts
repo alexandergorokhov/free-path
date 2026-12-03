@@ -108,13 +108,23 @@ describe("PanelDock: menu closed, preview (stand-in strip)", () => {
     nearV(p.pos, at(cam.x + o.x, cam.y + o.y, cam.z + o.z), 0.05);
   });
 
-  it("keeps up while walking: one frame closes most of the gap (in front it is gentler)", () => {
+  it("walks with you: its distance from the eye never shrinks, however fast the walk (only turning is eased)", () => {
     const d = new PanelDock();
     d.update(input({ menuOpen: false }));
-    const a = d.update(input({ menuOpen: false }));
-    const b = d.update(input({ menuOpen: false, camPos: at(0, 160, -30) }));
-    expect(a.pos.z - b.pos.z).toBeGreaterThan(30 * 0.5);
-    expect(a.pos.z - b.pos.z).toBeLessThan(30);
+    settle(d, input({ menuOpen: false }));
+    for (let k = 1; k <= 10; k++) {
+      const cam = at(0, 160, -30 * k);
+      const p = d.update(input({ menuOpen: false, camPos: cam }));
+      nearV(p.pos, at(cam.x + SIDE.x, cam.y + SIDE.y, cam.z + SIDE.z), 0.05);
+    }
+  });
+
+  it("in front it is gentler: one frame of walking closes only part of the gap", () => {
+    const d = new PanelDock();
+    const a = settle(d, input({ menuOpen: true }));
+    const b = d.update(input({ menuOpen: true, camPos: at(0, 160, -120) }));
+    expect(a.pos.z - b.pos.z).toBeGreaterThan(0);
+    expect(a.pos.z - b.pos.z).toBeLessThan(120);
   });
 
   it("goes back in front when the menu opens again", () => {
