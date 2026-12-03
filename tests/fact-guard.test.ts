@@ -28,6 +28,8 @@ describe("factLines (plain sentences for the LLM prompt)", () => {
     ]);
   });
   it("unknown and low stock, no price, a non-sponsored deal", () => {
+    expect(factLines(facts("umbrellas", SUN_7PM))[1]).toBe("Northwind Outdoor is closed now, opens at 9 am tomorrow.");
+    expect(factLines(umbrella).some((l) => l.includes("closed"))).toBe(false);
     expect(factLines(facts("headlamp"))).toEqual(["Northwind Outdoor (floor 1) has headlamps: $22, stock unknown."]);
     expect(factLines(facts("boots"))).toEqual(["Stride Works Shoes (floor 2) has leather boots: $80–150, only a few left.", "Stride Works Shoes deal: Free sports socks with any pair of shoes."]);
   });
