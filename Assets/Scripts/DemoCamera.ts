@@ -39,7 +39,7 @@ export class DemoCamera extends BaseScriptComponent {
   walkCamera: boolean = true
   @input
   @hint("Look down this much while walking (degrees, negative = down) so the route and Pip are in view")
-  tiltDeg: number = -22
+  tiltDeg: number = -13
   @input
   @allowUndefined
   @hint("Unlit material for the preview floor grid (none = no grid)")

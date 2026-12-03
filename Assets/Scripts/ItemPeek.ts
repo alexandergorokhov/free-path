@@ -1,9 +1,12 @@
-// Owns: the item peek: a small 3D model of the item a store answer is about, floating in front of you and slowly turning, plus its deal chip ("Sponsored" when paid), in front of the open menu's left side.  Talks to: core/ItemFit (size and centring), item ObjectPrefabs (asset name = venue model key), the camera.  Must not: pick the item or the deal (core StoreQuery does), or do fit maths.
+// Owns: the item peek: a small 3D model of the item a store answer is about, slowly turning, plus its deal chip ("Sponsored" when paid); it floats in the open menu's answer space when that is there, else in front of you.  Talks to: core/ItemFit (size and centring), item ObjectPrefabs (asset name = venue model key), the camera, the anchor object (read its position).  Must not: pick the item or the deal (core StoreQuery does), or do fit maths.
 import {glassText} from "./GlassStyle"
 import {fitItem} from "./core/ItemFit"
 
-const SHOW_S = 12
+const SHOW_S = 20
 const SPIN_DEG_S = 40
+/** In the menu's answer space: this far in front of the panel (toward you) and above the space's centre (cm). */
+const ANCHOR_FRONT_CM = 6
+const ANCHOR_UP_CM = 1.5
 
 @component
 export class ItemPeek extends BaseScriptComponent {
@@ -16,6 +19,10 @@ export class ItemPeek extends BaseScriptComponent {
   @input
   @hint("Largest side of an item peek, in cm (models come in at very different sizes)")
   itemSizeCm: number = 10
+  @input
+  @allowUndefined
+  @hint("Optional: the open menu's empty space under a store answer; the item floats just in front of it while it is shown")
+  anchor: SceneObject
 
   private shown: SceneObject | null = null
   /** The model hangs under this pivot, centred on it; the pivot spins, so the model turns in place. */
@@ -146,5 +153,20 @@ export class ItemPeek extends BaseScriptComponent {
       t.setLocalRotation(t.getLocalRotation().multiply(quat.angleAxis((SPIN_DEG_S * getDeltaTime() * Math.PI) / 180, vec3.up())))
     }
     if ((this.shown || this._chipText) && getTime() > this.hideAt) this.clear()
+    if (this.shown || this._chipText) this.followAnchor()
+  }
+
+  /** In the menu's answer space (when it is there): a little in front of the panel, facing you, model above its chip. */
+  private followAnchor(): void {
+    const a = this.anchor
+    if (!a || !a.isEnabledInHierarchy) return
+    const at = a.getTransform().getWorldPosition()
+    const eye = this.camera.getTransform().getWorldPosition()
+    const toEye = eye.sub(at)
+    const flat = new vec3(toEye.x, 0, toEye.z).normalize()
+    const pos = at.add(flat.uniformScale(ANCHOR_FRONT_CM)).add(new vec3(0, ANCHOR_UP_CM, 0))
+    const t = this.sceneObject.getTransform()
+    t.setWorldPosition(pos)
+    t.setWorldRotation(quat.lookAt(flat, vec3.up()))
   }
 }

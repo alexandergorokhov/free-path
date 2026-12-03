@@ -1,4 +1,4 @@
-// Owns: the trip panel (square, semi-transparent glass look via GlassStyle; status line, Walk / Step-free buttons, list of places, trip section: pill, next step, Ride / Demo walk / Lift out, Voice guide / Fake obstacle / Menu, typed box + voice note) built with UI Kit, and its compact form (preview stand-in strip: status line, buttons and typed box).  Talks to: TripController via events + setters.  Must not: route, hold trip state, or read the map.
+// Owns: the trip panel (square, semi-transparent glass look via GlassStyle; status line, Walk / Step-free buttons, list of places, trip section: pill, next step, Ride / Demo walk / Lift out, Voice guide / Fake obstacle / Menu, typed box + voice note) built with UI Kit, its answer form (a store answer: room for the item peek, Take me there / Back, the mode and place lists put away) and its compact form (preview stand-in strip: status line, buttons and typed box).  Talks to: TripController via events + setters.  Must not: route, hold trip state, or read the map.
 import {BackPlate} from "SpectaclesUIKit.lspkg/Scripts/BackPlate"
 import {Button} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/Button"
 import {FlexItem} from "SpectaclesUIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexItem"
@@ -10,13 +10,15 @@ import {glassButton, glassPlate} from "./GlassStyle"
 
 type TextRole = "Headline2" | "Subheadline" | "Button" | "Body" | "Caption"
 const TYPE_SCALE: Record<TextRole, {size: number; weight: number}> = {
-  Headline2: {size: 48, weight: 700},
-  Subheadline: {size: 41, weight: 700},
-  Button: {size: 39, weight: 500},
-  Body: {size: 39, weight: 500},
+  Headline2: {size: 52, weight: 700},
+  Subheadline: {size: 45, weight: 700},
+  Button: {size: 42, weight: 500},
+  Body: {size: 43, weight: 500},
   Caption: {size: 38, weight: 500},
 }
 const BUTTON_LABEL_Z = 0.08
+/** Height of the empty space under a store answer where the item peek floats (cm). */
+const PEEK_SPACE_CM = 13
 const DIM_LABEL = new vec4(1, 1, 1, 0.35)
 const FULL_LABEL = new vec4(1, 1, 1, 1)
 
@@ -66,16 +68,41 @@ export class TripPanelUI extends BaseScriptComponent {
   private _onTyped = new Event<string>()
   private _onVoiceGuide = new Event<void>()
   private _onTakeMeThere = new Event<void>()
+  private _onBack = new Event<void>()
   private takeBtn!: SceneObject
+  private answerCol!: SceneObject
+  private answerFlex!: FlexLayout
+  private peekSpace!: SceneObject
+  private offerRow!: SceneObject
+  private offerOn = false
+  private peekOn = false
+  private section: "mode" | "places" | "trip" | "none" = "none"
   get onTakeMeThere(): PublicApi<void> {
     return this._onTakeMeThere.publicApi()
   }
-  /** Shows or hides the "Take me there" button under the typed box. */
+  /** "Back" on a store answer: put the answer away and show the lists again. */
+  get onBack(): PublicApi<void> {
+    return this._onBack.publicApi()
+  }
+  /** Where the item peek floats (the empty space under the answer); read by ItemPeek. Disabled when there is no room for it. */
+  get peekAnchor(): SceneObject {
+    return this.peekSpace
+  }
+  /** Shows or hides "Take me there" (with Back) under the answer. */
   setOffer(on: boolean): void {
-    this.takeBtn.enabled = on
-    // Inner column first (else the button lands on top of the typed box), then the panel.
-    this.askFlex.refreshChildren()
-    this.contentFlex.refreshChildren()
+    if (on === this.offerOn) return
+    this.offerOn = on
+    this.applySections()
+  }
+  /** Makes room for the item peek under the answer (or takes it away). */
+  setPeekSpace(on: boolean): void {
+    if (on === this.peekOn) return
+    this.peekOn = on
+    this.applySections()
+  }
+  /** Read by LEAF: a store answer is up (lists put away). */
+  get answering(): boolean {
+    return this.offerOn || this.peekOn
   }
   private _onFakeObstacle = new Event<void>()
   private guideLabel!: Text
@@ -92,6 +119,7 @@ export class TripPanelUI extends BaseScriptComponent {
   private askFlex!: FlexLayout
   private typedBox!: TextInputField
   private voiceNote!: Text
+  private tripNote!: Text
 
   /** A phrase typed in the box (Go or the return key). Same router as voice. */
   get onTyped(): PublicApi<string> {
@@ -154,10 +182,12 @@ export class TripPanelUI extends BaseScriptComponent {
     if (on === this.compact) return
     this.compact = on
     // The status line stays: it is where "You've arrived" and Pip's offline replies show while the menu is away.
-    for (const t of [this.titleText, this.pillText, this.nextText]) t.sceneObject.enabled = !on
+    // The small stand-in notes go too: the strip stays as small as it can (the full menu still explains them).
+    for (const t of [this.titleText, this.pillText, this.nextText, this.tripNote, this.voiceNote]) t.sceneObject.enabled = !on
     this.menuLabel.text = on ? "Menu" : "Hide menu"
     this.tripFlex.refreshChildren()
-    this.contentFlex.refreshChildren()
+    this.askFlex.refreshChildren()
+    this.applySections()
   }
   /** Read by LEAF. */
   get isCompact(): boolean {
@@ -166,11 +196,24 @@ export class TripPanelUI extends BaseScriptComponent {
 
   /** Shows the mode buttons, the places, or neither. */
   showSection(section: "mode" | "places" | "trip" | "none"): void {
-    this.modeRow.enabled = section === "mode"
-    this.placeCol.enabled = section === "places"
+    this.section = section
+    this.applySections()
+  }
+
+  /** One place for what shows: a store answer puts the mode and place lists away until Take me there or Back. */
+  private applySections(): void {
+    const section = this.section
+    const answer = this.offerOn || this.peekOn
+    this.modeRow.enabled = section === "mode" && !answer
+    this.placeCol.enabled = section === "places" && !answer
     this.tripCol.enabled = section === "trip"
     this.askCol.enabled = section !== "none"
-    // FlexLayout skips disabled children only when it rescans: drop hidden sections from the height.
+    this.answerCol.enabled = answer && section !== "none"
+    this.peekSpace.enabled = this.peekOn && !this.compact
+    this.offerRow.enabled = this.offerOn
+    // FlexLayout skips disabled children only when it rescans: inner columns first, then the panel.
+    this.answerFlex.refreshChildren()
+    this.askFlex.refreshChildren()
     this.contentFlex.refreshChildren()
   }
 
@@ -219,6 +262,8 @@ export class TripPanelUI extends BaseScriptComponent {
     this.titleText = this.addColumnText(content, "Where to?", "Headline2", 2.6)
     this.statusText = this.addColumnText(content, "Pinch the QR code on the sign", "Body", 3.6)
     this.statusText.textFill.color = this.statusColor
+
+    this.buildAnswer(content)
 
     this.modeRow = global.scene.createSceneObject("ModeRow")
     this.modeRow.setParent(content)
@@ -288,6 +333,7 @@ export class TripPanelUI extends BaseScriptComponent {
     // Same as saying "menu" / "hide menu" (goes through the voice router).
     this.menuLabel = this.buttonLabel(this.addButton(row2, "MenuBtn", "Hide menu", third2, 3.4, () => this._onTyped.invoke(this.compact ? "menu" : "hide menu")))
     const note = this.addColumnText(this.tripCol, "Preview stand-ins: Ride, Demo walk, Lift out, Fake obstacle. Menu = saying \"menu\"", "Caption", 1.6)
+    this.tripNote = note
     note.size = note.size * 0.7
     note.textFill.color = new vec4(1, 0.85, 0.4, 1)
 
@@ -330,14 +376,48 @@ export class TripPanelUI extends BaseScriptComponent {
     const boxItem = boxSo.createComponent(FlexItem.getTypeName()) as FlexItem
     boxItem.overrideWidth = boxW
     boxItem.overrideHeight = 3.4
-    this.addButton(row, "TypedGo", "Go", goW, 3.4, () => this.submitTyped())
+    this.addButton(row, "TypedGo", "Go", goW, 3.4, () => this.submitTyped(), "Primary")
 
-    this.takeBtn = this.addButton(this.askCol, "TakeMeThere", "Take me there", this.panelWidth - 4, 3.4, () => this._onTakeMeThere.invoke())
-    this.takeBtn.enabled = false
     this.voiceNote = this.addColumnText(this.askCol, "", "Caption", 1.6)
     this.voiceNote.size = this.voiceNote.size * 0.7
     this.voiceNote.textFill.color = new vec4(1, 0.85, 0.4, 1)
     this.askCol.enabled = false
+  }
+
+  /** Under the answer: room for the item peek, then Take me there (accent) and Back. Hidden until an answer. */
+  private buildAnswer(content: SceneObject): void {
+    this.answerCol = global.scene.createSceneObject("AnswerBox")
+    this.answerCol.setParent(content)
+    const f = this.answerCol.createComponent(FlexLayout.getTypeName()) as FlexLayout
+    this.answerFlex = f
+    f.direction = FlexDirection.Column
+    f.alignItems = FlexAlign.Center
+    f.rowGap = 0.8
+    f.width = -1
+    f.height = -1
+    this.answerCol.createComponent(FlexItem.getTypeName())
+
+    this.peekSpace = global.scene.createSceneObject("PeekSpace")
+    this.peekSpace.setParent(this.answerCol)
+    const space = this.peekSpace.createComponent(FlexItem.getTypeName()) as FlexItem
+    space.overrideWidth = this.panelWidth - 4
+    space.overrideHeight = PEEK_SPACE_CM
+
+    this.offerRow = global.scene.createSceneObject("OfferRow")
+    this.offerRow.setParent(this.answerCol)
+    const rf = this.offerRow.createComponent(FlexLayout.getTypeName()) as FlexLayout
+    rf.direction = FlexDirection.Row
+    rf.justifyContent = FlexJustify.SpaceBetween
+    rf.alignItems = FlexAlign.Center
+    rf.width = this.panelWidth - 4
+    rf.height = 4
+    const ri = this.offerRow.createComponent(FlexItem.getTypeName()) as FlexItem
+    ri.overrideHeight = 4
+    ri.overrideWidth = this.panelWidth - 4
+    const backW = 7
+    this.takeBtn = this.addButton(this.offerRow, "TakeMeThere", "Take me there", this.panelWidth - 4 - backW - 1, 4, () => this._onTakeMeThere.invoke(), "Primary")
+    this.addButton(this.offerRow, "AnswerBack", "Back", backW, 4, () => this._onBack.invoke())
+    this.answerCol.enabled = false
   }
 
   private submitTyped(): void {
@@ -374,10 +454,12 @@ export class TripPanelUI extends BaseScriptComponent {
     return t
   }
 
-  private addButton(parent: SceneObject, name: string, label: string, w: number, h: number, onClick: () => void): SceneObject {
+  private addButton(parent: SceneObject, name: string, label: string, w: number, h: number, onClick: () => void, style: string = "PrimaryNeutral"): SceneObject {
     const so = global.scene.createSceneObject(name)
     so.setParent(parent)
     const btn = so.createComponent(Button.getTypeName()) as Button
+    // Before UI Kit initializes it (on start): the accent style marks the main action.
+    btn.setTheme("SnapOS2", style)
     btn.size = new vec3(w, h, 1)
     this.buttons.push(btn)
     glassButton(btn)

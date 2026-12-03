@@ -1,4 +1,4 @@
-// Owns: LEAF check of how the store-question beat looks: the open menu (with the "Take me there" offer) fits inside the preview camera view, the offer button sits below the typed box (not on it), and the item model is shown at about its set size.  Talks to: the scene through SIK interactables and the UI Kit text field (text set as if typed); ItemPeek, BackPlate (read only), the camera.  Must not: call TripController methods or change any placement.
+// Owns: LEAF check of how the store-question beat looks: the open menu (with the "Take me there" offer) fits inside the preview camera view, the answer form (place list put away, the item floating in its space just in front of the panel, Take me there above the typed box, Back bringing the list back), and the item model is shown at about its set size.  Talks to: the scene through SIK interactables and the UI Kit text field (text set as if typed); ItemPeek, BackPlate (read only), the camera.  Must not: call TripController methods or change any placement.
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
@@ -58,10 +58,25 @@ export class AskLookScenario extends Scenario {
       expect(s.x > 0.02 && s.x < 0.98 && s.y > 0.02 && s.y < 0.98).toBe(true)
     }
 
-    // The offer button is below the typed box, not on top of it.
+    // Answer form: the place list is put away; the item floats in the answer space, above Take me there, which sits
+    // above the typed box (not on it).
+    expect(findSceneObjectByName("PlaceList").enabled).toBe(false)
     const typedY = findSceneObjectByName("TypedBox").getTransform().getWorldPosition().y
     const offerY = findSceneObjectByName("TakeMeThere").getTransform().getWorldPosition().y
-    print(`[AskLook] typed box y ${typedY.toFixed(1)}, offer y ${offerY.toFixed(1)}`)
-    expect(typedY - offerY > 2).toBe(true)
+    const space = findSceneObjectByName("PeekSpace").getTransform().getWorldPosition()
+    const item = findSceneObjectByName("ItemPeek").getTransform().getWorldPosition()
+    print(`[AskLook] typed box y ${typedY.toFixed(1)}, offer y ${offerY.toFixed(1)}, space y ${space.y.toFixed(1)}, item y ${item.y.toFixed(1)}`)
+    expect(offerY - typedY > 2).toBe(true)
+    expect(space.y - offerY > 4).toBe(true)
+    expect(Math.abs(item.y - space.y) < 4).toBe(true)
+    // In front of the panel, toward you.
+    const eye = cam.getTransform().getWorldPosition()
+    expect(item.distance(eye) < space.distance(eye)).toBe(true)
+
+    // Back puts the answer away: the place list is back and the item is gone.
+    await this.pinch("AnswerBack")
+    await sleep(300)
+    expect(findSceneObjectByName("PlaceList").enabled).toBe(true)
+    expect(peek.hasModel).toBe(false)
   }
 }

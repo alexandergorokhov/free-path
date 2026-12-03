@@ -28,6 +28,7 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
+    anchor: false
     camera: false
     itemPrefabs: false
     itemSizeCm: false
@@ -44,6 +45,7 @@
       itemPrefabs: !<reference.ObjectPrefab[]>
         []
       itemSizeCm: !<float> 18.000000
+      anchor: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -51,3 +53,4 @@
     - '// @input SceneObject camera {"hint":"Camera (your head)"}'
     - "// @input Asset.ObjectPrefab[] itemPrefabs {\"hint\":\"Item models; each prefab's name is the venue model key (mug, umbrella, …)\"}"
     - '// @input float itemSizeCm = 10 {"hint":"Largest side of an item peek, in cm (models come in at very different sizes)"}'
+    - "// @input SceneObject anchor {\"hint\":\"Optional: the open menu's empty space under a store answer; the item floats just in front of it while it is shown\"}"

@@ -7,10 +7,15 @@ import {MallFloor} from "./core/MallLayout"
 import {PlanFrame} from "./core/PlanFrame"
 import {TripController} from "./TripController"
 
-/** Light tones only (rgb, alpha). Floors are see-through so the route thread and the grid read on top. */
+/**
+ * Light tones (rgb, alpha). The floor is solid (a warm stone plate, lighter walkways) so it reads as a mall, not the
+ * preview's grid; the route thread still draws on top of it (flat layers write no depth).
+ */
 const TONES: Record<Tone, [number, number, number, number]> = {
-  plate: [0.82, 0.84, 0.86, 0.35],
-  corridor: [0.93, 0.92, 0.88, 0.55],
+  plate: [0.74, 0.7, 0.64, 1],
+  outer: [0.8, 0.84, 0.9, 1],
+  ceiling: [0.86, 0.88, 0.92, 1],
+  corridor: [0.88, 0.86, 0.82, 1],
   stairs: [1, 0.86, 0.6, 0.6],
   ramp: [0.7, 0.95, 0.75, 0.6],
   flight: [1, 0.8, 0.5, 0.7],
@@ -97,10 +102,11 @@ export class MallView extends BaseScriptComponent {
     this.propRoot.setParent(this.sceneObject)
     this.label = global.scene.createSceneObject("MallMockupLabel")
     this.label.setParent(this.camera)
-    this.label.getTransform().setLocalPosition(new vec3(0, 13, -70))
+    // Low on the left, out of the way of the menu, Pip and the path (the strip docks low right).
+    this.label.getTransform().setLocalPosition(new vec3(-11, -19, -70))
     const lt = this.label.createComponent("Component.Text") as Text
     lt.text = "Mall mock-up (preview only)"
-    lt.size = 28
+    lt.size = 20
     lt.depthTest = false
     // Drawn last so shop furniture in front of the camera never hides it.
     lt.renderOrder = 1000
@@ -117,15 +123,15 @@ export class MallView extends BaseScriptComponent {
     const map = trip.venueMap
     const a = this.state.step({
       preview: global.deviceInfoSystem.isEditor() && map !== null,
-      frame: trip.planFrame,
-      floor: trip.currentFloor,
-      floorY: trip.floorY,
+      frame: trip.mallFrame,
+      floor: trip.mallFloor,
+      floorY: trip.mallFloorY,
     })
     if (a.hide) this.hide()
     if (a.build !== null) {
       const layout = mallLayout(map!, a.build)
-      this.build(trip.planFrame!, mallMesh(layout), layout)
-      this.buildProps(trip.planFrame!, layout)
+      this.build(trip.mallFrame!, mallMesh(layout), layout)
+      this.buildProps(trip.mallFrame!, layout)
     }
   }
 
@@ -268,14 +274,14 @@ export class MallView extends BaseScriptComponent {
       const [r, g, b] = THEME_FASCIA[t] ?? THEME_FASCIA.none
       return [`fascia ${t}`, [r, g, b, 1]]
     }
-    if (f.tone === "wall") {
+    if (f.tone === "wall" || f.tone === "outer") {
       const dx = f.pts[1].x - f.pts[0].x
       const dy = f.pts[1].y - f.pts[0].y
       const l = Math.hypot(dx, dy) || 1
       const lit = Math.abs((-dy / l) * LIGHT.x + (dx / l) * LIGHT.y)
       const i = Math.min(SHADES.length - 1, Math.floor(lit * SHADES.length))
-      const [r, g, b, a] = TONES.wall
-      return [`wall ${i}`, [r * SHADES[i], g * SHADES[i], b * SHADES[i], a]]
+      const [r, g, b, a] = TONES[f.tone]
+      return [`${f.tone} ${i}`, [r * SHADES[i], g * SHADES[i], b * SHADES[i], a]]
     }
     return [f.tone, TONES[f.tone]]
   }
@@ -286,7 +292,8 @@ export class MallView extends BaseScriptComponent {
     const v = so.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
     const m = this.material.clone()
     m.mainPass.baseColor = new vec4(r, g, b, al)
-    m.mainPass.twoSided = true
+    // The ceiling shows from below only, so overhead shots still look in.
+    m.mainPass.twoSided = key !== "ceiling"
     m.mainPass.blendMode = BlendMode.Normal
     m.mainPass.depthWrite = !flat
     v.mainMaterial = m

@@ -54,5 +54,5 @@
     - '// @input SceneObject tripObject {"hint":"Object with the TripController"}'
     - '// @input SceneObject camera {"hint":"The camera (a child of this rig)"}'
     - '// @input bool walkCamera = true {"hint":"Walk the preview camera during Demo walk"}'
-    - '// @input float tiltDeg = -22 {"hint":"Look down this much while walking (degrees, negative = down) so the route and Pip are in view"}'
+    - '// @input float tiltDeg = -13 {"hint":"Look down this much while walking (degrees, negative = down) so the route and Pip are in view"}'
     - '// @input Asset.Material gridMaterial {"hint":"Unlit material for the preview floor grid (none = no grid)"}'

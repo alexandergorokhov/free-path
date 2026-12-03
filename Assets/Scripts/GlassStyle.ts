@@ -6,7 +6,7 @@ import {Button} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/Button"
  * Fill behind panels and captions: a cool blue-grey at about half opacity. On Specs (an additive display) it reads
  * as a faint frosted tint behind bright text; in the preview it shows the scene through it.
  */
-export const GLASS_FILL = new vec4(0.16, 0.22, 0.3, 0.6)
+export const GLASS_FILL = new vec4(0.1, 0.14, 0.2, 0.68)
 /** Button fill opacity: a little stronger than the panel so buttons read as buttons. */
 export const BUTTON_OPACITY = 0.8
 

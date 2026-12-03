@@ -104,6 +104,8 @@ export class TripController extends BaseScriptComponent {
   private cardFloor: number | null = null
   private venue: Venue | null = null
   private peek: ItemPeek | null = null
+  /** Frame from the last scan, before any route (preview mall only). */
+  private scanFrame: PlanFrame | null = null
   private lastStoreId: string | null = null
   private offerNode: string | null = null
   private _lastStoreText = ""
@@ -145,6 +147,22 @@ export class TripController extends BaseScriptComponent {
   get currentFloor(): number | null {
     if (this.frame === null) return null
     return this._cursor?.floor ?? this.youFloor ?? this._flow?.start?.floor ?? null
+  }
+  /**
+   * Preview mall mock-up only (read by MallView): the route's frame, floor and floor height once a route runs; between a
+   * scan and the first route, the frame from the scan (you at the sign, floor 1.5 m below your eyes), so the mall shows
+   * while you set up.
+   */
+  get mallFrame(): PlanFrame | null {
+    return this.frame ?? this.scanFrame
+  }
+  get mallFloor(): number | null {
+    if (this.frame !== null) return this.currentFloor
+    return this.scanFrame !== null ? this._flow?.start?.floor ?? null : null
+  }
+  get mallFloorY(): number | null {
+    // A new frame starts with the floor 1.5 m below your eyes; finding it only ever refines that (no blink while it looks).
+    return (this.frame ?? this.scanFrame)?.floorY ?? null
   }
   /** The demo walker's plan point, or null when you walk for real (read by DemoCamera). */
   get walkerPos(): P2 | null {
@@ -259,6 +277,9 @@ export class TripController extends BaseScriptComponent {
     this.panel.onVoiceGuide.add(() => this.onVoiceGuide())
     this.panel.onFakeObstacle.add(() => this.onFakeObstacle())
     this.panel.onTakeMeThere.add(() => this.takeMeThere())
+    this.panel.onBack.add(() => this.answerBack())
+    // The item floats in the menu's answer space (made at run time, so it is handed over here).
+    if (this.peek && !this.peek.anchor) this.peek.anchor = this.panel.peekAnchor
     this.startVoice()
     // Hide the panel one frame later, after every UI Kit element has run its OnStart init.
     const once = this.createEvent("UpdateEvent")
@@ -277,6 +298,7 @@ export class TripController extends BaseScriptComponent {
     if (!r.ok) return
     this.endTrip()
     this.menu.routeEnded()
+    this.scanFrame = this.frameHere()
     const panel = this.panel!
     panel.sceneObject.enabled = true
     panel.setStatus(`You're at ${flow.start!.label ?? flow.start!.id}. How do you get around?`)
@@ -314,17 +336,22 @@ export class TripController extends BaseScriptComponent {
 
   /** A new route from the scanned sign: you stand at its node, facing your gaze. */
   private startRoute(): void {
-    const flow = this._flow!
-    const cam = this.camera.getTransform()
-    const p = cam.getWorldPosition()
-    const look = cam.getWorldRotation().multiplyVec3(new vec3(0, 0, -1))
-    const yawDeg = (Math.atan2(-look.x, -look.z) * 180) / Math.PI
-    this.frame = new PlanFrame({anchorWorld: {x: p.x, z: p.z}, anchorPlan: {x: flow.start!.x, y: flow.start!.y}, yawDeg, floorY: p.y - EYE_HEIGHT_CM})
+    this.frame = this.frameHere()
     this.floor.reset()
     this.lastFloorSample = -1
     this._demoWalk = false
     this.simPos = null
     this.useRoute("")
+  }
+
+  /** Plan frame with you standing at the scanned sign's node, facing your gaze. */
+  private frameHere(): PlanFrame {
+    const flow = this._flow!
+    const cam = this.camera.getTransform()
+    const p = cam.getWorldPosition()
+    const look = cam.getWorldRotation().multiplyVec3(new vec3(0, 0, -1))
+    const yawDeg = (Math.atan2(-look.x, -look.z) * 180) / Math.PI
+    return new PlanFrame({anchorWorld: {x: p.x, z: p.z}, anchorPlan: {x: flow.start!.x, y: flow.start!.y}, yawDeg, floorY: p.y - EYE_HEIGHT_CM})
   }
 
   /** Take the flow's current route (after start, lift out, or off route). */
@@ -533,6 +560,13 @@ export class TripController extends BaseScriptComponent {
     })
   }
 
+  /** Back on a store answer: put it away (the mode or place list shows again). */
+  private answerBack(): void {
+    this.offerNode = null
+    this.panel?.setOffer(false)
+    this.peek?.clear()
+  }
+
   private takeMeThere(): void {
     const node = this.offerNode
     if (node === null || !this.map) return
@@ -694,6 +728,12 @@ export class TripController extends BaseScriptComponent {
 
   private tick(): void {
     const flow = this._flow
+    // The menu makes room for the item while it is shown; the sign steps aside while the menu is open in front of it.
+    if (this.panel) this.panel.setPeekSpace(this.peek !== null && this.peek.hasModel)
+    if (this.sign) {
+      const show = !(this.scanned && this.menu.open)
+      if (this.sign.sceneObject.enabled !== show) this.sign.sceneObject.enabled = show
+    }
     const frame = this.frame
     if (!flow || !frame || !this.panel || !this.view) return
     const cursor = this._cursor
