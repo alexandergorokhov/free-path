@@ -73,7 +73,7 @@ describe("mallMesh: floor", () => {
   it("colours stairs and ramp strips by their kind", () => {
     const c = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }] as MallFloor["plate"];
     const m = mallMesh(floorOf({ strips: [{ from: "a", to: "b", kind: "stairs", corners: c }, { from: "b", to: "c", kind: "ramp", corners: c }] }));
-    expect(m.faces.map((f) => f.tone).sort()).toEqual(["plate", "ramp", "stairs"]);
+    expect(m.faces.map((f) => f.tone).filter((t) => t !== "outer" && t !== "ceiling").sort()).toEqual(["plate", "ramp", "stairs"]);
   });
 
   it("marks a flight leaving the floor with a flat face from start to end", () => {
@@ -104,9 +104,9 @@ describe("mallMesh: floor", () => {
     });
   });
 
-  it("an empty floor has only its plate, its outer walls and no signs", () => {
+  it("an empty floor has only its plate, its outer walls, its ceiling and no signs", () => {
     const m = mallMesh(floorOf());
-    expect(m.faces.map((f) => f.tone).sort()).toEqual(["outer", "outer", "outer", "outer", "plate"]);
+    expect(m.faces.map((f) => f.tone).sort()).toEqual(["ceiling", "outer", "outer", "outer", "outer", "plate"]);
     expect(m.signs).toEqual([]);
   });
 
@@ -126,10 +126,22 @@ describe("mallMesh: floor", () => {
     }
   });
 
-  it("a floor with no plate (nothing on it) gets no outer walls", () => {
+  it("closes the top with one ceiling over the plate at OUTER_WALL_M, its corners in the plate's reverse order (it faces down)", () => {
+    const m = mallMesh(floorOf());
+    const c = m.faces.filter((f) => f.tone === "ceiling");
+    expect(c).toHaveLength(1);
+    const plate = floorOf().plate;
+    const want = [plate[3], plate[2], plate[1], plate[0]];
+    c[0].pts.forEach((p, i) => {
+      expect(near0(p, want[i])).toBe(true);
+      expect(p.h).toBe(OUTER_WALL_M);
+    });
+  });
+
+  it("a floor with no plate (nothing on it) gets no outer walls or ceiling", () => {
     const z = { x: 0, y: 0 };
     const m = mallMesh(floorOf({ plate: [z, z, z, z] }));
-    expect(m.faces.filter((f) => f.tone === "outer")).toEqual([]);
+    expect(m.faces.filter((f) => f.tone === "outer" || f.tone === "ceiling")).toEqual([]);
   });
 });
 
@@ -256,7 +268,7 @@ describe("mallMesh: lifts and the desk", () => {
     const desk = m.faces.filter((f) => f.tone === "desk");
     // four sides and the top
     expect(desk).toHaveLength(5);
-    expect(m.faces.filter((f) => f.tone !== "desk" && f.tone !== "plate")).toEqual([]);
+    expect(m.faces.filter((f) => f.tone !== "desk" && f.tone !== "plate" && f.tone !== "outer" && f.tone !== "ceiling")).toEqual([]);
     expect(m.signs[0].at.h).toBeGreaterThan(1.1);
     expect(m.signs[0].at.h).toBeLessThan(2.5);
   });
