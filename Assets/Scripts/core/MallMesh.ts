@@ -1,4 +1,4 @@
-// Owns: turning one MallLayout floor into flat and upright faces (plan metres x/y plus height h in metres) with a tone each (box faces also carry their box id), and the name signs above the store doors, for the preview-only mall mock-up.  Talks to: MallLayout, PlanFrame (PlanXY type).  Must not: touch Lens types or globals, pick colours, change the layout, or be drawn on Specs.
+// Owns: turning one MallLayout floor into flat and upright faces (outer walls ringing the plate and a ceiling included) (plan metres x/y plus height h in metres) with a tone each (box faces also carry their box id), and the name signs above the store doors, for the preview-only mall mock-up.  Talks to: MallLayout, PlanFrame (PlanXY type).  Must not: touch Lens types or globals, pick colours, change the layout, or be drawn on Specs.
 import { BoxKind, MallBox, MallFloor, Quad4 } from "./MallLayout";
 import { PlanXY } from "./PlanFrame";
 
@@ -6,6 +6,8 @@ import { PlanXY } from "./PlanFrame";
 export const FASCIA_M = 0.7;
 /** Width of the pillars at each end of an open storefront (m). */
 export const PILLAR_M = 0.25;
+/** Outer walls around the floor plate: tall enough to close the view from inside (m), under the 4 m mock-up height. */
+export const OUTER_WALL_M = 3.6;
 /** Flat layers, all under the route thread (2 cm). */
 const PLATE_H = 0.003;
 const CORRIDOR_H = 0.01;
@@ -18,7 +20,7 @@ const SIGN_OUT_M = 0.03;
 const LIFT_SIGN_DROP_M = 0.3;
 const DESK_SIGN_RISE_M = 0.6;
 
-export type Tone = "plate" | "corridor" | "stairs" | "ramp" | "flight" | "wall" | "roof" | "fascia" | "lift" | "desk";
+export type Tone = "plate" | "outer" | "ceiling" | "corridor" | "stairs" | "ramp" | "flight" | "wall" | "roof" | "fascia" | "lift" | "desk";
 export interface P3 {
   x: number;
   y: number;
@@ -91,6 +93,14 @@ function signOf(b: MallBox): MallSign {
 /** Faces and signs for one floor of the mock-up. */
 export function mallMesh(f: MallFloor): MallMesh {
   const faces: Face[] = [flat(f.plate, PLATE_H, "plate")];
+  const [lo, , hi] = f.plate;
+  // Close the mock-up off: what lies beyond the plate is the empty preview room, not the mall.
+  if (hi.x > lo.x && hi.y > lo.y) {
+    for (let i = 0; i < 4; i++) faces.push(upright(f.plate[i], f.plate[(i + 1) % 4], 0, OUTER_WALL_M, "outer"));
+    // Reverse order: wound the other way round from the floor, so a one-sided ceiling shows from below only.
+    const [a, b, c, d] = f.plate;
+    faces.push(flat([d, c, b, a], OUTER_WALL_M, "ceiling"));
+  }
   for (const s of f.strips) faces.push(flat(s.corners, CORRIDOR_H, s.kind === "stairs" ? "stairs" : s.kind === "ramp" ? "ramp" : "corridor"));
   for (const p of f.pads) faces.push(flat(p.corners, CORRIDOR_H, "corridor"));
   for (const fl of f.flights) faces.push(flat(flightQuad(fl.start, fl.end), FLIGHT_H, "flight"));
