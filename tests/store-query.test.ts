@@ -97,6 +97,14 @@ describe("StoreQuery: an item somebody sells", () => {
     expect(a.deal).toBe(null);
   });
 
+  it("an item at a store that is closed now says so, and when it opens", () => {
+    expect(ask("umbrellas", at(MON, 8)).text).toBe(
+      "Northwind Outdoor has compact umbrellas, $12–25, in stock. It's closed now (opens 9 am today). 20% off umbrellas today (Sponsored). Take me there?",
+    );
+    expect(ask("umbrellas", at(SUN, 19)).text).toContain("It's closed now (opens 9 am tomorrow).");
+    expect(ask("umbrellas").text).not.toContain("closed");
+  });
+
   it("a non-sponsored deal has no label; cents are kept", () => {
     expect(ask("croissants").text).toBe("Golden Crust Bakery has croissants, $3.50, in stock. 2 croissants for $5 before 11 am. Take me there?");
     expect(ask("croissants").deal?.sponsored).toBe(false);
