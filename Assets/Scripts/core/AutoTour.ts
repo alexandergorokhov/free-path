@@ -40,7 +40,8 @@ const press = (button: TourButton): TourAct => ({ kind: "press", button });
 const type = (text: string): TourAct => ({ kind: "type", text });
 
 /** The story, beat by beat, with the same holds as the LEAF demo-tour. */
-export const TOUR_STEPS: TourStep[] = [
+export function tourSteps(): TourStep[] {
+  return [
   { act: { kind: "scan" }, hold: 1.5, what: "scan the sign" },
   { act: { kind: "mode", mode: "stepFree" }, hold: BEAT * 2, what: "step-free" },
   { act: type("Is Northwind open?"), hold: BEAT + 1.5, what: "is Northwind open?" },
@@ -62,11 +63,13 @@ export const TOUR_STEPS: TourStep[] = [
   { act: press("FakeObstacle"), until: "headsUp", hold: BEAT, what: "heads-up" },
   { act: press("DemoWalk"), only: (o) => o.walking, hold: 0, what: "stop the walk" },
   { act: press("VoiceGuide"), only: (o) => o.guideOn, hold: 0, what: "voice guide off" },
-];
+  ];
+}
 
 type Phase = "before" | "wait" | "hold";
 
 export class AutoTour {
+  private readonly steps = tourSteps();
   private step = -1;
   private phase: Phase = "before";
   private since = 0;
@@ -97,7 +100,7 @@ export class AutoTour {
   /** One frame: the act to do now, or null. */
   tick(o: TourObs): TourAct | null {
     while (this.running) {
-      const s = TOUR_STEPS[this.step];
+      const s = this.steps[this.step];
       if (this.phase === "before") {
         if (o.nowS - this.since < (s.before ?? 0)) return null;
         const doIt = s.act !== undefined && (s.only === undefined || s.only(o));
@@ -110,7 +113,7 @@ export class AutoTour {
         }
       }
       if (this.phase === "wait") {
-        if (s.until !== undefined && !met(s.until, o, this.base!)) {
+        if (s.until !== undefined && !waitOver(s.until, o, this.base!)) {
           if (o.nowS - this.since > TOUR_TIMEOUT_S) {
             this._failed = `timed out waiting for: ${s.what}`;
             this.stop();
@@ -135,11 +138,12 @@ export class AutoTour {
   private next(nowS: number): void {
     this.step += 1;
     this.enter("before", nowS);
-    if (this.step >= TOUR_STEPS.length) this.stop();
+    if (this.step >= this.steps.length) this.stop();
   }
 }
 
-function met(w: TourWait, o: TourObs, base: TourObs): boolean {
+/** Whether a wait is over: `base` is what the lens reported when the step's act was done. */
+export function waitOver(w: TourWait, o: TourObs, base: TourObs): boolean {
   switch (w) {
     case "floorFound":
       return o.floorFound;

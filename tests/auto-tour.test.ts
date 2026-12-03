@@ -1,6 +1,6 @@
 // Owns: tests for AutoTour (the preview "Auto tour": the demo story as steps, run from what the lens reports).  Talks to: AutoTour.  Must not: touch Lens.
 import { describe, expect, it } from "vitest";
-import { AutoTour, TourObs, TOUR_STEPS, TOUR_TIMEOUT_S } from "../Assets/Scripts/core/AutoTour";
+import { AutoTour, TourObs, tourSteps, TOUR_TIMEOUT_S, waitOver } from "../Assets/Scripts/core/AutoTour";
 
 const idle = (nowS: number, o: Partial<TourObs> = {}): TourObs => ({
   nowS,
@@ -94,7 +94,7 @@ describe("AutoTour: the demo story", () => {
   });
 
   it("skips a press that is not needed (the voice guide already off, the walk already on)", () => {
-    const steps = TOUR_STEPS.filter((s) => s.only);
+    const steps = tourSteps().filter((s) => s.only);
     expect(steps.length).toBeGreaterThan(0);
     const tour = new AutoTour();
     tour.start(0);
@@ -138,7 +138,113 @@ describe("AutoTour: the demo story", () => {
   });
 
   it("counts on reports that change, not on values: Pip's answer, a new cue, a heads-up", () => {
-    const waits = TOUR_STEPS.map((s) => s.until).filter((u) => u !== undefined);
+    const waits = tourSteps().map((s) => s.until).filter((u) => u !== undefined);
     expect(waits).toEqual(expect.arrayContaining(["answered", "cue", "headsUp", "arrived", "floorFound", "atRideOrArrived"]));
+  });
+
+  it("holds each beat as long as the LEAF demo-tour does", () => {
+    expect(tourSteps().map((s) => s.hold)).toEqual([1.5, 7, 5, 10.5, 3.5, 0, 0.5, 3.5, 5.5, 4, 3.5, 3.5, 0, 0, 5.5, 0, 0, 3.5, 3.5, 0, 0]);
+    expect(tourSteps().filter((s) => s.before !== undefined).map((s) => [s.what, s.before])).toEqual([["arrived at the café", 1.5]]);
+  });
+
+  it("every step has a name (a timeout says which wait it gave up on)", () => {
+    const names = tourSteps().map((s) => s.what);
+    expect(names.every((n) => n.length > 3)).toBe(true);
+    expect(names).toContain("arrived at Northwind");
+    expect(names.slice(-2)).toEqual(["stop the walk", "voice guide off"]);
+  });
+
+  it("presses only what is needed: walk when stopped, ride when not there yet, guide off/on as it stands", () => {
+    const step = (what: string, i = 0) => tourSteps().filter((s) => s.what === what)[i];
+    const o = idle(0);
+    expect(step("walk").only!(o)).toBe(true);
+    expect(step("walk").only!({ ...o, walking: true })).toBe(false);
+    expect(step("at the lift").only!(o)).toBe(true);
+    expect(step("at the lift").only!({ ...o, walking: true })).toBe(false);
+    expect(step("a spoken cue").only!({ ...o, walking: true })).toBe(false);
+    expect(step("arrived at the café").only!(o)).toBe(true);
+    expect(step("arrived at the café").only!({ ...o, arrived: true })).toBe(false);
+    expect(step("voice guide off").only!(o)).toBe(false);
+    expect(step("voice guide off").only!({ ...o, guideOn: true })).toBe(true);
+    expect(step("voice guide on").only!({ ...o, guideOn: true })).toBe(false);
+    expect(step("stop the walk").only!(o)).toBe(false);
+    expect(step("stop the walk").only!({ ...o, walking: true })).toBe(true);
+    expect(tourSteps().filter((s) => s.only).length).toBe(9);
+  });
+
+  it("waits are over only when the lens says so (counters must grow, the cue must change)", () => {
+    const b = idle(0, { answers: 2, headsUps: 1, cue: "lift ahead" });
+    expect(waitOver("floorFound", b, b)).toBe(false);
+    expect(waitOver("floorFound", { ...b, floorFound: true }, b)).toBe(true);
+    expect(waitOver("arrived", b, b)).toBe(false);
+    expect(waitOver("arrived", { ...b, arrived: true }, b)).toBe(true);
+    expect(waitOver("atRideOrArrived", b, b)).toBe(false);
+    expect(waitOver("atRideOrArrived", { ...b, atRide: true }, b)).toBe(true);
+    expect(waitOver("atRideOrArrived", { ...b, arrived: true }, b)).toBe(true);
+    expect(waitOver("answered", b, b)).toBe(false);
+    expect(waitOver("answered", { ...b, answers: 3 }, b)).toBe(true);
+    expect(waitOver("cue", b, b)).toBe(false);
+    expect(waitOver("cue", { ...b, cue: "turn left" }, b)).toBe(true);
+    expect(waitOver("headsUp", b, b)).toBe(false);
+    expect(waitOver("headsUp", { ...b, headsUps: 2 }, b)).toBe(true);
+  });
+
+  it("a step with only a wait does nothing itself (null, not an empty act)", () => {
+    const tour = new AutoTour();
+    tour.start(0);
+    let t = 0;
+    let walked = false;
+    while (!walked && t < 60) {
+      const a = tour.tick(idle(t, { floorFound: true }));
+      walked = a !== null && a.kind === "press" && a.button === "DemoWalk";
+      t += 0.1;
+    }
+    expect(walked).toBe(true);
+    // Now waiting to arrive at Northwind (after the 0.5 s hold): nothing to do.
+    for (let k = 0; k < 20; k++) expect(tour.tick(idle(t + k, { floorFound: true }))).toBe(null);
+    expect(tour.running).toBe(true);
+  });
+
+  it("waits the step's 'before' time, then presses Ride", () => {
+    const tour = new AutoTour();
+    tour.start(0);
+    let o = idle(0, { floorFound: true });
+    let t = 0;
+    let last = "";
+    // Walk through until the chat is answered, arriving everywhere at once except at the lift.
+    while (t < 200 && last !== "at-lift") {
+      const a = tour.tick({ ...o, nowS: t });
+      if (a && a.kind === "type" && a.text.startsWith("Pip")) o = { ...o, answers: o.answers + 1 };
+      if (a && a.kind === "type" && a.text.startsWith("Take me")) o = { ...o, arrived: false };
+      if (a && a.kind === "press" && a.button === "DemoWalk") o = { ...o, arrived: o.answers > 0 ? false : true, atRide: o.answers > 0 };
+      if (a && a.kind === "press" && a.button === "DemoWalk" && o.answers > 0) last = "at-lift";
+      t += 0.1;
+    }
+    expect(last).toBe("at-lift");
+    // At the lift now: the wait is over, then 1.5 s before the Ride press.
+    const t0 = t;
+    expect(tour.tick({ ...o, nowS: t0 })).toBe(null);
+    expect(tour.tick({ ...o, nowS: t0 + 1.4 })).toBe(null);
+    expect(tour.tick({ ...o, nowS: t0 + 1.6 })).toEqual({ kind: "press", button: "Ride" });
+  });
+
+  it("a hold ends at its time, not before", () => {
+    const tour = new AutoTour();
+    tour.start(0);
+    tour.tick(idle(0));
+    expect(tour.tick(idle(1.49))).toBe(null);
+    expect(tour.tick(idle(1.5))?.kind).toBe("mode");
+  });
+
+  it("gives up only once the wait is past the timeout", () => {
+    const tour = new AutoTour();
+    tour.start(0);
+    let t = 0;
+    let a = null;
+    while ((a = tour.tick(idle(t))) === null || a.kind !== "press") t += 0.1;
+    tour.tick(idle(t + TOUR_TIMEOUT_S));
+    expect(tour.running).toBe(true);
+    tour.tick(idle(t + TOUR_TIMEOUT_S + 0.1));
+    expect(tour.running).toBe(false);
   });
 });
