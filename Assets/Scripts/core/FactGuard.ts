@@ -31,6 +31,7 @@ export function factLines(facts: StoreFact[]): string[] {
     if (f.kind === "item") {
       const price = f.price ? `${formatPrice(f.price)}, ` : "";
       lines.push(`${name} (floor ${f.store.floor}) has ${f.plural}: ${price}${stockPhrase(f.stock)}.`);
+      if (!f.open.open && f.open.next) lines.push(`${name} is closed now, opens at ${nextOpening(f.open.next)}.`);
     } else {
       const o = f.open;
       const today = f.today ? `open today ${formatTime(f.today.open)} to ${formatTime(f.today.close)}` : "closed today";

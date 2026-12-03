@@ -126,6 +126,7 @@ function itemFact(s: Store, it: StoreItem, t: VenueTime): ItemFact {
     stock: it.stock,
     model: it.model ?? null,
     deal: dealFor(s, it.item, t),
+    open: openState(weekOf(s), t),
   };
 }
 

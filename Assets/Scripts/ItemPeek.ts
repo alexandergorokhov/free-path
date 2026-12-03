@@ -68,7 +68,7 @@ export class ItemPeek extends BaseScriptComponent {
     this.createEvent("UpdateEvent").bind(() => this.tick())
   }
 
-  /** Shows the model (if we have it) and the deal chip; empty key / text hides that part. */
+  /** Shows the model (if we have it) and, under it, the deal chip; empty key / text hides that part. */
   show(modelKey: string | null, deal: {text: string; sponsored: boolean} | null): void {
     this.clear()
     const cam = this.camera.getTransform()
@@ -92,7 +92,8 @@ export class ItemPeek extends BaseScriptComponent {
         print(`[Peek] no model "${modelKey}"`)
       }
     }
-    if (deal && this.chip) {
+    // The chip labels the item: with no model the deal (and "Sponsored") is in the answer text only, so nothing floats loose over the menu.
+    if (deal && this.chip && this.shown) {
       this._chipText = deal.sponsored ? `${deal.text} · Sponsored` : deal.text
       this.chip.text = this._chipText
       this.chip.sceneObject.enabled = true

@@ -22,6 +22,8 @@ export interface ItemFact {
   model: string | null;
   /** The store's deal when it covers this item and has not ended. */
   deal: Deal | null;
+  /** Whether the store is open now (an item at a closed store says when it opens). */
+  open: OpenState;
 }
 
 /** Where a store is and whether it is open (for "is X open", "when does X close", or just "X"). */

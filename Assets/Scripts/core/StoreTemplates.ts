@@ -54,7 +54,8 @@ function sentence(f: StoreFact): string {
   if (f.kind === "absent") return `${name} doesn't list ${f.item}.`;
   if (f.kind === "item") {
     const price = f.price ? `, ${formatPrice(f.price)}` : "";
-    return withDeal(`${name} has ${f.plural}${price}, ${stockPhrase(f.stock)}.`, f.deal);
+    const closed = !f.open.open && f.open.next ? ` It's closed now (opens ${nextOpening(f.open.next)}).` : "";
+    return withDeal(`${name} has ${f.plural}${price}, ${stockPhrase(f.stock)}.${closed}`, f.deal);
   }
   const o = f.open;
   const state = o.open ? `, open now until ${formatTime(o.closesAt!)}` : o.next ? `, closed now (opens ${nextOpening(o.next)})` : "";

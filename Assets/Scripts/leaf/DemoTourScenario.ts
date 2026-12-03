@@ -1,4 +1,4 @@
-// Owns: the scripted demo tour for the preview video: plays the BUILD-PLAN § 7 story with pauses long enough to watch (scan → ask the mall → take me there → arrive + trick → café via the lift → lift out, re-route → chat with Pip → ride → arrive → voice guide + obstacle heads-up), and checks each beat happened.  Talks to: the scene through SIK interactables and the UI Kit text field (text set as if typed); TripController, ItemPeek, DemoCamera (read only); hides LEAF's own debug overlay while it runs. Preview-first: the walking-camera check only runs in the editor.  Must not: call TripController methods or change what the lens does (it only presses what a person would press).
+// Owns: the scripted demo tour for the preview video: plays the BUILD-PLAN § 7 story with pauses long enough to watch (scan → is it open? → ask the mall → take me there → arrive + trick → café via the lift → lift out, re-route → chat with Pip → ride → arrive → voice guide + obstacle heads-up), and checks each beat happened.  Talks to: the scene through SIK interactables and the UI Kit text field (text set as if typed); TripController, ItemPeek, DemoCamera (read only); hides LEAF's own debug overlay while it runs. Preview-first: the walking-camera check only runs in the editor.  Must not: call TripController methods or change what the lens does (it only presses what a person would press).
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
@@ -83,7 +83,15 @@ export class DemoTourScenario extends Scenario {
     await this.pinch("Mode-stepFree")
     await this.beat(1, "scanned, step-free", BEAT_MS * 2)
 
-    // 2. Ask the mall: answer from store data, item peek, Sponsored chip, Take me there.
+    // 2. Opening hours, from store data.
+    await this.type("Is Northwind open?")
+    expect(trip.lastIntent).toBe("store")
+    // No item, so no loose deal chip over the menu (the deal is in the answer text).
+    expect(peek.chipText).toBe("")
+    await this.beat(2, "is Northwind open?", BEAT_MS + 1500)
+
+    // 3. Ask the mall: answer from store data, item peek, Sponsored chip, Take me there.
+
     await this.type("Does anyone sell umbrellas?")
     expect(trip.lastIntent).toBe("store")
     expect(peek.hasModel).toBe(true)
@@ -93,37 +101,37 @@ export class DemoTourScenario extends Scenario {
     await this.until("floor found", () => trip.floorFound, 4000)
     // A guide left on by an earlier run would hide the route: turn it off now the trip section (and its button) shows.
     if (trip.guideOn) await this.pinch("VoiceGuide")
-    await this.beat(2, "umbrellas → Northwind, take me there")
+    await this.beat(3, "umbrellas → Northwind, take me there")
 
-    // 3. Walk there with Pip ahead; the camera walks with you.
+    // 4. Walk there with Pip ahead; the camera walks with you.
     await this.pinch("DemoWalk")
     await sleep(500)
     // The walking camera is a preview stand-in; on Specs you walk.
     if (global.deviceInfoSystem.isEditor()) expect(rig.active).toBe(true)
     await this.walkTo(trip, "arrived at Northwind")
-    await this.beat(3, "arrived, Pip's trick")
+    await this.beat(4, "arrived, Pip's trick")
 
-    // 4. To the café upstairs: the step-free route takes the lift.
+    // 5. To the café upstairs: the step-free route takes the lift.
     await this.type("Take me to the cafe")
     expect(trip.flow!.destination!.id).toBe("coffee")
     await this.until("floor found", () => trip.floorFound, 4000)
-    await this.beat(4, "café via the lift")
+    await this.beat(5, "café via the lift", BEAT_MS + 2000)
 
-    // 5. HERO: the lift goes out of service while you roll; the line re-routes in front of you.
+    // 6. HERO: the lift goes out of service while you roll; the line re-routes in front of you.
     await this.pinch("DemoWalk")
     await sleep(4000)
     const lifts = trip.flow!.outOfService.length
     await this.pinch("LiftOut")
     expect(trip.flow!.outOfService.length).toBe(lifts + 1)
-    await this.beat(5, "lift out, re-routed")
+    await this.beat(6, "lift out, re-routed")
 
-    // 6. Chat with Pip on the way (offline reply in this build, labelled).
+    // 7. Chat with Pip on the way (offline reply in this build, labelled).
     const answers = trip.answers
     await this.type("Pip, what's your favourite shop?")
     await this.until("Pip answers", () => trip.answers === answers + 1, 8000)
-    await this.beat(6, "chat with Pip")
+    await this.beat(7, "chat with Pip")
 
-    // 7. Ride the lift (demo control), then arrive.
+    // 8. Ride the lift (demo control), then arrive.
     if (!trip.demoWalking) await this.pinch("DemoWalk")
     await this.until("at the lift", () => {
       const c = trip.cursor
@@ -136,9 +144,9 @@ export class DemoTourScenario extends Scenario {
       await this.pinch("Ride")
       await this.walkTo(trip, "arrived at the café")
     }
-    await this.beat(7, "arrived at the café")
+    await this.beat(8, "arrived at the café", BEAT_MS + 2000)
 
-    // 8. Also: the voice-only guide and an obstacle heads-up (demo control; World Query hits are Specs-only).
+    // 9. Also: the voice-only guide and an obstacle heads-up (demo control; World Query hits are Specs-only).
     await this.type("Where's the toilet")
     await this.until("floor found", () => trip.floorFound, 4000)
     await this.pinch("VoiceGuide")
@@ -150,7 +158,7 @@ export class DemoTourScenario extends Scenario {
     const heads = trip.headsUps
     await this.pinch("FakeObstacle")
     await this.until("heads-up", () => trip.headsUps === heads + 1, 3000)
-    await this.beat(8, "voice guide + heads-up")
+    await this.beat(9, "voice guide + heads-up")
     print("[Tour] done")
   }
 }
