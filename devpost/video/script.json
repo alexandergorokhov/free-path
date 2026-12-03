@@ -1,24 +1,63 @@
 {
   "_owns": "Owns: the words of the demo video (intro voice-over and cards, one lower third per tour beat, end card).  Talks to: tools/cut_demo.py and tools/render_intro.py (they read it).  Must not: hold timings; those come from the Lens Studio log.",
   "intro": [
-    {"say": "Big malls are hard to find your way in.", "card": "Big malls are hard to find your way in."},
-    {"say": "Especially if you use a wheelchair, push a stroller, or can't see the signs.", "card": "Wheelchairs and strollers need step-free routes.", "sub": "Blind and low-vision visitors can't read the signs."},
-    {"say": "And a phone map needs a free hand, and a look down.", "card": "A phone map needs a free hand and a look down."},
-    {"say": "Find Your Way Inside is a lens for Specs.", "card": "Find Your Way Inside", "sub": "A lens for Snap Specs"},
-    {"say": "Ask the mall. Follow Pip. Get there your way.", "card": "Ask the mall · Follow Pip · Get there your way"},
-    {"say": "Here's how it works.", "card": "Here's how it works."}
+    {
+      "say": "Big malls are hard to get around, step-free, or when you can't see the signs.",
+      "card": "Big malls are hard to get around",
+      "sub": "step-free, or when you can't see the signs"
+    },
+    {
+      "say": "Find Your Way Inside, a lens for Specs.",
+      "card": "Find Your Way Inside",
+      "sub": "A lens for Snap Specs"
+    },
+    {
+      "say": "Ask the mall, follow Pip, get there your way.",
+      "card": "Ask the mall · Follow Pip · Get there your way"
+    }
   ],
   "beats": {
-    "1": ["Scan the sign, pick how you get around", "Step-free: lifts and ramps only"],
-    "2": ["“Is Northwind open?”", "Opening hours from store data, checked against the time now"],
-    "3": ["“Does anyone sell umbrellas?”", "Store data, a 3D peek, the deal marked Sponsored"],
-    "4": ["Follow Pip", "The route is drawn on the floor; Pip walks ahead"],
-    "5": ["“Take me to the cafe”", "Step-free, so the route goes by the lift"],
-    "6": ["The lift goes out of service", "The route changes in front of you"],
-    "7": ["Chat with Pip on the way", "Offline reply in the preview (the LLM is Specs-only)"],
-    "8": ["Ride the lift, arrive at the café", ""],
-    "9": ["Voice-only guide, and an obstacle heads-up", "For blind visitors; obstacle detection is Specs-only, simulated here"]
+    "1": [
+      "Scan the sign, pick how you get around",
+      "Step-free: lifts and ramps only"
+    ],
+    "2": [
+      "“Is Northwind open?”",
+      "Opening hours from store data, checked against the time now"
+    ],
+    "3": [
+      "“Does anyone sell umbrellas?”",
+      "Store data, a 3D peek, the deal marked Sponsored"
+    ],
+    "4": [
+      "Follow Pip",
+      "The route is drawn on the floor; Pip walks ahead"
+    ],
+    "5": [
+      "“Take me to the cafe”",
+      "Step-free, so the route goes by the lift"
+    ],
+    "6": [
+      "The lift goes out of service",
+      "The route changes in front of you"
+    ],
+    "7": [
+      "Chat with Pip on the way",
+      "Offline reply in the preview (the LLM is Specs-only)"
+    ],
+    "8": [
+      "Ride the lift, arrive at the café",
+      ""
+    ],
+    "9": [
+      "Voice-only guide, and an obstacle heads-up",
+      "For blind visitors; obstacle detection is Specs-only, simulated here"
+    ]
   },
   "label": "Lens Studio preview render · Specs-only parts are simulated and labelled",
-  "end": ["Find Your Way Inside", "{tests} unit tests · {leaf} LEAF scenarios in the lens · mutation tested", "Specs-only parts (voice, LLM, camera, obstacle detection) are simulated in the preview"]
+  "end": [
+    "Find Your Way Inside",
+    "{tests} unit tests · {leaf} LEAF scenarios in the lens · mutation tested",
+    "Specs-only parts (voice, LLM, camera, obstacle detection) are simulated in the preview"
+  ]
 }

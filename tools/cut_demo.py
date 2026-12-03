@@ -112,6 +112,7 @@ def main() -> None:
     ap.add_argument("--log", type=Path)
     ap.add_argument("--out", type=Path, default=VIDEO / "final.mp4")
     ap.add_argument("--reuse", action="store_true", help="keep build/intro.mp4 and build/main.mp4 from the last run (only the end card and the audio are redone)")
+    ap.add_argument("--chime", action="store_true", help="keep the arrival chime in the mix (off by default)")
     ap.add_argument("--lead", type=float, default=1.8, help="seconds skipped after the run starts (LEAF's debug line is still on screen)")
     ap.add_argument("--tail", type=float, default=2.5, help="seconds the last frame is held (LEAF's debug line comes back right after the tour ends)")
     a = ap.parse_args()
@@ -135,12 +136,13 @@ def main() -> None:
     tx = Texts()
 
     # 1. Intro: one card per voice line, on a dark, blurred, slowly drifting still of the mall.
-    gap = 0.55
+    # The intro stays under 10 s: the tour (how it works) is the video.
+    gap = 0.2
     intro_wavs = [VIDEO / "intro" / f"{i:02d}.wav" for i in range(len(script["intro"]))]
     durs = [wav_seconds(p) + gap for p in intro_wavs]
-    intro_len = 0.8 + sum(durs) + 0.6
+    intro_len = 0.3 + sum(durs) + 0.3
     still_t = tour["beats"][0][0] + 0.5
-    cards, t = [], 0.8
+    cards, t = [], 0.3
     for line, d in zip(script["intro"], durs):
         cards.append(tx.draw(line["card"], 64, "white", "(w-text_w)/2", "(h-text_h)/2-40" if line.get("sub") else "(h-text_h)/2", True, (t, t + d)))
         if line.get("sub"):
@@ -188,10 +190,10 @@ def main() -> None:
                    tx.draw(honest, 28, "white@0.75", "(w-text_w)/2", 570)]) + ",fade=in:0:12,fade=out:st=5.2:d=0.8,format=yuv420p",
          "-c:v", "libx264", "-crf", "18", "end.mp4"])
 
-    # 4. Audio: intro voice lines, Pip's clips and the chime where the lens played them, music ducked under all of it.
+    # 4. Audio: intro voice lines, Pip's clips (and the chime only with --chime) where the lens played them, music ducked under all of it.
     total = intro_len + main_len + end_len
     inputs, parts = [], []
-    t = 0.8
+    t = 0.3
     for p, d in zip(intro_wavs, durs):
         inputs += ["-i", str(p)]
         parts.append((len(inputs) // 2 - 1, t, 1.0))
@@ -202,6 +204,8 @@ def main() -> None:
         rel = at - t_in
         if rel < 0 or rel > main_len:
             continue
+        if name == "@chime" and not a.chime:
+            continue  # Alex: no beep on arrival (round 3 takes it out of the lens too).
         p = chime if name == "@chime" else voice_dir / f"{name}.wav"
         if not p.exists():
             print(f"  no file for {name}, skipped")

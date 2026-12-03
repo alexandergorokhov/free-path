@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "devpost" / "video" / "script.json"
 OUT_DIR = ROOT / "devpost" / "video" / "intro"
 VOICE = "af_heart"
-SPEED = 0.95
+SPEED = 1.05
 PAD_S = 0.03
 
 
