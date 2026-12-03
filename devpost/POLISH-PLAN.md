@@ -93,7 +93,7 @@ Music: **b and c are both OK** (`devpost/video/final-b.mp4`, `final-c.mp4`). Pic
 3. **Remove the beep (route chime) on arrival.** Arrival is shown, not beeped. Pip's spoken line is enough.
 4. **Hide the menu once walking starts.** Bring it back by voice ("menu", "show menu", "options") or the small strip. Nothing should cover the path while walking.
 5. **Make the mall look like a mall.** Look at the Round 1 Pathpal preview (`Lens/first-step/first-step`) for ideas only, never copy files, code, scenes or models (rule 1). Aim for real storefronts, signage, lighting and depth, so the trip reads at a glance.
-6. **Video rules (Alex):** the intro is **10 s at most** (done Dec 3: 3 lines, 9.9 s). The core of the video is **how the app works**. Keep the whole tour, never trim it to save time, and give each beat enough time and a caption that explains what the lens is doing and why. The arrival beep is out of the mix (`cut_demo.py --chime` only on request).
+6. **Video (Alex):** the intro explaining the situation is too long. Make it **10 s at most**. The core of the video is **how the app works**. Pay attention to it: show the whole tour, never trim it to save time, give each beat enough time, and add a caption that explains what the lens is doing and why. No arrival beep in the mix. (Tooling is ready: `script.json` has a 3-line intro, `cut_demo.py` leaves the chime out unless `--chime`. Do the real pass at the re-record.)
 7. Then re-record demo-tour and the Auto tour, re-cut with music b or c, run all LEAF and the full review again.
 
 ## How to play with it now (Lens Studio Preview)
