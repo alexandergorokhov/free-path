@@ -81,7 +81,19 @@ Rules that still apply: TDD for any logic (in `core/`, tested); preview-only sta
 7. G script (Dec 3: `tools/cut_demo.py` cuts intro + tour + end card and mixes the voice, Pip's clips and the chime at their logged times, music ducked)
 8. Final cut (`devpost/video/final.mp4`, about 2:10) (Dec 3: `tools/cut_demo.py` makes `final-a/b/c.mp4`, 2:11, -16 LUFS, one per music candidate; Alex picks, then copy to `final.mp4`)
 9. F auto-tour button (Dec 3: done. "▶ Auto tour (preview)" under the sign, editor only; core `AutoTour.ts` (Stryker 96.6%) + `AutoTourDriver.ts`; LEAF auto-tour passes)
-10. Fresh review, all LEAF, push (Dec 3: 16 of 16 LEAF passed; push waits for Alex)
+10. Fresh review, all LEAF, push (Dec 3: 16 of 16 LEAF passed; pushed b5e4fbd)
+
+## Round 3: Alex's review of the cuts (Dec 3), for the next run
+
+Music: **b and c are both OK** (`devpost/video/final-b.mp4`, `final-c.mp4`). Pick one at the final cut, after round 3 is re-recorded.
+
+"The preview is no good." To fix, in order:
+1. **The path line disappears.** The line to follow must stay visible for the whole walk, every floor, up to the door. Find out why it vanishes (walked-past trimming? floor switch? the strip or the mall drawing over it?) and add a LEAF check that it is drawn every step until arrival.
+2. **It doesn't feel like going anywhere.** Now you walk about 3 m and arrive on an empty square. Routes must be real trips through the mall: longer corridors, turns, and floor changes. Every destination needs a model you can recognise: a coffee shop (counter, cups, tables), a restroom (door, sign), stairs, a lift (cab and doors), an escalator, and the shops. Use the CC0/CC-BY models (credited in `Assets/models/CREDITS.md`) or build them.
+3. **Remove the beep (route chime) on arrival.** Arrival is shown, not beeped. Pip's spoken line is enough.
+4. **Hide the menu once walking starts.** Bring it back by voice ("menu", "show menu", "options") or the small strip. Nothing should cover the path while walking.
+5. **Make the mall look like a mall.** Look at the Round 1 Pathpal preview (`Lensirst-stepirst-step`) for ideas only, never copy files, code, scenes or models (rule 1). Aim for real storefronts, signage, lighting and depth, so the trip reads at a glance.
+6. Then re-record demo-tour and the Auto tour, re-cut with music b or c, run all LEAF and the full review again.
 
 ## How to play with it now (Lens Studio Preview)
 Use the mouse in the Preview panel; the Specs device simulation is on.
