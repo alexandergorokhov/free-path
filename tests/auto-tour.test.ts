@@ -45,15 +45,19 @@ function play(): { acts: string[]; endS: number } {
 describe("AutoTour: the demo story", () => {
   it("plays the same story as the LEAF demo-tour, in order", () => {
     const { acts } = play();
-    expect(acts.slice(0, 7)).toEqual([
+    // The first trip is one dictated line: no store questions before it (Alex: choosing took 15 s).
+    expect(acts.slice(0, 5)).toEqual([
       "scan",
       "mode",
-      "type:Is Northwind open?",
-      "type:Does anyone sell umbrellas?",
-      "TakeMeThere",
+      "type:Take me to Northwind",
       "DemoWalk",
       "type:Take me to the cafe",
     ]);
+    // The item search is a short side beat after the café, then the restroom trip.
+    expect(acts.indexOf("type:Does anyone sell umbrellas?")).toBeGreaterThan(acts.indexOf("Ride"));
+    expect(acts.indexOf("type:Where's the toilet")).toBeGreaterThan(acts.indexOf("type:Does anyone sell umbrellas?"));
+    expect(acts).not.toContain("type:Is Northwind open?");
+    expect(acts).not.toContain("TakeMeThere");
     expect(acts).toContain("LiftOut");
     expect(acts).toContain("type:Pip, what's your favourite shop?");
     expect(acts.indexOf("type:Where's the toilet")).toBeGreaterThan(acts.indexOf("LiftOut"));
@@ -143,7 +147,7 @@ describe("AutoTour: the demo story", () => {
   });
 
   it("holds each beat as long as the LEAF demo-tour does", () => {
-    expect(tourSteps().map((s) => s.hold)).toEqual([1.5, 7, 5, 10.5, 3.5, 0, 0.5, 3.5, 5.5, 4, 3.5, 3.5, 0, 0, 5.5, 0, 0, 3.5, 3.5, 0, 0]);
+    expect(tourSteps().map((s) => s.hold)).toEqual([1.5, 3.5, 3.5, 0, 0.5, 3.5, 5.5, 4, 3.5, 3.5, 0, 0, 5.5, 7, 0, 0, 3.5, 3.5, 0, 0]);
     expect(tourSteps().filter((s) => s.before !== undefined).map((s) => [s.what, s.before])).toEqual([["arrived at the café", 1.5]]);
   });
 
