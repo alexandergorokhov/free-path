@@ -66,7 +66,8 @@ const LIGHT = {x: 0.6, y: 0.8}
 const SHADES = [0.78, 0.88, 1]
 /** Sign text: size and object scale (world cm). */
 const SIGN_SIZE = 48
-const SIGN_SCALE = 6
+// Big enough to read the shop names in a recording of the preview (at 6 they were a few pixels tall).
+const SIGN_SCALE = 16
 
 @component
 export class MallView extends BaseScriptComponent {

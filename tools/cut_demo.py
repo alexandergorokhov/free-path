@@ -21,6 +21,7 @@ BUILD = VIDEO / "build"
 LOG_DIR = Path.home() / "AppData" / "Local" / "Snap" / "Lens Studio" / "logs"
 W, H, FPS = 1920, 1080, 30
 ACCENT = "0x9fe8ff"
+END_TRIM_S = 1.2  # cut this long before "[Tour] done" (the held last frame must not show LEAF's debug line)
 EARLY_S = 2.0  # a run may start this long before the take (the recorder waits for its RUNS line)
 LINE = re.compile(r"^\w (\d\d):(\d\d):(\d\d)\.(\d+) .*?(RUNS: demo-tour|\[Tour\] (\d+)\. (.*)|\[Tour\] (\d+) end|\[Tour\] done|\[Audio\] clip (\S+)|\[Audio\] chime)")
 
@@ -130,7 +131,8 @@ def main() -> None:
     length = probe_seconds(raw)
     tour = parse_log(log, start, length)
     t_in = max(tour["start"] + a.lead, 0.0)
-    t_out = min(tour["done"] - 0.1, length - 0.1)
+    # LEAF's debug line comes back as the run ends (up to a second before "[Tour] done" reaches the log).
+    t_out = min(tour["done"] - END_TRIM_S, length - 0.1)
     shot_len = t_out - t_in
     main_len = shot_len + a.tail
     print(f"tour in the take: {t_in:.2f} to {t_out:.2f} s ({main_len:.1f} s), {len(tour['beats'])} beats, {len(tour['audio'])} sounds")
@@ -168,13 +170,20 @@ def main() -> None:
         s0 = max(0.0, tour["ends"][beats[i - 1][1]] - t_in) if i else 0.0
         s1 = tour["ends"][num] - t_in if i + 1 < len(beats) else main_len
         # The caption of a beat shows while its actions play (the log line comes when the beat is done).
-        y_title = H - 150 if sub else H - 112
-        lower.append(f"drawbox=x=48:y={y_title - 22}:w=920:h={150 if sub else 112}:color=0x0e1216@0.74:t=fill:enable='between(t,{s0:.2f},{s1:.2f})'")
-        lower.append(f"drawbox=x=48:y={y_title - 22}:w=6:h={150 if sub else 112}:color={ACCENT}@0.95:t=fill:enable='between(t,{s0:.2f},{s1:.2f})'")
-        lower.append(tx.draw(wrap(title, 44), 40, "white", 78, y_title - 2, True, (s0, s1)))
+        # The box grows with the lines, so a wrapped subtitle never spills out of it (or off the frame).
+        t_txt, s_txt = wrap(title, 44), wrap(sub, 70) if sub else ""
+        nt, ns = t_txt.count("
+") + 1, (s_txt.count("
+") + 1) if sub else 0
+        box_h = 38 + 52 * nt + (36 * ns + 12 if sub else 0)
+        y_box = H - 22 - box_h
+        lower.append(f"drawbox=x=48:y={y_box}:w=920:h={box_h}:color=0x0e1216@0.74:t=fill:enable='between(t,{s0:.2f},{s1:.2f})'")
+        lower.append(f"drawbox=x=48:y={y_box}:w=6:h={box_h}:color={ACCENT}@0.95:t=fill:enable='between(t,{s0:.2f},{s1:.2f})'")
+        lower.append(tx.draw(t_txt, 40, "white", 78, y_box + 20, True, (s0, s1)))
         if sub:
-            lower.append(tx.draw(wrap(sub, 70), 26, "white@0.85", 80, y_title + 52, False, (s0, s1)))
-    label = tx.draw(script["label"], 22, "white@0.62", "w-text_w-36", 30)
+            lower.append(tx.draw(s_txt, 26, "white@0.85", 80, y_box + 20 + 52 * nt + 4, False, (s0, s1), spacing=12))
+    # On the blurred side, clear of the footage (two short lines).
+    label = tx.draw(wrap(script["label"], 30), 22, "white@0.7", "w-text_w-36", 30)
     if not a.reuse:
       run(["-ss", f"{t_in:.2f}", "-t", f"{shot_len:.2f}", "-i", str(raw), "-filter_complex",
          f"[0:v]tpad=stop_mode=clone:stop_duration={a.tail},split[a][b];"
@@ -223,7 +232,7 @@ def main() -> None:
     graph.append("[voice]asplit[vo][key]")
     graph.append(f"[{mi}:a]aresample=48000,atrim=0:{total:.2f},volume=0.32,afade=t=out:st={total - 3:.2f}:d=3[mus]")
     graph.append("[mus][key]sidechaincompress=threshold=0.015:ratio=5:attack=30:release=500[duck]")
-    graph.append("[duck][vo]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[out]")
+    graph.append("[duck][vo]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,volume=1.4dB,alimiter=limit=0.84:level=false,aresample=48000[out]")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-i", str(music), "-filter_complex", ";".join(graph),
                     "-map", "[out]", "-t", f"{total:.2f}", "-c:a", "pcm_s16le", "mix.wav"], cwd=BUILD, check=True)
 
