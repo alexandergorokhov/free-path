@@ -99,3 +99,22 @@ describe("corridorProps", () => {
     });
   }
 });
+
+describe("corridorProps: crossings", () => {
+  it("never stands on another corridor's middle (1.2 m clear) or on a junction pad", () => {
+    const a = strip(20);
+    // A second corridor crossing the first at x = 10.
+    const b = { from: "c", to: "d", kind: "walk" as const, corners: [{ x: 8.5, y: -10 }, { x: 11.5, y: -10 }, { x: 11.5, y: 10 }, { x: 8.5, y: 10 }] as Quad4 };
+    const pad = { id: "j", corners: [{ x: 3, y: -1.5 }, { x: 6, y: -1.5 }, { x: 6, y: 1.5 }, { x: 3, y: 1.5 }] as Quad4 };
+    const ps = corridorProps(floorOf({ strips: [a, b], pads: [pad] }));
+    expect(ps.length).toBeGreaterThan(0);
+    for (const p of ps) {
+      // Off b's middle line (x = 10) when within b's length, off a's (y = 0).
+      if (Math.abs(p.at.y) <= 10) expect(Math.abs(p.at.x - 10) >= 1.2 - 1e-9 || Math.abs(p.at.y) >= 1.2 - 1e-9).toBe(true);
+      expect(Math.abs(p.at.y) >= 1.2 - 1e-9 || Math.abs(p.at.x - 10) >= 1.2 - 1e-9).toBe(true);
+      expect(inQuad(p.at, pad.corners)).toBe(false);
+    }
+    // a's spots near x = 10 are dropped (they sit on b's middle line).
+    expect(ps.some((p) => Math.abs(p.at.x - 10) < 1.2 && Math.abs(p.at.y) < 1.5)).toBe(false);
+  });
+});

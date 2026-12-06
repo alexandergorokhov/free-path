@@ -1,0 +1,108 @@
+// Owns: tests for wallFronts (extra fictional shopfronts lining the outer walls of the preview mall wherever nothing else is).  Talks to: MallFronts, MallLayout, MallMesh, MapValidator, the demo map.  Must not: touch Lens.
+import { describe, expect, it } from "vitest";
+import { FRONT_NAMES, wallFronts } from "../Assets/Scripts/core/MallFronts";
+import { MallFloor, Quad4, mallLayout, quadsOverlap } from "../Assets/Scripts/core/MallLayout";
+import { mallMesh } from "../Assets/Scripts/core/MallMesh";
+import { validateMap } from "../Assets/Scripts/core/MapValidator";
+import { DEMO_MALL } from "../Assets/Scripts/core/maps/demoMall";
+
+// Alex (Dec 5): "There are no stores." Most of the mock-up's walls were bare.
+const floorOf = (over: Partial<MallFloor> = {}): MallFloor => ({
+  floor: 1,
+  plate: [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 12 }, { x: 0, y: 12 }],
+  strips: [],
+  pads: [],
+  boxes: [],
+  flights: [],
+  ...over,
+});
+const grow = (q: Quad4, m: number): Quad4 => {
+  const cx = q.reduce((s, p) => s + p.x, 0) / 4;
+  const cy = q.reduce((s, p) => s + p.y, 0) / 4;
+  return q.map((p) => {
+    const dx = p.x - cx;
+    const dy = p.y - cy;
+    const l = Math.hypot(dx, dy) || 1;
+    return { x: p.x + (dx / l) * m, y: p.y + (dy / l) * m };
+  }) as Quad4;
+};
+
+describe("wallFronts", () => {
+  it("lines an empty floor's walls with shopfronts, backs on the wall, facing into the mall, none overlapping", () => {
+    const fs = wallFronts(floorOf());
+    expect(fs.length).toBeGreaterThanOrEqual(8);
+    for (const { box: b } of fs) {
+      expect(b.kind).toBe("store");
+      // Back edge on a plate edge.
+      const back = [b.corners[2], b.corners[3]];
+      const onWall = back.every((p) => Math.abs(p.x) < 1e-9 || Math.abs(p.x - 20) < 1e-9) || back.every((p) => Math.abs(p.y) < 1e-9 || Math.abs(p.y - 12) < 1e-9);
+      expect(onWall).toBe(true);
+      // Facing inward: one step out of the door along `facing` is further inside.
+      const t = { x: b.door.x + b.facing.x, y: b.door.y + b.facing.y };
+      expect(t.x > 0 && t.x < 20 && t.y > 0 && t.y < 12).toBe(true);
+      for (const p of b.corners) expect(p.x >= -1e-9 && p.x <= 20 + 1e-9 && p.y >= -1e-9 && p.y <= 12 + 1e-9).toBe(true);
+    }
+    for (let i = 0; i < fs.length; i++) for (let j = i + 1; j < fs.length; j++) expect(quadsOverlap(fs[i].box.corners, fs[j].box.corners)).toBe(false);
+  });
+
+  it("never covers a corridor, a junction, a flight or another shop (with room to spare)", () => {
+    const strip = { from: "a", to: "b", kind: "walk" as const, corners: [{ x: 0, y: 4.5 }, { x: 20, y: 4.5 }, { x: 20, y: 7.5 }, { x: 0, y: 7.5 }] as Quad4 };
+    const pad = { id: "p", corners: [{ x: 8, y: 0 }, { x: 11, y: 0 }, { x: 11, y: 3 }, { x: 8, y: 3 }] as Quad4 };
+    const shop = {
+      id: "s",
+      kind: "store" as const,
+      label: "S",
+      corners: [{ x: 14, y: 9 }, { x: 18, y: 9 }, { x: 18, y: 12 }, { x: 14, y: 12 }] as Quad4,
+      widthM: 4,
+      depthM: 3,
+      heightM: 3.2,
+      door: { x: 16, y: 9 },
+      facing: { x: 0, y: -1 },
+    };
+    const flight = { from: "x", to: "y", kind: "stairs" as const, start: { x: 2, y: 9 }, end: { x: 2, y: 12 }, dir: "up" as const };
+    const fs = wallFronts(floorOf({ strips: [strip], pads: [pad], boxes: [shop], flights: [flight] }));
+    expect(fs.length).toBeGreaterThan(0);
+    const flightQ: Quad4 = [{ x: 1.2, y: 9 }, { x: 2.8, y: 9 }, { x: 2.8, y: 12 }, { x: 1.2, y: 12 }];
+    for (const { box: b } of fs) for (const q of [strip.corners, pad.corners, shop.corners, flightQ]) expect(quadsOverlap(grow(b.corners, 0.2), q)).toBe(false);
+  });
+
+  it("gives each front a fictional name and a theme, no name twice on a floor", () => {
+    const fs = wallFronts(floorOf());
+    const names = fs.map((f) => f.box.label);
+    expect(new Set(names).size).toBe(names.length);
+    for (const f of fs) {
+      expect(FRONT_NAMES.map((n) => n.name)).toContain(f.box.label);
+      expect(f.theme.length).toBeGreaterThan(2);
+      expect(f.box.id.startsWith("front:")).toBe(true);
+    }
+  });
+
+  it("an empty plate (nothing on the floor) gets no fronts", () => {
+    expect(wallFronts(floorOf({ plate: [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }] }))).toEqual([]);
+  });
+
+  const r = validateMap(DEMO_MALL);
+  if (!r.ok) throw new Error(r.errors.join("; "));
+  for (const floor of [1, 2]) {
+    it(`demo mall floor ${floor}: at least 6 more shopfronts, drawn with windows and signs, clear of every corridor and box`, () => {
+      const lay = mallLayout(r.map, floor);
+      const fs = wallFronts(lay);
+      expect(fs.length).toBeGreaterThanOrEqual(6);
+      for (const { box: b } of fs) {
+        for (const s of lay.strips) expect(quadsOverlap(b.corners, s.corners)).toBe(false);
+        for (const p of lay.pads) expect(quadsOverlap(b.corners, p.corners)).toBe(false);
+        for (const o of lay.boxes) expect(quadsOverlap(b.corners, o.corners)).toBe(false);
+      }
+      const m = mallMesh(lay, fs.map((f) => f.box));
+      for (const { box: b } of fs) {
+        expect(m.faces.some((f) => f.boxId === b.id && f.tone === "glass")).toBe(true);
+        expect(m.signs.some((s) => s.id === b.id && s.label === b.label)).toBe(true);
+      }
+    });
+  }
+
+  it("is the same every time", () => {
+    const lay = mallLayout(r.map, 1);
+    expect(wallFronts(lay)).toEqual(wallFronts(lay));
+  });
+});
