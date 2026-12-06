@@ -151,6 +151,11 @@ describe("storefront: the restroom", () => {
     const width = front.reduce((s, f) => s + Math.max(...xs(f)) - Math.min(...xs(f)), 0);
     near(width, 6 - DOORWAY_M);
   });
+
+  it("the wall closes the band above the door up to the sign (no gap)", () => {
+    const above = r.faces.filter((f) => f.tone === "wall" && f.pts.every((p) => Math.abs(p.y) < 1e-9) && Math.max(...hs(f)) > LOW - 1e-9 && Math.min(...hs(f)) < 2.2 && Math.min(...xs(f)) < 0 && Math.max(...xs(f)) > 0);
+    expect(above.length).toBeGreaterThan(0);
+  });
 });
 
 describe("corridor ceiling lights", () => {
@@ -176,6 +181,22 @@ describe("corridor ceiling lights", () => {
     const [sa, sb, sc] = strip.corners;
     const ns = (sb.x - sa.x) * (sc.y - sa.y) - (sb.y - sa.y) * (sc.x - sa.x);
     expect(Math.sign(n)).toBe(-Math.sign(ns));
+  });
+
+  it("on the demo mall, every light is wound like the ceiling (both one-sided: a light wound like the floor is culled from below)", () => {
+    const rr = validateMap(DEMO_MALL);
+    if (!rr.ok) throw new Error(rr.errors.join("; "));
+    const sgn = (f: Face) => {
+      const [a, b, c] = f.pts;
+      return Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+    };
+    for (const floor of [1, 2]) {
+      const mm = mallMesh(mallLayout(rr.map, floor));
+      const ceil = mm.faces.find((f) => f.tone === "ceiling")!;
+      const ls = mm.faces.filter((f) => f.tone === "light");
+      expect(ls.length).toBeGreaterThan(0);
+      for (const l of ls) expect(sgn(l)).toBe(sgn(ceil));
+    }
   });
 
   it("stairs and ramp strips get no light strip of their own", () => {

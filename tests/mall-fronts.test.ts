@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { FRONT_NAMES, wallFronts } from "../Assets/Scripts/core/MallFronts";
 import { MallFloor, Quad4, mallLayout, quadsOverlap } from "../Assets/Scripts/core/MallLayout";
-import { mallMesh } from "../Assets/Scripts/core/MallMesh";
+import { AWNING_M, mallMesh } from "../Assets/Scripts/core/MallMesh";
 import { validateMap } from "../Assets/Scripts/core/MapValidator";
 import { DEMO_MALL } from "../Assets/Scripts/core/maps/demoMall";
 
@@ -35,8 +35,12 @@ describe("wallFronts", () => {
       expect(b.kind).toBe("store");
       // Back edge on a plate edge.
       const back = [b.corners[2], b.corners[3]];
-      const onWall = back.every((p) => Math.abs(p.x) < 1e-9 || Math.abs(p.x - 20) < 1e-9) || back.every((p) => Math.abs(p.y) < 1e-9 || Math.abs(p.y - 12) < 1e-9);
-      expect(onWall).toBe(true);
+      // Back edge just inside a plate edge: 1-5 cm, so the shop's back wall never z-fights with the outer wall.
+      const gap = (p: { x: number; y: number }) => Math.min(p.x, 20 - p.x, p.y, 12 - p.y);
+      for (const p of back) {
+        expect(gap(p)).toBeGreaterThanOrEqual(0.01);
+        expect(gap(p)).toBeLessThanOrEqual(0.05);
+      }
       // Facing inward: one step out of the door along `facing` is further inside.
       const t = { x: b.door.x + b.facing.x, y: b.door.y + b.facing.y };
       expect(t.x > 0 && t.x < 20 && t.y > 0 && t.y < 12).toBe(true);
@@ -111,6 +115,37 @@ describe("wallFronts", () => {
       }
     });
   }
+
+  /** A rectangle pushed out by m on every side (along its edge normals, not its diagonals). */
+  const offset = (q: Quad4, m: number): Quad4 =>
+    q.map((p, i) => {
+      const u = q[(i + 3) % 4];
+      const v = q[(i + 1) % 4];
+      const lu = Math.hypot(p.x - u.x, p.y - u.y) || 1;
+      const lv = Math.hypot(p.x - v.x, p.y - v.y) || 1;
+      return { x: p.x + ((p.x - u.x) / lu) * m + ((p.x - v.x) / lv) * m, y: p.y + ((p.y - u.y) / lu) * m + ((p.y - v.y) / lv) * m };
+    }) as Quad4;
+  /** The front's footprint including its awning, which hangs AWNING_M out over the mall. */
+  const withAwning = (b: { corners: Quad4; facing: { x: number; y: number } }): Quad4 => {
+    const [fl, fr, br, bl] = b.corners;
+    const o = (p: { x: number; y: number }) => ({ x: p.x + b.facing.x * AWNING_M, y: p.y + b.facing.y * AWNING_M });
+    return [o(fl), o(fr), br, bl];
+  };
+  for (const floor of [1, 2]) {
+    it(`demo mall floor ${floor}: fronts and their awnings keep 0.2 m from each other (corner shops don't cut into their neighbours)`, () => {
+      const fs = wallFronts(mallLayout(r.map, floor));
+      for (let i = 0; i < fs.length; i++)
+        for (let j = i + 1; j < fs.length; j++) expect(quadsOverlap(offset(withAwning(fs[i].box), 0.2), withAwning(fs[j].box))).toBe(false);
+    });
+  }
+
+  it("any floor number works (names wrap round, floor 0 and below included)", () => {
+    for (const floor of [0, -1, -3]) {
+      const fs = wallFronts(floorOf({ floor }));
+      expect(fs.length).toBeGreaterThan(0);
+      for (const f of fs) expect(FRONT_NAMES.map((n) => n.name)).toContain(f.box.label);
+    }
+  });
 
   it("is the same every time", () => {
     const lay = mallLayout(r.map, 1);
