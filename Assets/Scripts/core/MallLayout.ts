@@ -10,8 +10,8 @@ export const CORRIDOR_M = 3;
 export const FLIGHT_MAX_M = 6;
 /** Gap between a corridor end and a storefront (m). */
 const GAP_M = 0.1;
-/** Extra floor around everything (m). */
-const PLATE_MARGIN_M = 1;
+/** Extra floor around everything (m): room for the scenery shopfronts along the walls (MallFronts). */
+const PLATE_MARGIN_M = 2.5;
 const EPS = 1e-9;
 
 export type BoxKind = "store" | "place" | "lift" | "desk";

@@ -135,6 +135,8 @@ const CORRIDOR_STEP_M = 3.5;
 /** No furniture this close to a door (m). */
 const CORRIDOR_DOOR_CLEAR_M = 2;
 const CORRIDOR_MIN_M = 6;
+/** Nothing this close to a junction's centre (m): the entrance, where you start, stays open. */
+const CORRIDOR_JUNCTION_CLEAR_M = 3;
 const CORRIDOR_SET: Slot[] = [s("bench", 1.2), s("plantSmall1", 0.5), s("bench", 1.2), s("trashcan", 0.4)];
 
 /** Benches, plants and bins along each walking corridor of the floor, alternating sides, facing the middle. */
@@ -181,7 +183,7 @@ export function corridorProps(f: MallFloor): MallProp[] {
       if (f.boxes.some((bx) => d(at, bx.door) < CORRIDOR_DOOR_CLEAR_M || inside(at, bx.corners))) continue;
       // Not on another corridor's middle (where its route runs) or on a junction.
       if (centres.some((cl) => cl.strip !== st && segDist(at, cl.a, cl.b) < CORRIDOR_SIDE_M - 1e-9)) continue;
-      if (f.pads.some((p) => inside(at, p.corners))) continue;
+      if (f.pads.some((p) => inside(at, p.corners) || d(at, mid(p.corners[0], p.corners[2])) < CORRIDOR_JUNCTION_CLEAR_M)) continue;
       const slot = CORRIDOR_SET[k % CORRIDOR_SET.length];
       out.push({ id: `corridor:${st.from}-${st.to}#${k}`, boxId: "corridor", model: slot.model, at, facing: { x: -n.x * side, y: -n.y * side }, sizeM: slot.sizeM });
       k++;
