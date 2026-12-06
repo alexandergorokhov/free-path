@@ -84,3 +84,7 @@ What each MCP call built or checked. One line per action. Newest last.
 | 2026-12-03 | run_leaf_scenario | auto-tour: pinch "▶ Auto tour (preview)", the story plays by itself (17 presses) and ends "done", walk and guide off (MCP timeout, PASSED 80 s in the log) | passed |
 | 2026-12-03 | CapturePanelScreenshotTool | Auto tour button under the QR, inside the sign, readable | ok |
 | 2026-12-03 | run_leaf_scenario | One at a time: smoke, scan-mode-route, route-floor, route-ride-arrive, lift-out, typed-box-route, companion, chat, voice-guide, store-ask, mall-view, panel-dock, glass-look, ask-look, auto-tour; demo-tour (MCP timeout, PASSED in the log) | **16 of 16 passed** |
+| 2026-12-05 | PreviewPanelTool / CapturePanelScreenshotTool | Demo-tour frames: path line hidden behind the see-through floor (distance sorting); fixed with a fixed render order (core/DrawOrder); line visible all walk | fixed |
+| 2026-12-05 | run_leaf_scenario | route-floor PASSED; panel-dock PASSED (menu on the right, x 9-16 cm); demo-tour PASSED 105 s with the new story ("Take me to Northwind" first) (MCP timeouts; results read from the log) | passed |
+| 2026-12-06 | CaptureRuntimeViewTool | Mall overview: storefronts with glass, awnings, goods, ceiling lights, benches; fictional shopfronts along the walls (40 names); benches kept 3 m from junctions | ok |
+| 2026-12-06 | (Preview pauses when Lens Studio is not in front; a LEAF run reloads the lens for up to 4 min. Recording now starts on the log's "RUNS: demo-tour" line and grabs only the Preview area via ffmpeg ddagrab) | — | — |

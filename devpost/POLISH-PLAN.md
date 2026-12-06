@@ -107,6 +107,9 @@ Decisions (Alex, Dec 5):
 - Menu hides when walking starts; "menu" or the strip brings it back on the **right side**, more transparent.
 - Storefronts are **built in code** (glass fronts, lit name signs, awnings, shelves/products, café counter and tables). No downloads.
 - No screenshot checkpoint: fix everything, re-record, re-cut (music b or c), then show the new video.
+- Then iterate at least 4 times with an adversarial review by fresh agents (code and video), up to 3 agents at once.
+
+Status (Dec 6): line fixed (DrawOrder), tour starts with "Take me to Northwind", menu on the right and more see-through, mall storefronts/lights/benches/wall shopfronts done. Next: re-record, cut, review rounds.
 
 ## How to play with it now (Lens Studio Preview)
 Use the mouse in the Preview panel; the Specs device simulation is on.
