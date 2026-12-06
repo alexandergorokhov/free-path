@@ -1,4 +1,4 @@
-// Owns: the preview-only mall mock-up wiring: draws the floor you are on (plate, corridors with ceiling lights and benches, storefronts with glass windows, awnings and goods, glass lift shafts, the desk, stair / escalator markers), a name sign over each door and the furniture inside each shop (CC0 models, fitted to size), each shop's sign band in its own light colour by store type, walls shaded by the way they face, in light colours only (Specs is an additive display: dark renders see-through), with a "Mall mock-up (preview only)" label.  Talks to: core/MallLayout, core/MallMesh, core/MallProps, core/MallViewState (all shapes, placements and decisions), prop ObjectPrefabs (asset name = model key), TripController (read only), the camera.  Must not: run on Specs (the real mall is there), do layout maths or decide when to show itself, or change the map, the route or any trip state.
+// Owns: the preview-only mall mock-up wiring: draws the floor you are on (plate, corridors with ceiling lights and benches, storefronts with glass windows, awnings and goods, glass lift shafts (the one you stand in or wait at loses its glass, which tinted the whole view), the desk, stair / escalator markers), a name sign over each door and the furniture inside each shop (CC0 models, fitted to size), each shop's sign band in its own light colour by store type, walls shaded by the way they face, in light colours only (Specs is an additive display: dark renders see-through), with a "Mall mock-up (preview only)" label.  Talks to: core/MallLayout, core/MallMesh, core/MallProps, core/MallViewState, core/LiftGlass (all shapes, placements and decisions), prop ObjectPrefabs (asset name = model key), TripController (read only), the camera.  Must not: run on Specs (the real mall is there), do layout maths or decide when to show itself, or change the map, the route or any trip state.
 import {mallLayout} from "./core/MallLayout"
 import {Face, MallSign, Tone, mallMesh} from "./core/MallMesh"
 import {MallViewState} from "./core/MallViewState"
@@ -6,6 +6,7 @@ import {MallProp, corridorProps, mallProps, themeFor} from "./core/MallProps"
 import {wallFronts} from "./core/MallFronts"
 import {MallBox, MallFloor} from "./core/MallLayout"
 import {DRAW, mallLayer} from "./core/DrawOrder"
+import {liftAround} from "./core/LiftGlass"
 import {PlanFrame} from "./core/PlanFrame"
 import {TripController} from "./TripController"
 
@@ -135,6 +136,10 @@ export class MallView extends BaseScriptComponent {
     this.hide()
   }
 
+  /** Lift id -> its glass visual's key, on the floor shown; empty while hidden. */
+  private liftGlass = new Map<string, string>()
+  private liftBoxes: MallBox[] = []
+
   private tick(): void {
     const trip = this.trip
     if (!trip) return
@@ -152,9 +157,18 @@ export class MallView extends BaseScriptComponent {
       this.build(trip.mallFrame!, mallMesh(layout, fronts.map((x) => x.box)), layout, fronts)
       this.buildProps(trip.mallFrame!, layout)
     }
+    // The shaft you stand in or wait at loses its glass: from inside, the glass tinted the whole view.
+    if (this.liftGlass.size > 0) {
+      const at = liftAround(trip.you, this.liftBoxes)
+      for (const [id, key] of this.liftGlass) {
+        const v = this.visuals.get(key)
+        if (v && v.sceneObject.enabled !== (id !== at)) v.sceneObject.enabled = id !== at
+      }
+    }
   }
 
   private hide(): void {
+    this.liftGlass.clear()
     for (const v of this.visuals.values()) v.sceneObject.enabled = false
     this.clearSigns()
     this.clearProps()
@@ -233,13 +247,16 @@ export class MallView extends BaseScriptComponent {
     const theme = new Map(layout.boxes.map((b) => [b.id, themeFor(b, venue)]))
     for (const f of fronts) theme.set(f.box.id, f.theme)
     const lifts = new Set(layout.boxes.filter((b) => b.kind === "lift").map((b) => b.id))
+    this.liftGlass.clear()
+    this.liftBoxes = layout.boxes.filter((b) => b.kind === "lift")
     const groups = new Map<string, {rgba: [number, number, number, number]; layer: {order: number; flat: boolean}; faces: Face[]}>()
     for (const f of m.faces) {
       // No roofs: the shops are open-topped so the furniture shows in overhead shots (from inside they are above eye level anyway).
       if (f.tone === "roof") continue
       // Lift shafts are glass: you walk right up to them (and ride them), and an opaque shaft filled the whole view.
       const glass = f.boxId !== undefined && lifts.has(f.boxId)
-      const [key, rgba]: [string, [number, number, number, number]] = glass ? ["lift glass", LIFT_GLASS] : this.colourOf(f, theme)
+      const [key, rgba]: [string, [number, number, number, number]] = glass ? [`lift glass ${f.boxId}`, LIFT_GLASS] : this.colourOf(f, theme)
+      if (glass) this.liftGlass.set(f.boxId!, key)
       const g = groups.get(key) ?? {rgba, layer: mallLayer(f.tone, glass), faces: []}
       g.faces.push(f)
       groups.set(key, g)
