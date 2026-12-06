@@ -171,15 +171,16 @@ def main() -> None:
         s1 = tour["ends"][num] - t_in if i + 1 < len(beats) else main_len
         # The caption of a beat shows while its actions play (the log line comes when the beat is done).
         # The box grows with the lines, so a wrapped subtitle never spills out of it (or off the frame).
-        t_txt, s_txt = wrap(title, 44), wrap(sub, 70) if sub else ""
+        t_txt, s_txt = wrap(title, 38), wrap(sub, 70) if sub else ""
         nt, ns = t_txt.count("\n") + 1, (s_txt.count("\n") + 1) if sub else 0
-        box_h = 38 + 52 * nt + (36 * ns + 12 if sub else 0)
+        # Line pitch of drawtext: about 1.2 x the font size plus the spacing (title 40 px + 10, subtitle 26 px + 12).
+        box_h = 38 + 58 * nt + (43 * ns + 12 if sub else 0)
         y_box = H - 22 - box_h
         lower.append(f"drawbox=x=48:y={y_box}:w=920:h={box_h}:color=0x0e1216@0.74:t=fill:enable='between(t,{s0:.2f},{s1:.2f})'")
         lower.append(f"drawbox=x=48:y={y_box}:w=6:h={box_h}:color={ACCENT}@0.95:t=fill:enable='between(t,{s0:.2f},{s1:.2f})'")
         lower.append(tx.draw(t_txt, 40, "white", 78, y_box + 20, True, (s0, s1)))
         if sub:
-            lower.append(tx.draw(s_txt, 26, "white@0.85", 80, y_box + 20 + 52 * nt + 4, False, (s0, s1), spacing=12))
+            lower.append(tx.draw(s_txt, 26, "white@0.85", 80, y_box + 20 + 58 * nt, False, (s0, s1), spacing=12))
     # On the blurred side, clear of the footage (two short lines).
     label = tx.draw(wrap(script["label"], 30), 22, "white@0.7", "w-text_w-36", 30)
     if not a.reuse:

@@ -15,7 +15,23 @@ describe("signShown", () => {
     expect(signShown({ scanned: true, menuOpen: false, routing: true })).toBe(false);
     expect(signShown({ scanned: true, menuOpen: true, routing: true })).toBe(false);
   });
-  it("comes back after a trip ends (no route) with the menu closed", () => {
+  it("comes back once no route runs (after stop; arriving keeps the route, so the sign stays away) with the menu closed", () => {
     expect(signShown({ scanned: true, menuOpen: false, routing: false })).toBe(true);
+  });
+});
+
+describe("signShown: every case", () => {
+  it("matches the truth table", () => {
+    const cases: [boolean, boolean, boolean, boolean][] = [
+      [false, false, false, true],
+      [false, false, true, true],
+      [false, true, false, true],
+      [false, true, true, true],
+      [true, false, false, true],
+      [true, false, true, false],
+      [true, true, false, false],
+      [true, true, true, false],
+    ];
+    for (const [scanned, menuOpen, routing, want] of cases) expect(signShown({ scanned, menuOpen, routing })).toBe(want);
   });
 });

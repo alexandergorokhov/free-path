@@ -1,11 +1,10 @@
-// Owns: exact-geometry tests for MallMesh (window / doorway split, trim and glass heights, awning slope, goods on display, the restroom front, corridor lights, sign heights, flat-layer heights) plus edge cases of LiftGlass and SignShown, written to pin what the broader tests leave loose.  Talks to: MallMesh, MallLayout, MapValidator, the demo map, LiftGlass, SignShown.  Must not: touch Lens.
+// Owns: exact-geometry tests for MallMesh (window / doorway split, trim and glass heights, awning slope, goods on display, the restroom front, corridor lights, sign heights, flat-layer heights) plus edge cases of LiftGlass and written to pin what the broader tests leave loose.  Talks to: MallMesh, MallLayout, MapValidator, the demo map, LiftGlass, SignShown.  Must not: touch Lens.
 import { describe, expect, it } from "vitest";
 import { AWNING_M, DOORWAY_M, FASCIA_M, Face, OUTER_WALL_M, PILLAR_M, RISER_M, mallMesh } from "../Assets/Scripts/core/MallMesh";
 import { MallBox, MallFloor, MallStrip, Quad4, mallLayout } from "../Assets/Scripts/core/MallLayout";
 import { validateMap } from "../Assets/Scripts/core/MapValidator";
 import { DEMO_MALL } from "../Assets/Scripts/core/maps/demoMall";
 import { liftAround, LIFT_NEAR_M } from "../Assets/Scripts/core/LiftGlass";
-import { signShown } from "../Assets/Scripts/core/SignShown";
 
 type V3 = [number, number, number];
 const EPS = 1e-6;
@@ -558,21 +557,5 @@ describe("liftAround: edges", () => {
     expect(liftAround({ x: 1, y: 1 }, [shop, sq])).toBe("a");
     expect(liftAround({ x: 1, y: 1 }, [shop])).toBeNull();
     expect(liftAround({ x: 1, y: 1 }, [])).toBeNull();
-  });
-});
-
-describe("signShown: every case", () => {
-  it("matches the truth table", () => {
-    const cases: [boolean, boolean, boolean, boolean][] = [
-      [false, false, false, true],
-      [false, false, true, true],
-      [false, true, false, true],
-      [false, true, true, true],
-      [true, false, false, true],
-      [true, false, true, false],
-      [true, true, false, false],
-      [true, true, true, false],
-    ];
-    for (const [scanned, menuOpen, routing, want] of cases) expect(signShown({ scanned, menuOpen, routing })).toBe(want);
   });
 });
