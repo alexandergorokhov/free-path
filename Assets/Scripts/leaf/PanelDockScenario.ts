@@ -57,14 +57,15 @@ export class PanelDockScenario extends Scenario {
     expect(p.y < -3).toBe(true)
     expect(p.z < -40).toBe(true)
 
-    // Menu (stands in for saying "menu"): the full menu, in front.
+    // Menu (stands in for saying "menu"): the full menu, on the right so the way ahead stays clear.
     await this.pinch("MenuBtn")
     await this.until("menu back", () => dock.mode === "front", 2000)
     expect(trip.menuOpen).toBe(true)
     expect(ui.isCompact).toBe(false)
     await sleep(800)
     p = this.panelInCamera(panelSo, cam)
-    expect(Math.abs(p.x) < 12).toBe(true)
+    // Right of centre (its left edge, at 0.7 x 30 cm wide, clears the middle), not off past the Specs view.
+    expect(p.x > 9 && p.x < 16).toBe(true)
     // Hide menu: away again.
     await this.pinch("MenuBtn")
     await this.until("menu away", () => dock.mode === "dock", 2000)
