@@ -5,7 +5,7 @@ import {MallViewState} from "./core/MallViewState"
 import {MallProp, corridorProps, mallProps, themeFor} from "./core/MallProps"
 import {wallFronts} from "./core/MallFronts"
 import {MallBox, MallFloor} from "./core/MallLayout"
-import {DRAW} from "./core/DrawOrder"
+import {DRAW, mallDrawOrder} from "./core/DrawOrder"
 import {PlanFrame} from "./core/PlanFrame"
 import {TripController} from "./TripController"
 
@@ -322,7 +322,7 @@ export class MallView extends BaseScriptComponent {
     m.mainPass.blendMode = BlendMode.Normal
     m.mainPass.depthWrite = !flat
     v.mainMaterial = m
-    v.setRenderOrder(key === "lift glass" || key === "glass" ? DRAW.mallGlass : key === "light" ? DRAW.mallLight : flat ? DRAW.mallFloor : DRAW.mallWalls)
+    v.setRenderOrder(mallDrawOrder(key, flat))
     so.enabled = false
     return v
   }
