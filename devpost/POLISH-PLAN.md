@@ -109,7 +109,10 @@ Decisions (Alex, Dec 5):
 - No screenshot checkpoint: fix everything, re-record, re-cut (music b or c), then show the new video.
 - Then iterate at least 4 times with an adversarial review by fresh agents (code and video), up to 3 agents at once.
 
-Status (Dec 6): line fixed (DrawOrder), tour starts with "Take me to Northwind", menu on the right and more see-through, mall storefronts/lights/benches/wall shopfronts done. Next: re-record, cut, review rounds.
+Status (Dec 6): line fixed (DrawOrder), tour starts with "Take me to Northwind", menu on the right and more see-through, mall storefronts/lights/benches/wall shopfronts done.
+
+Status (Dec 6, afternoon): four review rounds of the code and three of the video (fresh agents) applied: sign stand-in hides while a route runs, the lift shaft you stand in drops its glass, bigger shop signs, café walk starts at once, Stryker 91-100% on the changed core files. raw15 recorded (window only) and cut: `final-b.mp4` / `final-c.mp4`, 1:50 (intro 9.9 s, tour 94 s, end 6 s), -16 LUFS.
+Open (from the round-4 video review, need a re-record): camera parks for 5-10 s in a few beats (looking away from Pip, "look left"), the voice-only beat does not show voice-only clearly, the umbrella deal shows twice (chip and answer text). Lens Studio hung during the LEAF re-run (mall-view, 14:00).
 
 ## How to play with it now (Lens Studio Preview)
 Use the mouse in the Preview panel; the Specs device simulation is on.

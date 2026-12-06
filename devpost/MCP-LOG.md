@@ -88,3 +88,6 @@ What each MCP call built or checked. One line per action. Newest last.
 | 2026-12-05 | run_leaf_scenario | route-floor PASSED; panel-dock PASSED (menu on the right, x 9-16 cm); demo-tour PASSED 105 s with the new story ("Take me to Northwind" first) (MCP timeouts; results read from the log) | passed |
 | 2026-12-06 | CaptureRuntimeViewTool | Mall overview: storefronts with glass, awnings, goods, ceiling lights, benches; fictional shopfronts along the walls (40 names); benches kept 3 m from junctions | ok |
 | 2026-12-06 | (Preview pauses when Lens Studio is not in front; a LEAF run reloads the lens for up to 4 min. Recording now starts on the log's "RUNS: demo-tour" line and grabs only the Preview area via ffmpeg ddagrab) | — | — |
+| 2026-12-06 | (Recording switched to ffmpeg gfxcapture of the Lens Studio window by title, cropped to the Preview: a region grab had caught another window) | — | — |
+| 2026-12-06 | run_leaf_scenario | demo-tour PASSED 99.7 s with sign hiding, lift glass dropping and café pacing; recorded as raw15 (window only) | passed |
+| 2026-12-06 | run_leaf_scenario | mall-view: started 14:00:39, Lens Studio stopped responding (log silent, window not responding); not finished | hung |
