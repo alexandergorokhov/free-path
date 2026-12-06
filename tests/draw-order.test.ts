@@ -16,6 +16,10 @@ describe("DRAW (fixed render order of the see-through layers)", () => {
     expect(DRAW.mallWalls).toBeGreaterThan(DRAW.mallFloor);
     expect(DRAW.mallGlass).toBeGreaterThan(DRAW.mallWalls);
   });
+  it("draws the ceiling lights after the ceiling and walls (they hang just under it), before the glass", () => {
+    expect(DRAW.mallLight).toBeGreaterThan(DRAW.mallWalls);
+    expect(DRAW.mallGlass).toBeGreaterThan(DRAW.mallLight);
+  });
   it("keeps the route under the mock-up label and the panels", () => {
     expect(DRAW.label).toBeGreaterThan(DRAW.routeChevrons);
   });
