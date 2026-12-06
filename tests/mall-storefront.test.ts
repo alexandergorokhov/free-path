@@ -147,7 +147,7 @@ describe("storefront: the restroom", () => {
     expect(Math.max(...hs(door[0]))).toBeLessThan(LOW + 1e-9);
     for (const p of door[0].pts) near(p.y, -0.01);
     // The wall closes the rest of the front up to the sign band.
-    const front = r.faces.filter((f) => f.tone === "wall" && f.pts.every((p) => Math.abs(p.y) < 1e-9));
+    const front = r.faces.filter((f) => f.tone === "wall" && f.pts.every((p) => Math.abs(p.y) < 1e-9) && Math.min(...hs(f)) < 1e-9);
     const width = front.reduce((s, f) => s + Math.max(...xs(f)) - Math.min(...xs(f)), 0);
     near(width, 6 - DOORWAY_M);
   });

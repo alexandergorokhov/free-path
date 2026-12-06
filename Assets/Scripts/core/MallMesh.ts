@@ -139,7 +139,11 @@ function shellFaces(b: MallBox): Face[] {
   const at0 = (m: number) => along(fl, fr, m);
   if (isRestroom(b)) {
     const shift = (p: PlanXY): PlanXY => ({ x: p.x + out.x * DOOR_OUT_M, y: p.y + out.y * DOOR_OUT_M });
-    return [...shell, upright(fl, at0(d0), 0, low, "wall"), upright(at0(d1), fr, 0, low, "wall"), upright(shift(at0(d0)), shift(at0(d1)), 0, Math.min(DOOR_H, low), "door")];
+    const top = Math.min(DOOR_H, low);
+    const rest = [upright(fl, at0(d0), 0, low, "wall"), upright(at0(d1), fr, 0, low, "wall"), upright(shift(at0(d0)), shift(at0(d1)), 0, top, "door")];
+    // Close the band over the door up to the sign.
+    if (top < low) rest.push(upright(at0(d0), at0(d1), top, low, "wall"));
+    return [...shell, ...rest];
   }
   const faces = [...shell, upright(fl, at0(PILLAR_M), 0, low, "wall"), upright(at0(W - PILLAR_M), fr, 0, low, "wall")];
   const windows: [number, number][] = [
@@ -178,8 +182,8 @@ function goods(b: MallBox, u0: number, u1: number, low: number): Face[] {
   return out;
 }
 
-/** A light strip down the middle of a corridor strip, just under the ceiling, wound to face down. */
-function lightOf(c: Quad4): Face | null {
+/** A light strip down the middle of a corridor strip, just under the ceiling, wound like the ceiling (sign `ceil` of its plan area) so it shows from below. */
+function lightOf(c: Quad4, ceil: number): Face | null {
   const mid = (p: PlanXY, q: PlanXY): PlanXY => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
   const d = (p: PlanXY, q: PlanXY) => Math.hypot(q.x - p.x, q.y - p.y);
   const longFirst = d(c[0], c[1]) >= d(c[1], c[2]);
@@ -197,7 +201,7 @@ function lightOf(c: Quad4): Face | null {
     { x: a.x + w.x, y: a.y + w.y },
   ];
   const area = (r: Quad4) => (r[1].x - r[0].x) * (r[2].y - r[0].y) - (r[1].y - r[0].y) * (r[2].x - r[0].x);
-  if (Math.sign(area(q)) === Math.sign(area(c))) q = [q[3], q[2], q[1], q[0]];
+  if (Math.sign(area(q)) !== ceil) q = [q[3], q[2], q[1], q[0]];
   return flat(q, OUTER_WALL_M - LIGHT_DROP_M, "light");
 }
 
@@ -226,7 +230,10 @@ export function mallMesh(f: MallFloor, extra: MallBox[] = []): MallMesh {
   for (const s of f.strips) faces.push(flat(s.corners, CORRIDOR_H, s.kind === "stairs" ? "stairs" : s.kind === "ramp" ? "ramp" : "corridor"));
   if (hi.x > lo.x && hi.y > lo.y)
     for (const s of f.strips) {
-      const l = s.kind === "walk" ? lightOf(s.corners) : null;
+      const [a, b, , d] = f.plate;
+      // The ceiling is the plate wound the other way round.
+      const ceil = -Math.sign((b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x));
+      const l = s.kind === "walk" ? lightOf(s.corners, ceil) : null;
       if (l) faces.push(l);
     }
   for (const p of f.pads) faces.push(flat(p.corners, CORRIDOR_H, "corridor"));

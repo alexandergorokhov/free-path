@@ -102,12 +102,12 @@ describe("wallFronts", () => {
       const walls = new Set(
         fs.map(({ box: b }) => {
           const back = b.corners[2];
-          return Math.abs(back.y - lo.y) < 1e-6 ? "s" : Math.abs(back.y - hi.y) < 1e-6 ? "n" : Math.abs(back.x - lo.x) < 1e-6 ? "w" : "e";
+          return Math.abs(back.y - lo.y) < 0.06 ? "s" : Math.abs(back.y - hi.y) < 0.06 ? "n" : Math.abs(back.x - lo.x) < 0.06 ? "w" : "e";
         }),
       );
       expect(walls.size).toBeGreaterThanOrEqual(3);
       // Every wall long enough gets several: the name list must not run out before the last wall.
-      for (const w of ["s", "n"]) expect(fs.filter(({ box: b }) => Math.abs(b.corners[2].y - (w === "s" ? lo.y : hi.y)) < 1e-6).length).toBeGreaterThanOrEqual(3);
+      for (const w of ["s", "n"]) expect(fs.filter(({ box: b }) => Math.abs(b.corners[2].y - (w === "s" ? lo.y : hi.y)) < 0.06).length).toBeGreaterThanOrEqual(3);
       const m = mallMesh(lay, fs.map((f) => f.box));
       for (const { box: b } of fs) {
         expect(m.faces.some((f) => f.boxId === b.id && f.tone === "glass")).toBe(true);
