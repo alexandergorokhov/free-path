@@ -22,32 +22,32 @@
       "Step-free: lifts and ramps only"
     ],
     "2": [
-      "“Is Northwind open?”",
-      "Opening hours from store data, checked against the time now"
+      "“Take me to Northwind”",
+      "Just say where; the route starts at once (voice on Specs, typed in the preview)"
     ],
     "3": [
-      "“Does anyone sell umbrellas?”",
-      "Store data, a 3D peek, the deal marked Sponsored"
-    ],
-    "4": [
       "Follow Pip",
       "The route is drawn on the floor; Pip walks ahead"
     ],
-    "5": [
+    "4": [
       "“Take me to the cafe”",
       "Step-free, so the route goes by the lift"
     ],
-    "6": [
+    "5": [
       "The lift goes out of service",
       "The route changes in front of you"
     ],
-    "7": [
+    "6": [
       "Chat with Pip on the way",
       "Offline reply in the preview (the LLM is Specs-only)"
     ],
-    "8": [
+    "7": [
       "Ride the lift, arrive at the café",
       ""
+    ],
+    "8": [
+      "“Does anyone sell umbrellas?”",
+      "Store data, a 3D peek, the deal marked Sponsored"
     ],
     "9": [
       "Voice-only guide, and an obstacle heads-up",

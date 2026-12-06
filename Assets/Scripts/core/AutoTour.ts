@@ -43,10 +43,9 @@ const type = (text: string): TourAct => ({ kind: "type", text });
 export function tourSteps(): TourStep[] {
   return [
   { act: { kind: "scan" }, hold: 1.5, what: "scan the sign" },
-  { act: { kind: "mode", mode: "stepFree" }, hold: BEAT * 2, what: "step-free" },
-  { act: type("Is Northwind open?"), hold: BEAT + 1.5, what: "is Northwind open?" },
-  { act: type("Does anyone sell umbrellas?"), hold: BEAT * 3, what: "umbrellas" },
-  { act: press("TakeMeThere"), until: "floorFound", hold: BEAT, what: "route found" },
+  { act: { kind: "mode", mode: "stepFree" }, hold: BEAT, what: "step-free" },
+  // One dictated line and the trip starts (no store questions first: choosing took 15 s).
+  { act: type("Take me to Northwind"), until: "floorFound", hold: BEAT, what: "route found" },
   { act: press("VoiceGuide"), only: (o) => o.guideOn, hold: 0, what: "voice guide off" },
   { act: press("DemoWalk"), only: (o) => !o.walking, hold: 0.5, what: "walk" },
   { until: "arrived", hold: BEAT, what: "arrived at Northwind" },
@@ -57,6 +56,8 @@ export function tourSteps(): TourStep[] {
   { act: press("DemoWalk"), only: (o) => !o.walking, until: "atRideOrArrived", hold: 0, what: "at the lift" },
   { before: 1.5, act: press("Ride"), only: (o) => !o.arrived, until: "arrived", hold: 0, what: "arrived at the café" },
   { hold: BEAT + 2, what: "hold the arrival" },
+  // A short side beat: the item search (an answer, no trip).
+  { act: type("Does anyone sell umbrellas?"), hold: BEAT * 2, what: "umbrellas" },
   { act: type("Where's the toilet"), until: "floorFound", hold: 0, what: "toilet route found" },
   { act: press("VoiceGuide"), only: (o) => !o.guideOn, hold: 0, what: "voice guide on" },
   { act: press("DemoWalk"), only: (o) => !o.walking, until: "cue", hold: BEAT, what: "a spoken cue" },

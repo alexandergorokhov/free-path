@@ -70,7 +70,7 @@ describe("AutoTour: the demo story", () => {
     tour.start(0);
     expect(tour.running).toBe(true);
     const { endS } = play();
-    expect(endS).toBeGreaterThan(60);
+    expect(endS).toBeGreaterThan(40);
     expect(endS).toBeLessThan(200);
   });
 
@@ -88,8 +88,8 @@ describe("AutoTour: the demo story", () => {
     tour.start(0);
     let t = 0;
     let a = null;
-    while ((a = tour.tick(idle(t))) === null || a.kind !== "press") t += 0.1;
-    expect(a).toEqual({ kind: "press", button: "TakeMeThere" });
+    while (t < 60 && ((a = tour.tick(idle(t))) === null || a.kind !== "type")) t += 0.1;
+    expect(a).toEqual({ kind: "type", text: "Take me to Northwind" });
     // The route is not found yet: no walk however long we wait (until the timeout).
     expect(tour.tick(idle(t + 10))).toBe(null);
     const b = tour.tick(idle(t + 10.1, { floorFound: true }));
@@ -245,7 +245,7 @@ describe("AutoTour: the demo story", () => {
     tour.start(0);
     let t = 0;
     let a = null;
-    while ((a = tour.tick(idle(t))) === null || a.kind !== "press") t += 0.1;
+    while (t < 60 && ((a = tour.tick(idle(t))) === null || a.kind !== "type")) t += 0.1;
     tour.tick(idle(t + TOUR_TIMEOUT_S));
     expect(tour.running).toBe(true);
     tour.tick(idle(t + TOUR_TIMEOUT_S + 0.1));
