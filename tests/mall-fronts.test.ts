@@ -93,6 +93,15 @@ describe("wallFronts", () => {
         for (const p of lay.pads) expect(quadsOverlap(b.corners, p.corners)).toBe(false);
         for (const o of lay.boxes) expect(quadsOverlap(b.corners, o.corners)).toBe(false);
       }
+      // On at least three of the four walls, so every way you look has shops.
+      const [lo, , hi] = lay.plate;
+      const walls = new Set(
+        fs.map(({ box: b }) => {
+          const back = b.corners[2];
+          return Math.abs(back.y - lo.y) < 1e-6 ? "s" : Math.abs(back.y - hi.y) < 1e-6 ? "n" : Math.abs(back.x - lo.x) < 1e-6 ? "w" : "e";
+        }),
+      );
+      expect(walls.size).toBeGreaterThanOrEqual(3);
       const m = mallMesh(lay, fs.map((f) => f.box));
       for (const { box: b } of fs) {
         expect(m.faces.some((f) => f.boxId === b.id && f.tone === "glass")).toBe(true);

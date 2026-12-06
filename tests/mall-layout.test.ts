@@ -194,10 +194,10 @@ describe("mallLayout on a tiny map", () => {
     expect(mallLayout(m4, 1).flights).toEqual([]);
   });
 
-  it("the plate also holds the stair and escalator markers", () => {
+  it("the plate also holds the stair and escalator markers, with a 2.5 m margin (room for shopfronts along the walls)", () => {
     const f5 = mallLayout(tiny([n("s1", 0, 0), n("s2", 0, 6, "junction", 2)], [e("s1", "s2", "stairs")]), 1);
-    expect(f5.plate[0]).toEqual({ x: -1, y: -1 });
-    expect(f5.plate[2]).toEqual({ x: 1, y: 7 });
+    expect(f5.plate[0]).toEqual({ x: -2.5, y: -2.5 });
+    expect(f5.plate[2]).toEqual({ x: 2.5, y: 8.5 });
   });
 
   it("an empty floor is empty", () => {

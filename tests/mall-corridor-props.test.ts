@@ -118,3 +118,12 @@ describe("corridorProps: crossings", () => {
     expect(ps.some((p) => Math.abs(p.at.x - 10) < 1.2 && Math.abs(p.at.y) < 1.5)).toBe(false);
   });
 });
+
+describe("corridorProps: junctions", () => {
+  it("keeps 3 m clear around every junction (the entrance sign, where you start, stays open)", () => {
+    const pad = { id: "j", corners: [{ x: 8.5, y: -1.5 }, { x: 11.5, y: -1.5 }, { x: 11.5, y: 1.5 }, { x: 8.5, y: 1.5 }] as Quad4 };
+    const ps = corridorProps(floorOf({ strips: [strip(20)], pads: [pad] }));
+    expect(ps.length).toBeGreaterThan(0);
+    for (const p of ps) expect(Math.hypot(p.at.x - 10, p.at.y)).toBeGreaterThanOrEqual(3 - 1e-9);
+  });
+});
