@@ -151,7 +151,9 @@ describe("mallMesh: storefronts", () => {
   it("walls the back and sides from the floor to the roof, and puts a roof on", () => {
     const front = frontFaces(m.faces);
     const walls = m.faces.filter((f) => f.tone === "wall" && !front.includes(f));
-    // back, left, right (the pillars are on the front)
+    // left and right (the pillars are on the front); the back wall is "backwall" (the shop's colour)
+    expect(walls).toHaveLength(2);
+    walls.push(...m.faces.filter((f) => f.tone === "backwall"));
     expect(walls).toHaveLength(3);
     for (const w of walls) {
       expect(Math.min(...w.pts.map((p) => p.h))).toBe(0);
@@ -162,7 +164,7 @@ describe("mallMesh: storefronts", () => {
     for (const p of roof[0].pts) near(p.h, 3.2);
   });
 
-  it("leaves the door open: only a fascia above it and two thin pillars at the ends", () => {
+  it("leaves the door open: a fascia above it and two thin pillars at the ends (windows and their bases are glass and trim)", () => {
     const front = frontFaces(m.faces);
     const fascia = front.filter((f) => f.tone === "fascia");
     expect(fascia).toHaveLength(1);
@@ -313,7 +315,7 @@ describe("mallMesh: the demo mall", () => {
   it("tags every storefront, lift and desk face with its box (so each shop can get its own colour), and nothing else", () => {
     const lay = mallLayout(map, 1);
     const ids = new Set(lay.boxes.map((b) => b.id));
-    const boxTones = new Set(["wall", "roof", "fascia", "lift", "desk"]);
+    const boxTones = new Set(["wall", "roof", "fascia", "lift", "desk", "glass", "trim", "awning", "goods", "backwall", "door"]);
     for (const f of f1.faces) {
       if (boxTones.has(f.tone)) expect(ids.has(f.boxId ?? "")).toBe(true);
       else expect(f.boxId).toBeUndefined();
