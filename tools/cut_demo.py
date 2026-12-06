@@ -21,6 +21,7 @@ BUILD = VIDEO / "build"
 LOG_DIR = Path.home() / "AppData" / "Local" / "Snap" / "Lens Studio" / "logs"
 W, H, FPS = 1920, 1080, 30
 ACCENT = "0x9fe8ff"
+EARLY_S = 2.0  # a run may start this long before the take (the recorder waits for its RUNS line)
 LINE = re.compile(r"^\w (\d\d):(\d\d):(\d\d)\.(\d+) .*?(RUNS: demo-tour|\[Tour\] (\d+)\. (.*)|\[Tour\] (\d+) end|\[Tour\] done|\[Audio\] clip (\S+)|\[Audio\] chime)")
 
 
@@ -50,7 +51,8 @@ def parse_log(path: Path, start: float, length: float):
                 r["audio"].append((t, m.group(9)))
             elif m.group(5) == "[Audio] chime":
                 r["audio"].append((t, "@chime"))
-    inside = [r for r in runs if 0 <= r["start"] < length and r["done"] is not None and r["done"] < length]
+    # The recorder starts on the RUNS line, so the run may begin a moment before the take.
+    inside = [r for r in runs if -EARLY_S <= r["start"] < length and r["done"] is not None and r["done"] < length]
     if not inside:
         raise SystemExit("no finished demo-tour run inside the take")
     return inside[-1]
@@ -127,7 +129,7 @@ def main() -> None:
     log = a.log or max(LOG_DIR.glob("LensStudioLog-*.txt"), key=lambda p: p.stat().st_mtime)
     length = probe_seconds(raw)
     tour = parse_log(log, start, length)
-    t_in = tour["start"] + a.lead
+    t_in = max(tour["start"] + a.lead, 0.0)
     t_out = min(tour["done"] - 0.1, length - 0.1)
     shot_len = t_out - t_in
     main_len = shot_len + a.tail
