@@ -96,6 +96,18 @@ Music: **b and c are both OK** (`devpost/video/final-b.mp4`, `final-c.mp4`). Pic
 6. **Video (Alex):** the intro explaining the situation is too long. Make it **10 s at most**. The core of the video is **how the app works**. Pay attention to it: show the whole tour, never trim it to save time, give each beat enough time, and add a caption that explains what the lens is doing and why. No arrival beep in the mix. (Tooling is ready: `script.json` has a 3-line intro, `cut_demo.py` leaves the chime out unless `--chime`. Do the real pass at the re-record.)
 7. Then re-record demo-tour and the Auto tour, re-cut with music b or c, run all LEAF and the full review again.
 
+### Round 3b: Alex's notes on the video (Dec 5)
+- **Choosing the destination takes ~15 s.** Just pick or dictate one and go.
+- **The menu covers the view.** Move it to the right side of the view so the person still sees what is ahead, and make it more transparent.
+- **The line still disappears when following the dog (Pip).** (= item 1, still open.)
+- **The venue doesn't look like a shopping mall:** no stores. (= items 2 and 5, still open.)
+
+Decisions (Alex, Dec 5):
+- First trip = one dictated line ("Take me to Northwind"), the route starts at once. Store questions move later as a short side beat, or go.
+- Menu hides when walking starts; "menu" or the strip brings it back on the **right side**, more transparent.
+- Storefronts are **built in code** (glass fronts, lit name signs, awnings, shelves/products, café counter and tables). No downloads.
+- No screenshot checkpoint: fix everything, re-record, re-cut (music b or c), then show the new video.
+
 ## How to play with it now (Lens Studio Preview)
 Use the mouse in the Preview panel; the Specs device simulation is on.
 1. Click **QR** on the "You are here" sign (this stands in for scanning it).
