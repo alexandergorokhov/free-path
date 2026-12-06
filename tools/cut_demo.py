@@ -116,8 +116,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=VIDEO / "final.mp4")
     ap.add_argument("--reuse", action="store_true", help="keep build/intro.mp4 and build/main.mp4 from the last run (only the end card and the audio are redone)")
     ap.add_argument("--chime", action="store_true", help="keep the arrival chime in the mix (off by default)")
-    ap.add_argument("--lead", type=float, default=1.8, help="seconds skipped after the run starts (LEAF's debug line is still on screen)")
-    ap.add_argument("--tail", type=float, default=2.5, help="seconds the last frame is held (LEAF's debug line comes back right after the tour ends)")
+    ap.add_argument("--lead", type=float, default=2.6, help="seconds skipped after the run starts (LEAF's debug line is still on screen)")
+    ap.add_argument("--tail", type=float, default=1.0, help="seconds the last frame is held (LEAF's debug line comes back right after the tour ends)")
     a = ap.parse_args()
 
     BUILD.mkdir(exist_ok=True)
