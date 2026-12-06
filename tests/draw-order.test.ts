@@ -1,6 +1,6 @@
 // Owns: tests for the fixed render order of the preview layers (DrawOrder).  Talks to: DrawOrder.  Must not: touch Lens.
 import { describe, expect, it } from "vitest";
-import { DRAW, mallDrawOrder } from "../Assets/Scripts/core/DrawOrder";
+import { DRAW, mallLayer } from "../Assets/Scripts/core/DrawOrder";
 
 // Every layer here is see-through (no depth write), so without a fixed order Lens sorts them by distance:
 // a long route thread whose centre is farther than the floor plate's got painted over by the floor.
@@ -29,15 +29,18 @@ describe("DRAW (fixed render order of the see-through layers)", () => {
   });
 });
 
-describe("mallDrawOrder (which layer each mall tone draws in)", () => {
-  it("glass and lift glass draw last of the mall, lights before them, other flat tones first, upright tones in between", () => {
-    expect(mallDrawOrder("glass", true)).toBe(DRAW.mallGlass);
-    expect(mallDrawOrder("lift glass", false)).toBe(DRAW.mallGlass);
-    expect(mallDrawOrder("light", true)).toBe(DRAW.mallLight);
-    for (const k of ["plate", "corridor", "stairs", "ramp", "ceiling"]) expect(mallDrawOrder(k, true)).toBe(DRAW.mallFloor);
-    for (const k of ["wall", "outer", "fascia", "backwall", "door", "awning"]) expect(mallDrawOrder(k, false)).toBe(DRAW.mallWalls);
+describe("mallLayer (which layer and depth mode each mall face gets, from its tone)", () => {
+  it("shop glass and lift glass: see-through, last of the mall; lights: see-through, before the glass", () => {
+    expect(mallLayer("glass", false)).toEqual({ order: DRAW.mallGlass, flat: true });
+    expect(mallLayer("wall", true)).toEqual({ order: DRAW.mallGlass, flat: true });
+    expect(mallLayer("light", false)).toEqual({ order: DRAW.mallLight, flat: true });
+  });
+  it("floor tones are see-through and first; the ceiling and upright tones write depth, in the walls layer", () => {
+    for (const t of ["plate", "corridor", "stairs", "ramp", "flight"] as const) expect(mallLayer(t, false)).toEqual({ order: DRAW.mallFloor, flat: true });
+    for (const t of ["ceiling", "wall", "outer", "fascia", "backwall", "door", "awning", "goods", "trim", "desk", "lift"] as const)
+      expect(mallLayer(t, false)).toEqual({ order: DRAW.mallWalls, flat: false });
   });
   it("every mall layer stays under the route thread", () => {
-    for (const [k, f] of [["glass", true], ["light", true], ["wall", false], ["plate", true]] as const) expect(mallDrawOrder(k, f)).toBeLessThan(DRAW.routeThread);
+    for (const t of ["glass", "light", "wall", "plate"] as const) expect(mallLayer(t, false).order).toBeLessThan(DRAW.routeThread);
   });
 });

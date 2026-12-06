@@ -139,6 +139,23 @@ describe("wallFronts", () => {
     });
   }
 
+  it("a front's awning keeps clear of the layout's own shops and their awnings", () => {
+    // A store facing the south wall 2.2 m off it: its awning reaches 1.5 m, into a full-depth front's awning (1.92 m).
+    const shop = {
+      id: "s",
+      kind: "store" as const,
+      label: "S",
+      corners: [{ x: 5, y: 2.2 }, { x: 9, y: 2.2 }, { x: 9, y: 5.2 }, { x: 5, y: 5.2 }] as Quad4,
+      widthM: 4,
+      depthM: 3,
+      heightM: 3.2,
+      door: { x: 7, y: 2.2 },
+      facing: { x: 0, y: -1 },
+    };
+    const fs = wallFronts(floorOf({ boxes: [shop] }));
+    for (const { box: b } of fs) expect(quadsOverlap(offset(withAwning(b), 0.2), withAwning(shop))).toBe(false);
+  });
+
   it("any floor number works (names wrap round, floor 0 and below included)", () => {
     for (const floor of [0, -1, -3]) {
       const fs = wallFronts(floorOf({ floor }));
