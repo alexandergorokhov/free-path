@@ -102,6 +102,8 @@ describe("wallFronts", () => {
         }),
       );
       expect(walls.size).toBeGreaterThanOrEqual(3);
+      // Every wall long enough gets several: the name list must not run out before the last wall.
+      for (const w of ["s", "n"]) expect(fs.filter(({ box: b }) => Math.abs(b.corners[2].y - (w === "s" ? lo.y : hi.y)) < 1e-6).length).toBeGreaterThanOrEqual(3);
       const m = mallMesh(lay, fs.map((f) => f.box));
       for (const { box: b } of fs) {
         expect(m.faces.some((f) => f.boxId === b.id && f.tone === "glass")).toBe(true);
