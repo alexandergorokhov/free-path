@@ -228,14 +228,15 @@ export function mallMesh(f: MallFloor, extra: MallBox[] = []): MallMesh {
     faces.push(flat([d, c, b, a], OUTER_WALL_M, "ceiling"));
   }
   for (const s of f.strips) faces.push(flat(s.corners, CORRIDOR_H, s.kind === "stairs" ? "stairs" : s.kind === "ramp" ? "ramp" : "corridor"));
-  if (hi.x > lo.x && hi.y > lo.y)
+  if (hi.x > lo.x && hi.y > lo.y) {
+    const [a, b, , d] = f.plate;
+    // The ceiling is the plate wound the other way round.
+    const ceil = -Math.sign((b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x));
     for (const s of f.strips) {
-      const [a, b, , d] = f.plate;
-      // The ceiling is the plate wound the other way round.
-      const ceil = -Math.sign((b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x));
       const l = s.kind === "walk" ? lightOf(s.corners, ceil) : null;
       if (l) faces.push(l);
     }
+  }
   for (const p of f.pads) faces.push(flat(p.corners, CORRIDOR_H, "corridor"));
   for (const fl of f.flights) faces.push(flat(flightQuad(fl.start, fl.end), FLIGHT_H, "flight"));
   const boxes = [...f.boxes, ...extra];

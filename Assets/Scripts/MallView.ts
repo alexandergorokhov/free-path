@@ -5,7 +5,7 @@ import {MallViewState} from "./core/MallViewState"
 import {MallProp, corridorProps, mallProps, themeFor} from "./core/MallProps"
 import {wallFronts} from "./core/MallFronts"
 import {MallBox, MallFloor} from "./core/MallLayout"
-import {DRAW, mallDrawOrder} from "./core/DrawOrder"
+import {DRAW, mallLayer} from "./core/DrawOrder"
 import {PlanFrame} from "./core/PlanFrame"
 import {TripController} from "./TripController"
 
@@ -35,7 +35,6 @@ const TONES: Record<Tone, [number, number, number, number]> = {
   desk: [0.95, 0.85, 0.65, 1],
 }
 /** See-through layers that write no depth (floors, flights, shop glass, ceiling lights). */
-const FLAT: Tone[] = ["plate", "corridor", "stairs", "ramp", "flight", "glass", "light"]
 /** Tones painted in the shop's theme colour: the sign band, the awning, the back wall (lighter) and the goods (stronger). */
 const THEMED: Partial<Record<Tone, (c: [number, number, number]) => [number, number, number]>> = {
   fascia: (c) => c,
@@ -234,20 +233,20 @@ export class MallView extends BaseScriptComponent {
     const theme = new Map(layout.boxes.map((b) => [b.id, themeFor(b, venue)]))
     for (const f of fronts) theme.set(f.box.id, f.theme)
     const lifts = new Set(layout.boxes.filter((b) => b.kind === "lift").map((b) => b.id))
-    const groups = new Map<string, {rgba: [number, number, number, number]; flat: boolean; faces: Face[]}>()
+    const groups = new Map<string, {rgba: [number, number, number, number]; layer: {order: number; flat: boolean}; faces: Face[]}>()
     for (const f of m.faces) {
       // No roofs: the shops are open-topped so the furniture shows in overhead shots (from inside they are above eye level anyway).
       if (f.tone === "roof") continue
       // Lift shafts are glass: you walk right up to them (and ride them), and an opaque shaft filled the whole view.
       const glass = f.boxId !== undefined && lifts.has(f.boxId)
       const [key, rgba]: [string, [number, number, number, number]] = glass ? ["lift glass", LIFT_GLASS] : this.colourOf(f, theme)
-      const g = groups.get(key) ?? {rgba, flat: glass || FLAT.includes(f.tone), faces: []}
+      const g = groups.get(key) ?? {rgba, layer: mallLayer(f.tone, glass), faces: []}
       g.faces.push(f)
       groups.set(key, g)
     }
     for (const v of this.visuals.values()) v.sceneObject.enabled = false
     for (const [key, g] of groups) {
-      const v = this.visuals.get(key) ?? this.makeVisual(key, g.rgba, g.flat)
+      const v = this.visuals.get(key) ?? this.makeVisual(key, g.rgba, g.layer)
       this.visuals.set(key, v)
       v.mesh = this.meshOf(frame, g.faces)
       v.sceneObject.enabled = true
@@ -311,7 +310,7 @@ export class MallView extends BaseScriptComponent {
     return [f.tone, TONES[f.tone]]
   }
 
-  private makeVisual(key: string, [r, g, b, al]: [number, number, number, number], flat: boolean): RenderMeshVisual {
+  private makeVisual(key: string, [r, g, b, al]: [number, number, number, number], {order, flat}: {order: number; flat: boolean}): RenderMeshVisual {
     const so = global.scene.createSceneObject(`Mall ${key}`)
     so.setParent(this.sceneObject)
     const v = so.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
@@ -322,7 +321,7 @@ export class MallView extends BaseScriptComponent {
     m.mainPass.blendMode = BlendMode.Normal
     m.mainPass.depthWrite = !flat
     v.mainMaterial = m
-    v.setRenderOrder(mallDrawOrder(key, flat))
+    v.setRenderOrder(order)
     so.enabled = false
     return v
   }

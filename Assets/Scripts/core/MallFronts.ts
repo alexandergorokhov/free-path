@@ -1,5 +1,6 @@
-// Owns: extra fictional shopfronts lining the outer walls of the preview mall mock-up wherever nothing else is (backs on the wall, facing in, clear of corridors, junctions, flights and shops), each with a made-up name and a colour theme, so every view reads as a mall.  Talks to: MallLayout (shapes, overlap tests), PlanFrame (PlanXY type).  Must not: touch Lens types or globals, change the map or routes (these shops are scenery: nothing routes to them), or be drawn on Specs.
+// Owns: extra fictional shopfronts lining the outer walls of the preview mall mock-up wherever nothing else is (backs on the wall, facing in, clear of corridors, junctions, flights and shops), each with a made-up name and a colour theme, so every view reads as a mall.  Talks to: MallLayout (shapes, overlap tests), MallMesh (awning depth), PlanFrame (PlanXY type).  Must not: touch Lens types or globals, change the map or routes (these shops are scenery: nothing routes to them), or be drawn on Specs.
 import { MallBox, MallFloor, Quad4, quadsOverlap, segmentQuadDistance } from "./MallLayout";
+import { AWNING_M } from "./MallMesh";
 import { PlanXY } from "./PlanFrame";
 
 /** Made-up shop names (no real brands), with the colour theme each is painted in. */
@@ -55,8 +56,6 @@ const FRONT_H = 3.2;
 const CLEAR_M = 0.25;
 /** The back stands this far in from the outer wall, so the two never z-fight (m). */
 const BACK_GAP_M = 0.02;
-/** How far a front's awning hangs out over the mall (m), as MallMesh draws it. */
-const AWNING_OUT_M = 0.7;
 const STEP_M = 0.5;
 const FLIGHT_HALF_M = 0.8;
 /** Each floor starts this far into the name list, so floors differ. */
@@ -75,7 +74,7 @@ function grow(q: Quad4, m: number): Quad4 {
 
 /** The front's footprint with its awning (front edge moved out by the awning). */
 function withAwning(q: Quad4, n: PlanXY): Quad4 {
-  const o = (p: PlanXY) => ({ x: p.x + n.x * AWNING_OUT_M, y: p.y + n.y * AWNING_OUT_M });
+  const o = (p: PlanXY) => ({ x: p.x + n.x * AWNING_M, y: p.y + n.y * AWNING_M });
   return [o(q[0]), o(q[1]), q[2], q[3]];
 }
 
@@ -106,7 +105,8 @@ export function wallFronts(f: MallFloor): { box: MallBox; theme: string }[] {
         const clear =
           f.strips.every((s) => !quadsOverlap(g, s.corners)) &&
           f.pads.every((p) => !quadsOverlap(g, p.corners)) &&
-          f.boxes.every((x) => !quadsOverlap(g, x.corners)) &&
+          // Stores and places carry awnings too; lifts and the desk do not.
+          f.boxes.every((x) => !quadsOverlap(g, x.corners) && !quadsOverlap(ga, x.kind === "store" || x.kind === "place" ? withAwning(x.corners, x.facing) : x.corners)) &&
           out.every((x) => !quadsOverlap(ga, withAwning(x.box.corners, x.box.facing))) &&
           f.flights.every((fl2) => segmentQuadDistance(fl2.start, fl2.end, q) >= FLIGHT_HALF_M + CLEAR_M);
         if (!clear) continue;
