@@ -105,11 +105,13 @@ export class DemoTourScenario extends Scenario {
     await this.type("Take me to the cafe")
     expect(trip.flow!.destination!.id).toBe("coffee")
     await this.until("floor found", () => trip.floorFound, 4000)
-    await this.beat(4, "café via the lift", BEAT_MS + 2000)
+    // A short look at the new line, then walk at once (the beat plays behind Pip, not facing the shop).
+    await sleep(1200)
+    await this.pinch("DemoWalk")
+    await this.beat(4, "café via the lift")
 
     // 5. HERO: the lift goes out of service while you roll; the line re-routes in front of you.
-    await this.pinch("DemoWalk")
-    await sleep(4000)
+    await sleep(500)
     const lifts = trip.flow!.outOfService.length
     await this.pinch("LiftOut")
     expect(trip.flow!.outOfService.length).toBe(lifts + 1)

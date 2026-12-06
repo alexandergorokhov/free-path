@@ -49,7 +49,8 @@ export function tourSteps(): TourStep[] {
   { act: press("VoiceGuide"), only: (o) => o.guideOn, hold: 0, what: "voice guide off" },
   { act: press("DemoWalk"), only: (o) => !o.walking, hold: 0.5, what: "walk" },
   { until: "arrived", hold: BEAT, what: "arrived at Northwind" },
-  { act: type("Take me to the cafe"), until: "floorFound", hold: BEAT + 2, what: "café route found" },
+  // A short look at the new line, then walk at once: the beat plays behind Pip, not facing the shop.
+  { act: type("Take me to the cafe"), until: "floorFound", hold: 1.2, what: "café route found" },
   { act: press("DemoWalk"), only: (o) => !o.walking, hold: 4, what: "walk" },
   { act: press("LiftOut"), hold: BEAT, what: "lift out" },
   { act: type("Pip, what's your favourite shop?"), until: "answered", hold: BEAT, what: "Pip answered" },
