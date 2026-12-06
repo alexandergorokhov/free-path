@@ -492,3 +492,16 @@ describe("StoreTemplates: edges (mutation)", () => {
     expect(nextOpening({ inDays: 2, day, opensAt: 600 })).toBe(`10 am on ${name}`);
   });
 });
+
+describe("the demo tour's first line routes at once", () => {
+  it('"Take me to Northwind" (typed or spoken) routes to the Northwind door, with the store targets joined as TripController does', async () => {
+    const { IntentRouter } = await import("../Assets/Scripts/core/IntentRouter");
+    const { placesOf } = await import("../Assets/Scripts/core/RouteModel");
+    const targets = placesOf(m.map).concat(storeTargets(venue, m.map));
+    for (const source of ["typed", "voice"] as const) {
+      const r = new IntentRouter().handle("Take me to Northwind", targets, { source, nowS: 0 });
+      expect(r.kind).toBe("route");
+      expect(r.kind === "route" && r.place.id).toBe("northwindDoor");
+    }
+  });
+});
