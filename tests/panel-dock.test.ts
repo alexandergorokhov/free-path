@@ -69,7 +69,7 @@ describe("PanelDock: menu open", () => {
     d.update(input());
     const p = settle(d, input({ camRot: yawQ(90) }));
     nearV(inYawFrame(p.pos, at(0, 160, 0), 90), FRONT, 0.05);
-    near(yawOfRotation(p.rot), 90 - 8, 0.05);
+    near(yawOfRotation(p.rot), 90 - 15, 0.05);
   });
 
   it("comes back in front when you walk more than 1 m away", () => {
@@ -216,7 +216,7 @@ describe("PanelDock: edges (mutation)", () => {
     d.update(input());
     d.update(input({ menuOpen: false }));
     const p = settle(d, input({ camRot: yawQ(10) }));
-    near(yawOfRotation(p.rot), 2, 0.05);
+    near(yawOfRotation(p.rot), 10 - 15, 0.05);
   });
 
   it("lazy follow measures from where it was placed, not from the origin", () => {

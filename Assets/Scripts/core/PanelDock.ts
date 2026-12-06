@@ -1,11 +1,13 @@
-// Owns: where the trip panel sits each frame: in front of you while the menu is open (upright, lazy: re-centres only when you turn or walk away); when it is closed, hidden on Specs, and in the preview a small stand-in strip docked low and to the right (following the camera, tilt included) so the way ahead stays clear; eases between front and dock, snaps in front when it reappears.  Talks to: WalkCam (quaternion and easing helpers).  Must not: touch Lens types or globals, read the trip, or decide when the menu is open.
+// Owns: where the trip panel sits each frame: on the right of the view while the menu is open (0.7 size, so the way ahead stays clear) (upright, lazy: re-centres only when you turn or walk away); when it is closed, hidden on Specs, and in the preview a small stand-in strip docked low and to the right (following the camera, tilt included) so the way ahead stays clear; eases between front and dock, snaps in front when it reappears.  Talks to: WalkCam (quaternion and easing helpers).  Must not: touch Lens types or globals, read the trip, or decide when the menu is open.
 import { Q, V3, easeToward, qAxisAngle, qMul, qRotate, yawOfRotation } from "./WalkCam";
 
 const UP: V3 = { x: 0, y: 1, z: 0 };
 
-/** Panel in front while the menu is open: camera-yaw space (cm, -z ahead), turned toward you (deg). */
-export const FRONT_OFFSET: V3 = { x: -1, y: -2, z: -72 };
-const FRONT_TURN_DEG = -8;
+/** Panel while the menu is open: right of centre in camera-yaw space (cm, -z ahead), turned toward you (deg). */
+export const FRONT_OFFSET: V3 = { x: 12, y: -2, z: -72 };
+/** The open menu at this size, so it fits right of centre and the way ahead stays clear (Alex: the menu covered the view). */
+export const FRONT_SCALE = 0.7;
+const FRONT_TURN_DEG = -15;
 /** Preview strip while the menu is closed: camera space (cm), turn (deg) and scale; its right edge stays inside the Specs view (about 0.3 of the view axis). */
 export const SIDE_OFFSET: V3 = { x: 10, y: -11, z: -66 };
 const SIDE_TURN_DEG = -18;
@@ -91,7 +93,7 @@ export class PanelDock {
       target = { x: this.anchor.x + o.x, y: this.anchor.y + o.y, z: this.anchor.z + o.z };
       targetRot = qAxisAngle(UP, this.anchorYaw + FRONT_TURN_DEG);
     }
-    const targetScale = docked ? SIDE_SCALE : 1;
+    const targetScale = docked ? SIDE_SCALE : FRONT_SCALE;
 
     if (first) {
       this.pos = target;

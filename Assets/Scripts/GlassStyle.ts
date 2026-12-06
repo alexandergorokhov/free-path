@@ -1,14 +1,15 @@
 // Owns: the shared look of every panel: square corners and a semi-transparent cool "glass" tint for the UI Kit back plate, buttons and Pip's caption.  Talks to: UI Kit BackPlate / Button visuals and Text background settings (looks only).  Must not: change sizes, layout, text, or any trip state.
 import {BackPlate} from "SpectaclesUIKit.lspkg/Scripts/BackPlate"
 import {Button} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/Button"
+import {GLASS} from "./core/GlassLook"
 
 /**
- * Fill behind panels and captions: a cool blue-grey at about half opacity. On Specs (an additive display) it reads
+ * Fill behind panels and captions: a cool blue-grey, mostly see-through. On Specs (an additive display) it reads
  * as a faint frosted tint behind bright text; in the preview it shows the scene through it.
  */
-export const GLASS_FILL = new vec4(0.1, 0.14, 0.2, 0.68)
+export const GLASS_FILL = new vec4(0.1, 0.14, 0.2, GLASS.fillAlpha)
 /** Button fill opacity: a little stronger than the panel so buttons read as buttons. */
-export const BUTTON_OPACITY = 0.8
+export const BUTTON_OPACITY = GLASS.buttonOpacity
 
 type RoundedRect = {
   gradient: boolean
