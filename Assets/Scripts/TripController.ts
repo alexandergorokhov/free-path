@@ -32,6 +32,7 @@ import {MenuState} from "./core/MenuState"
 import {P2} from "./core/RouteShapes"
 import {TripPanelUI} from "./TripPanelUI"
 import {YouAreHereSign} from "./YouAreHereSign"
+import {signShown} from "./core/SignShown"
 import {RouteView} from "./RouteView"
 
 /** Preview stand-in until World Query is checked (NOTES day-1 #6): floor = eyes − 1.5 m. */
@@ -731,10 +732,10 @@ export class TripController extends BaseScriptComponent {
 
   private tick(): void {
     const flow = this._flow
-    // The menu makes room for the item while it is shown; the sign steps aside while the menu is open in front of it.
+    // The menu makes room for the item while it is shown; the sign steps aside while the menu is open in front of it or a route runs.
     if (this.panel) this.panel.setPeekSpace(this.peek !== null && this.peek.hasModel)
     if (this.sign) {
-      const show = !(this.scanned && this.menu.open)
+      const show = signShown({scanned: this.scanned, menuOpen: this.menu.open, routing: flow?.step === "routing"})
       if (this.sign.sceneObject.enabled !== show) this.sign.sceneObject.enabled = show
       // Preview only: you already stand in the (mock-up) mall before you scan, at the sign in front of you.
       if (this.scanFrame === null && this.map && global.deviceInfoSystem.isEditor() && getTime() > PRE_SCAN_MALL_S) {
