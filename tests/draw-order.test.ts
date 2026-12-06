@@ -19,4 +19,7 @@ describe("DRAW (fixed render order of the see-through layers)", () => {
   it("keeps the route under the mock-up label and the panels", () => {
     expect(DRAW.label).toBeGreaterThan(DRAW.routeChevrons);
   });
+  it("draws the route before anything at the default order 0 (panels, Pip, props), so a see-through panel is never painted over", () => {
+    expect(DRAW.routeChevrons).toBeLessThan(0);
+  });
 });

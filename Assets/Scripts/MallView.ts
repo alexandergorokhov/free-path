@@ -4,6 +4,7 @@ import {Face, MallSign, Tone, mallMesh} from "./core/MallMesh"
 import {MallViewState} from "./core/MallViewState"
 import {MallProp, mallProps, themeFor} from "./core/MallProps"
 import {MallFloor} from "./core/MallLayout"
+import {DRAW} from "./core/DrawOrder"
 import {PlanFrame} from "./core/PlanFrame"
 import {TripController} from "./TripController"
 
@@ -111,7 +112,7 @@ export class MallView extends BaseScriptComponent {
     lt.size = 20
     lt.depthTest = false
     // Drawn last so shop furniture in front of the camera never hides it.
-    lt.renderOrder = 1000
+    lt.renderOrder = DRAW.label
     lt.textFill.color = new vec4(1, 0.85, 0.4, 0.9)
     lt.horizontalAlignment = HorizontalAlignment.Center
     lt.horizontalOverflow = HorizontalOverflow.Overflow
@@ -302,6 +303,7 @@ export class MallView extends BaseScriptComponent {
     m.mainPass.blendMode = BlendMode.Normal
     m.mainPass.depthWrite = !flat
     v.mainMaterial = m
+    v.setRenderOrder(key === "lift glass" ? DRAW.mallGlass : flat ? DRAW.mallFloor : DRAW.mallWalls)
     so.enabled = false
     return v
   }

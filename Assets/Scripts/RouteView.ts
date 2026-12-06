@@ -1,4 +1,5 @@
 // Owns: drawing the route on the floor (thread at 50% with a slow pulse, bright chevrons for the next 3 m, off-view arrow in front of you).  Talks to: core/RouteCursor, core/PlanFrame, core/RouteShapes, core/ViewMath (all pure); TripController calls render().  Must not: route, decide progress or arrival, or read the map.
+import {DRAW} from "./core/DrawOrder"
 import {PlanFrame} from "./core/PlanFrame"
 import {RouteCursor} from "./core/RouteCursor"
 import {chevronsAlong, pathLength, ribbon, P2} from "./core/RouteShapes"
@@ -62,6 +63,9 @@ export class RouteView extends BaseScriptComponent {
     }
     this.thread = this.addVisual("Thread", this.threadMat)
     this.chevrons = this.addVisual("Chevrons", chevMat)
+    // Fixed order: left to distance sorting, the floor plate was painted over the long thread.
+    this.thread.setRenderOrder(DRAW.routeThread)
+    this.chevrons.setRenderOrder(DRAW.routeChevrons)
 
     this.arrowObj = global.scene.createSceneObject("OffViewArrow")
     this.arrowObj.setParent(this.camera)
