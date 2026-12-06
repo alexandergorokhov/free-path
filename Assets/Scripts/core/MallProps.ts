@@ -1,4 +1,4 @@
-// Owns: which furniture models dress each storefront of the preview mall mock-up and where (plan metres): a theme per box (its venue store's category, or the place's name), then rows along the back wall, the side walls and the middle, kept inside the box, apart from each other and clear of the doorway.  Talks to: MallLayout, PlanFrame (PlanXY type), VenueTypes (Venue type).  Must not: touch Lens types or globals, load models, or be drawn on Specs.
+// Owns: which furniture models dress each storefront of the preview mall mock-up and where (plan metres): a theme per box (its venue store's category, or the place's name), then rows along the back wall, the side walls and the middle, kept inside the box, apart from each other and clear of the doorway; and benches, plants and bins along the walking corridors (clear of the middle, the doors and the junctions).  Talks to: MallLayout, PlanFrame (PlanXY type), VenueTypes (Venue type).  Must not: touch Lens types or globals, load models, or be drawn on Specs.
 import { MallBox, MallFloor } from "./MallLayout";
 import { PlanXY } from "./PlanFrame";
 import { Venue } from "./VenueTypes";
@@ -123,6 +123,69 @@ export function mallProps(f: MallFloor, theme: (b: MallBox) => string): MallProp
         sizeM: m.slot.sizeM,
       }),
     );
+  }
+  return out;
+}
+
+/** Corridor furniture stands this far from the corridor's middle line (m): clear of the route and Pip, inside the 3 m corridor. */
+export const CORRIDOR_SIDE_M = 1.2;
+/** First spot this far from each corridor end (the junctions), then one every step (m). */
+const CORRIDOR_END_M = 2;
+const CORRIDOR_STEP_M = 3.5;
+/** No furniture this close to a door (m). */
+const CORRIDOR_DOOR_CLEAR_M = 2;
+const CORRIDOR_MIN_M = 6;
+const CORRIDOR_SET: Slot[] = [s("bench", 1.2), s("plantSmall1", 0.5), s("bench", 1.2), s("trashcan", 0.4)];
+
+/** Benches, plants and bins along each walking corridor of the floor, alternating sides, facing the middle. */
+export function corridorProps(f: MallFloor): MallProp[] {
+  const out: MallProp[] = [];
+  const mid = (p: PlanXY, q: PlanXY): PlanXY => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+  const d = (p: PlanXY, q: PlanXY) => Math.hypot(q.x - p.x, q.y - p.y);
+  const inside = (p: PlanXY, q: MallBox["corners"]) => {
+    let sign = 0;
+    for (let i = 0; i < 4; i++) {
+      const a = q[i];
+      const c = q[(i + 1) % 4];
+      const k = Math.sign((c.x - a.x) * (p.y - a.y) - (c.y - a.y) * (p.x - a.x));
+      if (k === 0) continue;
+      if (sign === 0) sign = k;
+      else if (k !== sign) return false;
+    }
+    return true;
+  };
+  const centreOf = (c: MallBox["corners"]): [PlanXY, PlanXY] => (d(c[0], c[1]) >= d(c[1], c[2]) ? [mid(c[3], c[0]), mid(c[1], c[2])] : [mid(c[0], c[1]), mid(c[2], c[3])]);
+  const segDist = (p: PlanXY, a: PlanXY, b: PlanXY) => {
+    const l2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+    const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / l2));
+    return Math.hypot(p.x - (a.x + (b.x - a.x) * t), p.y - (a.y + (b.y - a.y) * t));
+  };
+  const centres = f.strips.map((strip) => {
+    const [a, b] = centreOf(strip.corners);
+    return { strip, a, b };
+  });
+  for (const st of f.strips) {
+    if (st.kind !== "walk") continue;
+    const c = st.corners;
+    const longFirst = d(c[0], c[1]) >= d(c[1], c[2]);
+    const a = longFirst ? mid(c[3], c[0]) : mid(c[0], c[1]);
+    const b = longFirst ? mid(c[1], c[2]) : mid(c[2], c[3]);
+    const L = d(a, b);
+    if (L < CORRIDOR_MIN_M) continue;
+    const dir = { x: (b.x - a.x) / L, y: (b.y - a.y) / L };
+    const n = { x: -dir.y, y: dir.x };
+    let k = 0;
+    for (let t = CORRIDOR_END_M, i = 0; t <= L - CORRIDOR_END_M + 1e-9; t += CORRIDOR_STEP_M, i++) {
+      const side = i % 2 === 0 ? 1 : -1;
+      const at = { x: a.x + dir.x * t + n.x * side * CORRIDOR_SIDE_M, y: a.y + dir.y * t + n.y * side * CORRIDOR_SIDE_M };
+      if (f.boxes.some((bx) => d(at, bx.door) < CORRIDOR_DOOR_CLEAR_M || inside(at, bx.corners))) continue;
+      // Not on another corridor's middle (where its route runs) or on a junction.
+      if (centres.some((cl) => cl.strip !== st && segDist(at, cl.a, cl.b) < CORRIDOR_SIDE_M - 1e-9)) continue;
+      if (f.pads.some((p) => inside(at, p.corners))) continue;
+      const slot = CORRIDOR_SET[k % CORRIDOR_SET.length];
+      out.push({ id: `corridor:${st.from}-${st.to}#${k}`, boxId: "corridor", model: slot.model, at, facing: { x: -n.x * side, y: -n.y * side }, sizeM: slot.sizeM });
+      k++;
+    }
   }
   return out;
 }

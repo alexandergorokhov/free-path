@@ -1,9 +1,10 @@
-// Owns: the preview-only mall mock-up wiring: draws the floor you are on (plate, corridors, open storefronts, glass lift shafts, the desk, stair / escalator markers), a name sign over each door and the furniture inside each shop (CC0 models, fitted to size), each shop's sign band in its own light colour by store type, walls shaded by the way they face, in light colours only (Specs is an additive display: dark renders see-through), with a "Mall mock-up (preview only)" label.  Talks to: core/MallLayout, core/MallMesh, core/MallProps, core/MallViewState (all shapes, placements and decisions), prop ObjectPrefabs (asset name = model key), TripController (read only), the camera.  Must not: run on Specs (the real mall is there), do layout maths or decide when to show itself, or change the map, the route or any trip state.
+// Owns: the preview-only mall mock-up wiring: draws the floor you are on (plate, corridors with ceiling lights and benches, storefronts with glass windows, awnings and goods, glass lift shafts, the desk, stair / escalator markers), a name sign over each door and the furniture inside each shop (CC0 models, fitted to size), each shop's sign band in its own light colour by store type, walls shaded by the way they face, in light colours only (Specs is an additive display: dark renders see-through), with a "Mall mock-up (preview only)" label.  Talks to: core/MallLayout, core/MallMesh, core/MallProps, core/MallViewState (all shapes, placements and decisions), prop ObjectPrefabs (asset name = model key), TripController (read only), the camera.  Must not: run on Specs (the real mall is there), do layout maths or decide when to show itself, or change the map, the route or any trip state.
 import {mallLayout} from "./core/MallLayout"
 import {Face, MallSign, Tone, mallMesh} from "./core/MallMesh"
 import {MallViewState} from "./core/MallViewState"
-import {MallProp, mallProps, themeFor} from "./core/MallProps"
-import {MallFloor} from "./core/MallLayout"
+import {MallProp, corridorProps, mallProps, themeFor} from "./core/MallProps"
+import {wallFronts} from "./core/MallFronts"
+import {MallBox, MallFloor} from "./core/MallLayout"
 import {DRAW} from "./core/DrawOrder"
 import {PlanFrame} from "./core/PlanFrame"
 import {TripController} from "./TripController"
@@ -15,18 +16,33 @@ import {TripController} from "./TripController"
 const TONES: Record<Tone, [number, number, number, number]> = {
   plate: [0.74, 0.7, 0.64, 1],
   outer: [0.8, 0.84, 0.9, 1],
-  ceiling: [0.86, 0.88, 0.92, 1],
+  ceiling: [0.78, 0.8, 0.86, 1],
+  light: [1, 0.98, 0.9, 0.95],
   corridor: [0.88, 0.86, 0.82, 1],
   stairs: [1, 0.86, 0.6, 0.6],
   ramp: [0.7, 0.95, 0.75, 0.6],
   flight: [1, 0.8, 0.5, 0.7],
   wall: [0.9, 0.91, 0.94, 1],
+  backwall: [0.9, 0.9, 0.9, 1],
+  glass: [0.75, 0.9, 1, 0.22],
+  trim: [0.55, 0.58, 0.64, 1],
+  awning: [0.6, 0.7, 0.9, 1],
+  goods: [0.8, 0.8, 0.8, 1],
+  door: [0.45, 0.62, 0.85, 1],
   roof: [0.85, 0.86, 0.9, 1],
   fascia: [0.3, 0.55, 0.9, 1],
   lift: [0.8, 0.85, 0.9, 1],
   desk: [0.95, 0.85, 0.65, 1],
 }
-const FLAT: Tone[] = ["plate", "corridor", "stairs", "ramp", "flight"]
+/** See-through layers that write no depth (floors, flights, shop glass, ceiling lights). */
+const FLAT: Tone[] = ["plate", "corridor", "stairs", "ramp", "flight", "glass", "light"]
+/** Tones painted in the shop's theme colour: the sign band, the awning, the back wall (lighter) and the goods (stronger). */
+const THEMED: Partial<Record<Tone, (c: [number, number, number]) => [number, number, number]>> = {
+  fascia: (c) => c,
+  awning: (c) => c,
+  backwall: (c) => [0.55 + c[0] * 0.45, 0.55 + c[1] * 0.45, 0.55 + c[2] * 0.45],
+  goods: (c) => [c[0] * 0.85, c[1] * 0.85, c[2] * 0.85],
+}
 /** Sign band colour per shop theme (core/MallProps.themeFor): light pastels, so each shop reads apart. */
 const THEME_FASCIA: Record<string, [number, number, number]> = {
   books: [0.5, 0.7, 1],
@@ -133,7 +149,8 @@ export class MallView extends BaseScriptComponent {
     if (a.hide) this.hide()
     if (a.build !== null) {
       const layout = mallLayout(map!, a.build)
-      this.build(trip.mallFrame!, mallMesh(layout), layout)
+      const fronts = wallFronts(layout)
+      this.build(trip.mallFrame!, mallMesh(layout, fronts.map((x) => x.box)), layout, fronts)
       this.buildProps(trip.mallFrame!, layout)
     }
   }
@@ -155,7 +172,7 @@ export class MallView extends BaseScriptComponent {
     this.clearProps()
     const venue = this.trip!.venueData
     const missing = new Set<string>()
-    for (const p of mallProps(layout, (b) => themeFor(b, venue))) {
+    for (const p of [...mallProps(layout, (b) => themeFor(b, venue)), ...corridorProps(layout)]) {
       const prefab = (this.propPrefabs ?? []).find((x) => x && x.name === p.model)
       if (!prefab) {
         missing.add(p.model)
@@ -212,9 +229,10 @@ export class MallView extends BaseScriptComponent {
     return isFinite(min.x) ? {min, max} : null
   }
 
-  private build(frame: PlanFrame, m: {faces: Face[]; signs: MallSign[]}, layout: MallFloor): void {
+  private build(frame: PlanFrame, m: {faces: Face[]; signs: MallSign[]}, layout: MallFloor, fronts: {box: MallBox; theme: string}[]): void {
     const venue = this.trip!.venueData
     const theme = new Map(layout.boxes.map((b) => [b.id, themeFor(b, venue)]))
+    for (const f of fronts) theme.set(f.box.id, f.theme)
     const lifts = new Set(layout.boxes.filter((b) => b.kind === "lift").map((b) => b.id))
     const groups = new Map<string, {rgba: [number, number, number, number]; flat: boolean; faces: Face[]}>()
     for (const f of m.faces) {
@@ -275,10 +293,11 @@ export class MallView extends BaseScriptComponent {
 
   /** Colour group of a face: sign bands by shop theme, walls by the way they face, the rest by tone. */
   private colourOf(f: Face, theme: Map<string, string>): [string, [number, number, number, number]] {
-    if (f.tone === "fascia") {
+    const paint = THEMED[f.tone]
+    if (paint) {
       const t = theme.get(f.boxId ?? "") ?? "none"
-      const [r, g, b] = THEME_FASCIA[t] ?? THEME_FASCIA.none
-      return [`fascia ${t}`, [r, g, b, 1]]
+      const [r, g, b] = paint(THEME_FASCIA[t] ?? THEME_FASCIA.none)
+      return [`${f.tone} ${t}`, [r, g, b, 1]]
     }
     if (f.tone === "wall" || f.tone === "outer") {
       const dx = f.pts[1].x - f.pts[0].x
@@ -299,11 +318,11 @@ export class MallView extends BaseScriptComponent {
     const m = this.material.clone()
     m.mainPass.baseColor = new vec4(r, g, b, al)
     // The ceiling shows from below only, so overhead shots still look in.
-    m.mainPass.twoSided = key !== "ceiling"
+    m.mainPass.twoSided = key !== "ceiling" && key !== "light"
     m.mainPass.blendMode = BlendMode.Normal
     m.mainPass.depthWrite = !flat
     v.mainMaterial = m
-    v.setRenderOrder(key === "lift glass" ? DRAW.mallGlass : flat ? DRAW.mallFloor : DRAW.mallWalls)
+    v.setRenderOrder(key === "lift glass" || key === "glass" ? DRAW.mallGlass : key === "light" ? DRAW.mallLight : flat ? DRAW.mallFloor : DRAW.mallWalls)
     so.enabled = false
     return v
   }
