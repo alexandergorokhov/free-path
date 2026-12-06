@@ -147,7 +147,8 @@ describe("AutoTour: the demo story", () => {
   });
 
   it("holds each beat as long as the LEAF demo-tour does", () => {
-    expect(tourSteps().map((s) => s.hold)).toEqual([1.5, 3.5, 3.5, 0, 0.5, 3.5, 5.5, 4, 3.5, 3.5, 0, 0, 5.5, 7, 0, 0, 3.5, 3.5, 0, 0]);
+    // The café route: a short look at the new line (1.2 s), then walk at once (the beat plays behind Pip, not facing the shop).
+    expect(tourSteps().map((s) => s.hold)).toEqual([1.5, 3.5, 3.5, 0, 0.5, 3.5, 1.2, 4, 3.5, 3.5, 0, 0, 5.5, 7, 0, 0, 3.5, 3.5, 0, 0]);
     expect(tourSteps().filter((s) => s.before !== undefined).map((s) => [s.what, s.before])).toEqual([["arrived at the café", 1.5]]);
   });
 
