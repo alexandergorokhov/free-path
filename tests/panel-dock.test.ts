@@ -23,26 +23,38 @@ const settle = (d: PanelDock, i: DockInput, secs = 3) => {
 /** Panel position in the camera's yaw-only frame (x right, y up, -z ahead). */
 const inYawFrame = (p: V3, cam: V3, yawDeg: number): V3 => qRotate(yawQ(-yawDeg), { x: p.x - cam.x, y: p.y - cam.y, z: p.z - cam.z });
 
-const FRONT = at(-1, -2, -72);
+const FRONT = at(12, -2, -72);
+/** The open menu at 0.7 size, on the right (Alex: the menu covered the view). */
+const FRONT_SCALE = 0.7;
+/** TripPanelUI's panel width (cm) and the Specs view's half-angle across (deg). */
+const PANEL_W = 30;
+const HALF_VIEW_DEG = 18.5;
 const SIDE = at(10, -11, -66);
 const SIDE_SCALE = 0.36;
 
 describe("PanelDock: menu open", () => {
-  it("first frame snaps in front of you at reading distance (72 cm, the distance its text is sized for), centred in the narrow Specs view, upright, full size", () => {
+  it("first frame snaps at reading distance (72 cm, the distance its text is sized for), on the right of the Specs view at 0.7 size, upright", () => {
     const d = new PanelDock();
     const p = d.update(input());
-    nearV(p.pos, at(-1, 158, -72));
-    expect(p.scale).toBe(1);
+    nearV(p.pos, at(12, 158, -72));
+    expect(p.scale).toBe(FRONT_SCALE);
     expect(p.visible).toBe(true);
     expect(d.mode).toBe("front");
-    // Turned a little toward you (it sits to the right).
-    near(yawOfRotation(p.rot), -8, 1e-4);
+    // Turned toward you (it sits to the right).
+    near(yawOfRotation(p.rot), -15, 1e-4);
+  });
+
+  it("sits right of centre: the way ahead stays clear, and its right edge stays inside the Specs view", () => {
+    const p = new PanelDock().update(input());
+    const half = (PANEL_W * p.scale) / 2;
+    expect(p.pos.x - half).toBeGreaterThan(0);
+    expect(p.pos.x + half).toBeLessThan(72 * Math.tan((HALF_VIEW_DEG * Math.PI) / 180));
   });
 
   it("uses your heading only: looking down does not drop the panel to the floor", () => {
     const d = new PanelDock();
     const p = d.update(input({ camRot: pitched(0, -40) }));
-    nearV(p.pos, at(-1, 158, -72));
+    nearV(p.pos, at(12, 158, -72));
   });
 
   it("stays put while you look around a little (lazy follow)", () => {
@@ -133,15 +145,15 @@ describe("PanelDock: menu closed, preview (stand-in strip)", () => {
     settle(d, input({ menuOpen: false }));
     const p = settle(d, input({ menuOpen: true }));
     expect(d.mode).toBe("front");
-    nearV(p.pos, at(-1, 158, -72), 0.05);
-    near(p.scale, 1, 1e-3);
+    nearV(p.pos, at(12, 158, -72), 0.05);
+    near(p.scale, FRONT_SCALE, 1e-3);
   });
 
   it("grows and shrinks smoothly, not in one jump", () => {
     const d = new PanelDock();
     d.update(input());
     const p = d.update(input({ menuOpen: false }));
-    expect(p.scale).toBeLessThan(1);
+    expect(p.scale).toBeLessThan(FRONT_SCALE);
     expect(p.scale).toBeGreaterThan(SIDE_SCALE);
   });
 
@@ -170,9 +182,9 @@ describe("PanelDock: menu closed on Specs", () => {
     const cam = at(500, 160, -900);
     const p = d.update(input({ preview: false, camPos: cam, camRot: yawQ(120) }));
     expect(p.visible).toBe(true);
-    expect(p.scale).toBe(1);
+    expect(p.scale).toBe(FRONT_SCALE);
     nearV(inYawFrame(p.pos, cam, 120), FRONT, 1e-6);
-    near(yawOfRotation(p.rot), 112, 1e-4);
+    near(yawOfRotation(p.rot), 105, 1e-4);
   });
 
   it("stays visible in the preview when the menu is closed (the strip)", () => {
@@ -189,12 +201,12 @@ describe("PanelDock: edges (mutation)", () => {
     for (const camYaw of [-2, 350]) {
       const d = new PanelDock();
       d.update(input());
-      // Front faces -8°; the strip faces camYaw - 18° (-20° or -28°): one frame goes most of the way.
+      // Front faces -15°; the strip faces camYaw - 18° (-20° or -28°): one frame goes most of the way.
       const p = d.update(input({ menuOpen: false, camRot: yawQ(camYaw) }));
       near(norm(p.rot), 1, 1e-9);
       const want = wrapD(camYaw - 18);
       const got = yawOfRotation(p.rot);
-      expect(got).toBeLessThan(-8 + (want + 8) * 0.5);
+      expect(got).toBeLessThan(-15 + (want + 15) * 0.5);
       expect(got).toBeGreaterThan(want - 1);
     }
   });
