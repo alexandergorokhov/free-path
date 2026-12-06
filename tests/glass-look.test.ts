@@ -1,3 +1,4 @@
+// Owns: tests for the frosted-glass look constants (GlassLook).  Talks to: GlassLook.  Must not: touch Lens.
 import { describe, expect, it } from "vitest";
 import { GLASS } from "../Assets/Scripts/core/GlassLook";
 
