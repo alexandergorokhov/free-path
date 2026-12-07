@@ -1,6 +1,6 @@
 // Owns: tests for MallProps (which furniture models go in each storefront of the preview mall mock-up, and where).  Talks to: MallProps, MallLayout, MapValidator, VenueValidator, the demo map and venue.  Must not: touch Lens.
 import { describe, expect, it } from "vitest";
-import { MallProp, mallProps, themeFor } from "../Assets/Scripts/core/MallProps";
+import { MallProp, corridorProps, mallProps, themeFor } from "../Assets/Scripts/core/MallProps";
 import { MallBox, MallFloor, mallLayout } from "../Assets/Scripts/core/MallLayout";
 import { validateMap } from "../Assets/Scripts/core/MapValidator";
 import { validateVenue } from "../Assets/Scripts/core/VenueValidator";
@@ -206,6 +206,19 @@ describe("mallProps: the demo mall", () => {
       expect(height(c)).toBeGreaterThanOrEqual(0.6);
       for (const t of tables) expect(height(c)).toBeGreaterThanOrEqual(height(t));
     }
+  });
+
+  // The real giant (Dec 7 take): Kenney's "bench" is a chair-shaped seat, 0.4 m wide and 0.47 m tall. Fitted 1.2 m wide it
+  // stood 1.41 m tall beside the route. Seats in corridors and shops stay seat height.
+  it("benches stand seat height (under 0.9 m), in corridors and in shops", () => {
+    const height = (pr: MallProp) => (pr.sizeM / 0.4) * 0.47;
+    const all = [1, 2].flatMap((fl) => {
+      const lay = mallLayout(map, fl);
+      return [...mallProps(lay, (b) => themeFor(b, ven)), ...corridorProps(lay)];
+    });
+    const benches = all.filter((pr) => pr.model === "bench");
+    expect(benches.length).toBeGreaterThan(0);
+    for (const b of benches) expect(height(b)).toBeLessThanOrEqual(0.9);
   });
 
   it("is the same every time", () => {
