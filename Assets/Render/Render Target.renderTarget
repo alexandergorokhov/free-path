@@ -1,9 +1,10 @@
 - !<RenderTarget/923415f5-4245-4675-ade1-6d69d6d23e71>
   PackagePath: ""
   UseScreenResolution: true
+  AllocateMips: false
   Resolution:
-    x: 900
-    y: 1600
+    x: 1920
+    y: 1080
   ResolutionScale: 1.000000
   AntialiasingMode: MSAA
   AntialiasingQuality: Ultra

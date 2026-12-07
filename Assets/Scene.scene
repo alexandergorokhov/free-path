@@ -7,7 +7,7 @@
     - !<own> e3df210b-5dda-40e5-bf94-8e80dcd11653
     - !<own> 35528fcb-184e-4af6-a54d-270e9b3bab94
     - !<own> 5d69eff0-f4bc-43e5-ae8f-de9e51e6c4b2
-    - !<own> 4d24621b-85b1-4ec0-9e58-3c5347f73d5f
+    - !<own> 556da115-6b05-4005-9ae7-5b37844f504b
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -956,22 +956,6 @@
     []
   Components:
     - !<own> 291822ed-7c9f-4770-9203-79d79d31dd2b
-- !<ScriptComponent/2917573f-cb36-42ed-8009-4cd3abfe9888>
-  PrefabRemaps:
-    []
-  Name: MessagingBridge
-  Enabled: true
-  ScriptAsset: !<reference> e6e294a0-d464-4aa2-b09d-1e9ef1f95c04
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
 - !<RenderMeshVisual/291822ed-7c9f-4770-9203-79d79d31dd2b>
   PrefabRemaps:
     []
@@ -1383,21 +1367,6 @@
     - !<own> d0b4a412-348e-47fb-8e65-5018d89224a0
   Components:
     []
-- !<SceneObject/4d24621b-85b1-4ec0-9e58-3c5347f73d5f>
-  PrefabRemaps:
-    []
-  Name: LEAF Plugin Bridge
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> 2917573f-cb36-42ed-8009-4cd3abfe9888
 - !<RenderMeshVisual/50f4fd5b-c49d-4a18-9d97-60df92a6d72d>
   PrefabRemaps:
     []
@@ -1433,6 +1402,21 @@
     - !<own> 24ed9979-96e3-4f53-8b9f-1a564d14e5cd
   Components:
     []
+- !<SceneObject/556da115-6b05-4005-9ae7-5b37844f504b>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 60990029-dd8b-42b3-b40e-4d43deead8cf
 - !<SceneObject/57d95e5a-002a-4e08-9f77-449c71fa1e40>
   PrefabRemaps:
     []
@@ -1557,6 +1541,22 @@
     - !<own> 8006a284-280a-4f4f-ad03-f74f2bfbff89
   Components:
     []
+- !<ScriptComponent/60990029-dd8b-42b3-b40e-4d43deead8cf>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> e6e294a0-d464-4aa2-b09d-1e9ef1f95c04
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/60cd32a4-cecb-4717-bd1e-86b01191a489>
   PrefabRemaps:
     []
