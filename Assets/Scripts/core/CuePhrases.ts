@@ -1,4 +1,4 @@
-// Owns: building one spoken cue (clip key sequence + caption) for a turn, ride, arrival, clock-face correction, event or fixed line; distance rounding.  Talks to: VoiceClips, ClockFace, RouteCursor (Ahead type), MapTypes.  Must not: decide when to speak, play audio or touch Lens.
+// Owns: building one spoken cue (clip key sequence + caption) for a turn, ride, arrival, clock-face correction, event, fixed line or route start (with why it changed); the panel's next-step line; distance rounding.  Talks to: VoiceClips, ClockFace, RouteCursor (Ahead type), MapTypes.  Must not: decide when to speak, play audio or touch Lens.
 import { clockHour } from "./ClockFace";
 import { EdgeKind } from "./MapTypes";
 import { Ahead } from "./RouteCursor";
@@ -120,8 +120,38 @@ export function lineCue(key: ClipKey): Cue {
 /** The status prefix for a new destination picked mid-trip or after arriving: a fresh start, not a re-route. */
 export const NEW_DESTINATION = "Now to ";
 
-/** How a new route starts: a first route or a new destination says "Let's go"; any other reason is a re-route. */
-export function routeStart(reason: string): { line: ClipKey; rerouted: boolean } {
-  const rerouted = reason !== "" && reason !== NEW_DESTINATION;
-  return { line: rerouted ? "pip_new_way" : "pip_lets_go", rerouted };
+/** Why a route changed, said before the new way. Only the lift has a clip for it; the rest are named in the caption. */
+const CLOSED_KEYS: Partial<Record<RideKind, ClipKey[]>> = { lift: ["lift_out_of_service"] };
+const CLOSED_TEXT: Record<RideKind, string> = {
+  lift: CLIP_TEXT.lift_out_of_service,
+  escalator: "The escalator is closed.",
+  stairs: "The stairs are closed.",
+  ramp: "The ramp is closed.",
+};
+
+/**
+ * How a new route starts: a first route or a new destination says "Let's go"; any other reason, or a closed
+ * lift / escalator / stairs / ramp (`closed`), is a re-route: "Hmm, let's try another way.", after the reason when a ride closed.
+ */
+export function routeStart(reason: string, closed?: RideKind): { line: ClipKey; rerouted: boolean; cue: Cue } {
+  const rerouted = closed !== undefined || (reason !== "" && reason !== NEW_DESTINATION);
+  const line: ClipKey = rerouted ? "pip_new_way" : "pip_lets_go";
+  if (closed === undefined) return { line, rerouted, cue: lineCue(line) };
+  return { line, rerouted, cue: { kind: "line", keys: [...(CLOSED_KEYS[closed] ?? []), line], caption: `${CLOSED_TEXT[closed]} ${CLIP_TEXT[line]}` } };
+}
+
+/**
+ * The panel's next-step line. A ride gives no distance (the line would change with every metre and read as the
+ * same cue again and again): it changes once, when you reach it. Turns and the place keep whole metres.
+ */
+export function nextStepText(next: Ahead): string {
+  const m = Math.max(0, Math.round(next.distanceM));
+  if (next.kind === "turn") return m === 0 ? `Turn ${next.side} now` : `In ${m} m, turn ${next.side}`;
+  if (next.kind === "ride") {
+    const here = next.distanceM <= NOW_M ? ", right here" : "";
+    const floor = next.toFloor !== next.at.floor ? ` · to floor ${next.toFloor}` : "";
+    return `${RIDE_WORD[next.ride as RideKind]} ahead${here}${floor}`;
+  }
+  const name = next.at.label ?? "Place";
+  return m === 0 ? `${name} is here` : `${name} in ${m} m`;
 }

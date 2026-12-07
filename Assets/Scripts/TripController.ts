@@ -14,18 +14,18 @@ import {ChatAnswer, CompanionChat} from "./core/CompanionChat"
 import {PipState} from "./core/PipPrompt"
 import {NO_LLM, lensTimer} from "./ChatPorts"
 import {CueScheduler} from "./core/CueScheduler"
-import {Cue, GuideEvent, NEW_DESTINATION, eventCue, lineCue, routeStart} from "./core/CuePhrases"
+import {Cue, GuideEvent, NEW_DESTINATION, RideKind, eventCue, lineCue, nextStepText, routeStart} from "./core/CuePhrases"
 import {HEADS_UP_LABEL, ObstacleDecider, SimulatedHitSource} from "./core/ObstacleDecider"
 import {signedAngleDeg} from "./core/ViewMath"
 import {VoiceOut} from "./VoiceOut"
 import {validateVenue} from "./core/VenueValidator"
 import {DEMO_VENUE} from "./core/maps/demoVenue"
 import {ITEM_MODEL_KEYS, Venue} from "./core/VenueTypes"
-import {askStore, storeTargets} from "./core/StoreQuery"
+import {answerShown, askStore, storeTargets} from "./core/StoreQuery"
 import {factLines, replyGuard} from "./core/FactGuard"
 import {StoreAsk} from "./core/IntentRouter"
 import {ItemPeek} from "./ItemPeek"
-import {Ahead, OkRoute, RouteCursor} from "./core/RouteCursor"
+import {OkRoute, RouteCursor} from "./core/RouteCursor"
 import {PlanFrame} from "./core/PlanFrame"
 import {FloorLevel} from "./core/FloorLevel"
 import {MenuState} from "./core/MenuState"
@@ -358,17 +358,18 @@ export class TripController extends BaseScriptComponent {
     return new PlanFrame({anchorWorld: {x: p.x, z: p.z}, anchorPlan: {x: at.x, y: at.y}, yawDeg, floorY: p.y - EYE_HEIGHT_CM})
   }
 
-  /** Take the flow's current route (after start, lift out, or off route). */
-  private useRoute(reason: string): void {
+  /** Take the flow's current route (after start, lift out, or off route). `closed`: the ride that went out of service (said as the reason). */
+  private useRoute(reason: string, closed?: RideKind): void {
     const flow = this._flow!
     const route = flow.route!
     const panel = this.panel!
     this.chimedFor = ""
     this.guideEvents = []
-    this.guide.reset()
-    const start = routeStart(reason)
+    const start = routeStart(reason, closed)
+    // A re-route keeps which rides were already announced (the same lift is not said again).
+    this.guide.reset(start.rerouted)
     if (start.rerouted) this.guideEvents.push("rerouted")
-    if (reason.indexOf("out of service") >= 0) this.guideEvents.push("liftOutOfService")
+    if (closed === "lift") this.guideEvents.push("liftOutOfService")
     if (route.ok) {
       this._cursor = new RouteCursor(route as OkRoute)
       this.pacer.setRoute(route as OkRoute)
@@ -378,7 +379,7 @@ export class TripController extends BaseScriptComponent {
       panel.showSection("trip")
       // A new destination: the menu goes away (the floor route guides you; "menu" brings it back). Re-routes leave it as it is.
       if (!start.rerouted) this.menu.routeStarted()
-      if (!this._guideOn) this.speak(lineCue(start.line))
+      if (!this._guideOn) this.speak(start.cue)
       print(`[Trip] route ${route.nodes.map((n) => n.id).join(" > ")} (${route.lengthM.toFixed(1)} m)`)
     } else {
       this._cursor = null
@@ -552,11 +553,13 @@ export class TripController extends BaseScriptComponent {
     this.lastStoreId = a.storeId ?? this.lastStoreId
     this.offerNode = a.offerRoute ? a.entranceNode : null
     panel.setOffer(this.offerNode !== null)
-    this._lastStoreText = a.text
-    panel.setStatus(a.text)
     this.peek?.show(a.model, a.deal ? {text: a.deal.text, sponsored: a.deal.sponsored} : null)
+    // The deal is on screen once: on the peek's chip (with "Sponsored") when it shows, else in the answer.
+    const shown = answerShown(a, this.peek !== null && this.peek.chipText !== "")
+    this._lastStoreText = shown.text
+    panel.setStatus(shown.text)
     print(`[Trip] store "${query}" → ${a.found ? a.storeId : "not found"}`)
-    this.chat?.rephrase(text, factLines(a.facts), a.text, replyGuard(a.facts, venue), this.pipState()).then((r) => {
+    this.chat?.rephrase(text, factLines(shown.facts), shown.text, replyGuard(a.facts, venue), this.pipState()).then((r) => {
       if (r.kind !== "answer") return
       this._lastStoreText = r.text
       panel.setStatus(r.text)
@@ -588,7 +591,7 @@ export class TripController extends BaseScriptComponent {
     const st: PipState = {stepFree: flow.mode === "stepFree"}
     if (flow.start) st.here = flow.start.label ?? flow.start.id
     if (flow.destination) st.destination = flow.destination.label ?? flow.destination.id
-    if (this._cursor && this._cursor.status !== "arrived") st.nextTurn = describeAhead(this._cursor.next())
+    if (this._cursor && this._cursor.status !== "arrived") st.nextTurn = nextStepText(this._cursor.next())
     return st
   }
 
@@ -720,7 +723,7 @@ export class TripController extends BaseScriptComponent {
     if (lift !== null) {
       flow.setOutOfService(lift.id, true, here.id)
       print(`[Trip] ${lift.id} out of service, re-plan from ${here.id}`)
-      this.useRoute(`${lift.label ?? "Lift"} out of service. `)
+      this.useRoute(`${lift.label ?? "Lift"} out of service. `, "lift")
     } else if (flow.outOfService.length > 0) {
       for (const id of flow.outOfService) flow.setOutOfService(id, false, here.id)
       print(`[Trip] all lifts back in service`)
@@ -832,7 +835,7 @@ export class TripController extends BaseScriptComponent {
         this.playChime()
       }
     }
-    panel.setTrip(`${pill.metres} m${floors} · ${pill.minutes} min`, describeAhead(next), ride, this.liftLabel(), this._demoWalk ? "Stop walk" : "Demo walk")
+    panel.setTrip(`${pill.metres} m${floors} · ${pill.minutes} min`, nextStepText(next), ride, this.liftLabel(), this._demoWalk ? "Stop walk" : "Demo walk")
   }
 
   // ---- helpers -----------------------------------------------------------
@@ -872,11 +875,4 @@ export class TripController extends BaseScriptComponent {
     print("[Audio] chime")
     this.router.clipStarted(getTime(), this.audio.duration > 0 ? this.audio.duration : 2)
   }
-}
-
-function describeAhead(next: Ahead): string {
-  const m = Math.max(0, Math.round(next.distanceM))
-  if (next.kind === "turn") return m === 0 ? `Turn ${next.side} now` : `In ${m} m, turn ${next.side}`
-  if (next.kind === "ride") return `${next.ride === "lift" ? "Lift" : next.ride[0].toUpperCase() + next.ride.slice(1)} ahead in ${m} m${next.toFloor !== next.at.floor ? ` · to floor ${next.toFloor}` : ""}`
-  return m === 0 ? `${next.at.label ?? "Place"} is here` : `${next.at.label ?? "Place"} in ${m} m`
 }

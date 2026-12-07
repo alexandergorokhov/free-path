@@ -40,6 +40,8 @@ export class StoreAskScenario extends Scenario {
     expect(peek.model).toBe("umbrella")
     expect(peek.hasModel).toBe(true)
     expect(peek.chipText.indexOf("Sponsored") >= 0).toBe(true)
+    // The deal shows once: on the chip, not again in the answer.
+    expect(trip.lastStoreText.indexOf("20% off")).toBe(-1)
     const shop = trip.offer
     expect(shop !== null).toBe(true)
 

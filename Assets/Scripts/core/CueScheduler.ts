@@ -1,4 +1,4 @@
-// Owns: the voice-only guide's timing (which one cue to say this frame: turn / ride stages, arrival, clock-face drift correction, events, repeat, repeat guard).  Talks to: CuePhrases, RouteCursor (types).  Must not: play audio, read a clock (nowS is passed in), re-route, use AI, or touch Lens.
+// Owns: the voice-only guide's timing (which one cue to say this frame: turn / ride stages (a ride at most twice: first in range, then near, kept across re-routes), arrival, clock-face drift correction, events, repeat, repeat guard).  Talks to: CuePhrases, RouteCursor (types).  Must not: play audio, read a clock (nowS is passed in), re-route, use AI, or touch Lens.
 import { OBSTACLE_COOLDOWN_S } from "./ObstacleDecider";
 import { Cue, CueKind, GuideEvent, NOW_M, Side, aheadCue, arrivedCue, clockCue, eventCue } from "./CuePhrases";
 import { Ahead, CursorStatus } from "./RouteCursor";
@@ -6,7 +6,7 @@ import { Ahead, CursorStatus } from "./RouteCursor";
 /** Lines tied to a point on the route; "repeat" rebuilds them with the current distance. */
 const STAGE_KINDS: readonly CueKind[] = ["turn", "turnNow", "ride", "rideNow", "destination"];
 
-/** A turn / ride / the place is announced again when this close ("In 10 metres, ..."). */
+/** A turn / the place is announced again when this close ("In 10 metres, ..."). A ride is not: only first and near. */
 export const APPROACH_M = 10;
 /** Off the path by more than this ... */
 export const DRIFT_DEG = 30;
@@ -56,6 +56,8 @@ export class CueScheduler {
   private repeatCue: Cue | null = null;
   private target: string | null = null;
   private stage: Stage = 0;
+  /** How far each ride (lift, escalator, ...) has been announced; kept across re-routes so the same lift is not said again. */
+  private readonly rides = new Map<string, Stage>();
   private arrivedSaid = false;
   private driftSince: number | null = null;
   private clockArmed = true;
@@ -65,8 +67,9 @@ export class CueScheduler {
     return this._last;
   }
 
-  /** New route: start the turn / ride stages, arrival and drift over. */
-  reset(): void {
+  /** New route: start the turn / ride stages, arrival and drift over. A re-route (`keepRides`) keeps what each ride has had said. */
+  reset(keepRides = false): void {
+    if (!keepRides) this.rides.clear();
     this.target = null;
     this.stage = 0;
     this.arrivedSaid = false;
@@ -82,7 +85,7 @@ export class CueScheduler {
         this.obstacleAtS ??= now;
         continue;
       }
-      if (event === "rerouted") this.reset();
+      if (event === "rerouted") this.reset(true);
       if (!this.queue.some((q) => q.event === event)) this.queue.push({ event, atS: now });
     }
     if (f.repeat === true) {
@@ -157,15 +160,18 @@ export class CueScheduler {
 
   /** The next unsaid stage for this target, or null. Marks it (and earlier stages) as used. */
   private stageCue(ahead: Ahead, rideSide: Side | undefined): Cue | null {
-    const id = ahead.kind === "ride" ? `ride:${ahead.at.id}:${ahead.toFloor}` : `${ahead.kind}:${ahead.at.id}`;
+    const ride = ahead.kind === "ride";
+    const id = ride ? `ride:${ahead.at.id}:${ahead.toFloor}` : `${ahead.kind}:${ahead.at.id}`;
     if (id !== this.target) {
       this.target = id;
-      this.stage = 0;
+      this.stage = this.rides.get(id) ?? 0;
     }
     const d = ahead.distanceM;
-    const due: Stage = d <= NOW_M ? STAGE_NOW : d <= APPROACH_M ? STAGE_APPROACH : STAGE_FAR;
+    // A ride has two lines only: when it comes in range, and when you reach it (distance alone never repeats it).
+    const due: Stage = d <= NOW_M ? STAGE_NOW : d <= APPROACH_M && !ride ? STAGE_APPROACH : STAGE_FAR;
     if (due <= this.stage) return null;
     this.stage = due;
+    if (ride) this.rides.set(id, due);
     // The place itself is announced by arrival (cursor status), not by distance.
     if (ahead.kind === "arrive" && due === STAGE_NOW) return null;
     return aheadCue(ahead, { side: rideSide });

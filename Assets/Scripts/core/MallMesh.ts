@@ -1,4 +1,4 @@
-// Owns: turning one MallLayout floor into flat and upright faces (outer walls ringing the plate, a ceiling, light strips over the corridors; storefronts with glass windows either side of an open doorway, a base under each window, an awning, goods on display and a back wall in the shop's colour; the restroom a closed front with a door) (plan metres x/y plus height h in metres) with a tone each (box faces also carry their box id), and the name signs above the store doors, for the preview-only mall mock-up.  Talks to: MallLayout, PlanFrame (PlanXY type).  Must not: touch Lens types or globals, pick colours, change the layout, or be drawn on Specs.
+// Owns: turning one MallLayout floor into flat and upright faces (outer walls ringing the plate, a ceiling, light strips over the corridors; storefronts with glass windows either side of an open doorway, a base under each window, an awning, goods on display and a back wall in the shop's colour; the restroom a closed front with a door) (plan metres x/y plus height h in metres) with a tone each (box faces also carry their box id), and the name signs above the store doors (a lift's says it is a lift and where it goes), for the preview-only mall mock-up.  Talks to: MallLayout, PlanFrame (PlanXY type).  Must not: touch Lens types or globals, pick colours, change the layout, or be drawn on Specs.
 import { BoxKind, MallBox, MallFloor, Quad4 } from "./MallLayout";
 import { PlanXY } from "./PlanFrame";
 
@@ -43,8 +43,7 @@ const FLIGHT_H = 0.015;
 const FLIGHT_W = 1.6;
 /** Signs sit this far in front of their face (m). */
 const SIGN_OUT_M = 0.03;
-/** Lift sign: this far under the shaft top (m). Desk sign: this far over the counter (m). */
-const LIFT_SIGN_DROP_M = 0.3;
+/** Desk sign: this far over the counter (m). */
 const DESK_SIGN_RISE_M = 0.6;
 
 export type Tone =
@@ -205,11 +204,19 @@ function lightOf(c: Quad4, ceil: number): Face | null {
   return flat(q, OUTER_WALL_M - LIGHT_DROP_M, "light");
 }
 
+/** "Lift · to floor 2": a lift's sign names it as a lift (the shaft is see-through glass) and where it goes. */
+function liftSign(b: MallBox): string {
+  const name = /lift/i.test(b.label) ? b.label : `Lift ${b.label}`;
+  const to = b.toFloors ?? [];
+  if (to.length === 0) return name;
+  return `${name} · to floor${to.length > 1 ? "s" : ""} ${to.join(", ")}`;
+}
+
 function signOf(b: MallBox): MallSign {
-  const h = b.kind === "desk" ? b.heightM + DESK_SIGN_RISE_M : b.kind === "lift" ? b.heightM - LIFT_SIGN_DROP_M : b.heightM - FASCIA_M / 2;
+  const h = b.kind === "desk" ? b.heightM + DESK_SIGN_RISE_M : b.heightM - FASCIA_M / 2;
   return {
     id: b.id,
-    label: b.label,
+    label: b.kind === "lift" ? liftSign(b) : b.label,
     kind: b.kind,
     at: at({ x: b.door.x + b.facing.x * SIGN_OUT_M, y: b.door.y + b.facing.y * SIGN_OUT_M }, h),
     facing: b.facing,

@@ -64,7 +64,7 @@ export class MallViewScenario extends Scenario {
     expect(this.isOn("Mall fascia outdoor")).toBe(true)
     expect(this.isOn("Mall fascia books")).toBe(true)
     expect(this.isOn("MallMockupLabel")).toBe(true)
-    for (const name of ["Northwind Outdoor", "Page Turner Books", "Information desk", "Restroom", "Lift"]) {
+    for (const name of ["Northwind Outdoor", "Page Turner Books", "Information desk", "Restroom", "Lift · to floor 2"]) {
       expect(mall.signTexts.indexOf(name) >= 0).toBe(true)
     }
     expect(mall.signTexts.indexOf("Coffee")).toBe(-1)

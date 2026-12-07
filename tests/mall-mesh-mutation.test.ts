@@ -354,9 +354,9 @@ describe("mallMesh exact: signs", () => {
     expect(s.at.h).toBeCloseTo(3.2 - FASCIA_M / 2, 9);
     expect(s.facing).toEqual({ x: 0.6, y: 0.8 });
   });
-  it("0.6 m over a desk, 0.3 m under a lift top", () => {
+  it("0.6 m over a desk; a lift sign at a store sign's height (mid band under the top)", () => {
     expect(sign({ kind: "desk", heightM: 1.1 }).at.h).toBeCloseTo(1.7, 9);
-    expect(sign({ kind: "lift", heightM: 3.4 }).at.h).toBeCloseTo(3.1, 9);
+    expect(sign({ kind: "lift", heightM: 3.4 }).at.h).toBeCloseTo(3.05, 9);
   });
   it("one sign per box, in order, including the scenery shopfronts", () => {
     const m = mallMesh(floorOf({ boxes: [box({ id: "a", label: "A" })] }), [box({ id: "x", label: "X", kind: "place" })]);

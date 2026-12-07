@@ -1,4 +1,4 @@
-// Owns: the preview-only mall mock-up for one floor, in plan metres: corridor strips along the map edges, pads where corridors meet, storefront / lift / desk boxes set behind their door nodes (never blocking another corridor or each other), and short stair / escalator markers.  Talks to: MapTypes, PlanFrame (PlanXY type).  Must not: touch Lens types or globals, change the map or routes, or be drawn on Specs (the real mall is there).
+// Owns: the preview-only mall mock-up for one floor, in plan metres: corridor strips along the map edges, pads where corridors meet, storefront / lift (with the floors it goes to) / desk boxes set behind their door nodes (never blocking another corridor or each other), and short stair / escalator markers.  Talks to: MapTypes, PlanFrame (PlanXY type).  Must not: touch Lens types or globals, change the map or routes, or be drawn on Specs (the real mall is there).
 import { EdgeKind, MapNode, VenueMap } from "./MapTypes";
 import { PlanXY } from "./PlanFrame";
 
@@ -29,6 +29,8 @@ export interface MallBox {
   door: PlanXY;
   /** Unit vector out of the front face, toward the corridor. */
   facing: PlanXY;
+  /** Lifts only: the floors this lift goes to from here, lowest first. */
+  toFloors?: number[];
 }
 export interface MallStrip {
   from: string;
@@ -170,6 +172,17 @@ function boxQuad(front: PlanXY, dir: PlanXY, s: Size): Quad4 {
 }
 
 /** The mock-up for `floor`: same map and floor always give the same shapes. */
+/** The floors a lift goes to from `id` (lift edges out of it, and into it unless one-way), lowest first. */
+function liftFloors(map: VenueMap, byId: Map<string, MapNode>, id: string): number[] {
+  const floors = new Set<number>();
+  for (const ed of map.edges) {
+    if (ed.kind !== "lift") continue;
+    if (ed.from === id) floors.add(byId.get(ed.to)!.floor);
+    else if (ed.to === id && !ed.oneWay) floors.add(byId.get(ed.from)!.floor);
+  }
+  return [...floors].sort((a, b) => a - b);
+}
+
 export function mallLayout(map: VenueMap, floor: number): MallFloor {
   const byId = new Map(map.nodes.map((x) => [x.id, x]));
   const here = (id: string) => byId.get(id)?.floor === floor;
@@ -226,6 +239,7 @@ export function mallLayout(map: VenueMap, floor: number): MallFloor {
           const q = boxQuad(front, dir, s);
           if (!fits(q)) continue;
           placed = { id: node.id, kind, label: node.label ?? node.id, corners: q, widthM: s.w, depthM: s.d, heightM: s.h, door: front, facing: { x: -dir.x + 0, y: -dir.y + 0 } };
+          if (kind === "lift") placed.toFloors = liftFloors(map, byId, node.id);
           break search;
         }
     if (placed !== null) boxes.push(placed);

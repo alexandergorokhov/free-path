@@ -49,17 +49,17 @@ function withDeal(sentence: string, deal: Deal | null): string {
   return deal ? `${sentence} ${dealPhrase(deal)}.` : sentence;
 }
 
-function sentence(f: StoreFact): string {
+function sentence(f: StoreFact, skipDeal = false): string {
   const name = f.store.name;
   if (f.kind === "absent") return `${name} doesn't list ${f.item}.`;
   if (f.kind === "item") {
     const price = f.price ? `, ${formatPrice(f.price)}` : "";
     const closed = !f.open.open && f.open.next ? ` It's closed now (opens ${nextOpening(f.open.next)}).` : "";
-    return withDeal(`${name} has ${f.plural}${price}, ${stockPhrase(f.stock)}.${closed}`, f.deal);
+    return withDeal(`${name} has ${f.plural}${price}, ${stockPhrase(f.stock)}.${closed}`, skipDeal ? null : f.deal);
   }
   const o = f.open;
   const state = o.open ? `, open now until ${formatTime(o.closesAt!)}` : o.next ? `, closed now (opens ${nextOpening(o.next)})` : "";
-  return withDeal(`${name} is on floor ${f.store.floor}${state}.`, f.deal);
+  return withDeal(`${name} is on floor ${f.store.floor}${state}.`, skipDeal ? null : f.deal);
 }
 
 /** Answer to an opening-hours question about one store. */
@@ -84,9 +84,9 @@ export function storeNotFoundText(what: string): string {
   return `I couldn't find a store called ${what} in this mall.`;
 }
 
-/** The template answer for item / store facts: one sentence per fact, then "Take me there?" when offered. */
-export function answerText(facts: StoreFact[], offerRoute: boolean, notFound: string): string {
-  const parts = facts.map(sentence);
+/** The template answer for item / store facts: one sentence per fact, then "Take me there?" when offered. `skipDealOf`: say that fact's deal nowhere (a chip shows it). */
+export function answerText(facts: StoreFact[], offerRoute: boolean, notFound: string, skipDealOf: StoreFact | null = null): string {
+  const parts = facts.map((f) => sentence(f, f === skipDealOf));
   if (!facts.some((f) => f.kind !== "absent")) parts.push(notFoundText(notFound));
   if (offerRoute) parts.push("Take me there?");
   return parts.join(" ");

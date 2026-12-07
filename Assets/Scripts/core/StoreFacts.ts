@@ -49,6 +49,8 @@ export interface StoreAnswer {
   found: boolean;
   /** Template answer (works offline). */
   text: string;
+  /** The same answer without the lead's deal: shown when the item peek's chip shows that deal (with "Sponsored"). */
+  textBesideChip: string;
   /** Best first: at most 3 item or store facts, plus an absent fact first when one store was asked. */
   facts: StoreFact[];
   /** The fact "Take me there" is about: the first item not out of stock, else the first item or store fact. */

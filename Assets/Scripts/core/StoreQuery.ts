@@ -1,4 +1,4 @@
-// Owns: answering a store question from venue data: fuzzy item / alias / tag / synonym search, "who sells X", "X at <store>", opening hours for an injected time, top 3 facts + template text + where to route.  Talks to: VenueTypes, StoreFacts, StoreHours, StoreTemplates, VoiceMatch, MapTypes, IntentRouter (types).  Must not: use AI, read the real clock, throw, or touch Lens.
+// Owns: answering a store question from venue data: fuzzy item / alias / tag / synonym search, "who sells X", "X at <store>", opening hours for an injected time, top 3 facts + template text (and the text beside the item peek's deal chip) + where to route.  Talks to: VenueTypes, StoreFacts, StoreHours, StoreTemplates, VoiceMatch, MapTypes, IntentRouter (types).  Must not: use AI, read the real clock, throw, or touch Lens.
 import { StoreAsk } from "./IntentRouter";
 import { MapNode, VenueMap } from "./MapTypes";
 import { AbsentFact, ItemFact, StoreAnswer, StoreFact, StoreInfoFact, StoreRef } from "./StoreFacts";
@@ -194,13 +194,14 @@ function mentioned(venue: Venue, q: Term[]): { store: Store; rest: Term[] } | nu
   return best;
 }
 
-function finish(facts: StoreFact[], ask: StoreAsk | undefined, text: (lead: ItemFact | StoreInfoFact | null, offer: boolean) => string): StoreAnswer {
+function finish(facts: StoreFact[], ask: StoreAsk | undefined, text: (lead: ItemFact | StoreInfoFact | null, offer: boolean, skipLeadDeal: boolean) => string): StoreAnswer {
   const shown = facts.filter((f): f is ItemFact | StoreInfoFact => f.kind !== "absent");
   const lead = shown.find((f) => f.kind === "item" && f.stock !== "out") ?? shown[0] ?? null;
   const offerRoute = lead !== null && (lead.kind === "item" ? lead.stock !== "out" : ask === undefined || lead.open.open);
   return {
     found: shown.length > 0,
-    text: text(lead, offerRoute),
+    text: text(lead, offerRoute, false),
+    textBesideChip: text(lead, offerRoute, true),
     facts,
     lead,
     entranceNode: lead?.store.entranceNode ?? null,
@@ -209,6 +210,15 @@ function finish(facts: StoreFact[], ask: StoreAsk | undefined, text: (lead: Item
     deal: lead?.deal ?? null,
     offerRoute,
   };
+}
+
+/**
+ * What to show and give Pip for an answer: with the item peek's deal chip showing (`chipShown`), the answer and the
+ * facts leave the lead's deal out, so the deal is on screen once (the chip keeps "Sponsored"); otherwise as is.
+ */
+export function answerShown(a: StoreAnswer, chipShown: boolean): { text: string; facts: StoreFact[] } {
+  if (!chipShown) return { text: a.text, facts: a.facts };
+  return { text: a.textBesideChip, facts: a.facts.map((f) => (f === a.lead ? { ...f, deal: null } : f)) };
 }
 
 function findStore(venue: Venue, query: string, ctx: StoreContext): Store | null {
@@ -237,7 +247,7 @@ export function askStore(venue: Venue, question: StoreQuestion, time: VenueTime,
 
   const q = terms(question.query);
   const say = (facts: StoreFact[], rest: Term[]) =>
-    finish(facts, undefined, (_, offer) => answerText(facts, offer, rest.map((t) => t.word).join(" ") || "that"));
+    finish(facts, undefined, (lead, offer, skip) => answerText(facts, offer, rest.map((t) => t.word).join(" ") || "that", skip ? lead : null));
   const named = mentioned(venue, q);
   if (named === null) return say(topFacts(candidates(venue, q.map((t) => t.key), time, null), null), q);
 
