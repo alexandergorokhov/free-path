@@ -329,7 +329,7 @@ describe("mallMesh: the demo mall", () => {
           expect(p.h).toBeLessThan(4);
         }
     }
-  });
+  }, 30000); // Heavy (both floors, every face): it timed out at 5 s with the whole suite running.
 
   it("is the same every time", () => {
     expect(mallMesh(mallLayout(map, 1))).toEqual(f1);

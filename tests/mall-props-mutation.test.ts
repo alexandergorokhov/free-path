@@ -102,9 +102,9 @@ describe("mallProps: exact layout of a 6 x 5 m store", () => {
       ["b#4", "stoolBar", -2.75, 1.2, 0.4],
       ["b#5", "stoolBar", 2.75, 1.2, 0.4],
       ["b#6", "tableRound", 1.8, 2.25, 0.8],
-      ["b#7", "chair", 0.6, 2.25, 0.45],
+      ["b#7", "chair", 0.6, 2.25, 0.3],
       ["b#8", "tableRound", -0.6, 2.25, 0.8],
-      ["b#9", "chair", -1.8, 2.25, 0.45],
+      ["b#9", "chair", -1.8, 2.25, 0.3],
     ]);
   });
 

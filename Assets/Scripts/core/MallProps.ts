@@ -33,14 +33,16 @@ interface Recipe {
   centre: Slot[];
 }
 const s = (model: string, sizeM: number, max = 99): Slot => ({ model, sizeM, max });
+/** The Kenney chair is 0.2 m wide, 0.47 m tall: fitted 0.3 m wide it stands 0.7 m (0.45 m made it 1.06 m, a giant beside the 0.37 m table). */
+const CHAIR_M = 0.3;
 const LOW_SHELF = s("bookcaseOpenLow", 0.9, 5);
 const SIDE_SHELF = s("bookcaseOpenLow", 0.9, 2);
 const RECIPES: Record<string, Recipe> = {
   books: { back: [s("bookcaseOpen", 1.0, 5)], sides: [SIDE_SHELF], centre: [s("bookcaseOpenLow", 0.9, 1)] },
   convenience: { back: [s("kitchenFridgeLarge", 0.9, 5)], sides: [SIDE_SHELF], centre: [s("bookcaseOpenLow", 0.9, 2)] },
   electronics: { back: [s("bookcaseClosedWide", 1.4, 3)], sides: [s("speaker", 0.4, 2)], centre: [s("televisionModern", 0.9, 2), s("desk", 1.2, 1)] },
-  food: { back: [s("kitchenBar", 1.0, 3), s("kitchenFridgeSmall", 0.6, 1)], sides: [s("chair", 0.45, 2)], centre: [s("tableRound", 0.8, 2)] },
-  cafe: { back: [s("kitchenBar", 1.0, 3), s("kitchenFridgeSmall", 0.6, 1)], sides: [s("stoolBar", 0.4, 2)], centre: [s("tableRound", 0.8, 1), s("chair", 0.45, 1), s("tableRound", 0.8, 1), s("chair", 0.45, 1)] },
+  food: { back: [s("kitchenBar", 1.0, 3), s("kitchenFridgeSmall", 0.6, 1)], sides: [s("chair", CHAIR_M, 2)], centre: [s("tableRound", 0.8, 2)] },
+  cafe: { back: [s("kitchenBar", 1.0, 3), s("kitchenFridgeSmall", 0.6, 1)], sides: [s("stoolBar", 0.4, 2)], centre: [s("tableRound", 0.8, 1), s("chair", CHAIR_M, 1), s("tableRound", 0.8, 1), s("chair", CHAIR_M, 1)] },
   clothing: { back: [LOW_SHELF], sides: [s("coatRackStanding", 0.5, 2)], centre: [s("coatRackStanding", 0.5, 3)] },
   outdoor: { back: [LOW_SHELF], sides: [s("coatRackStanding", 0.5, 2)], centre: [s("coatRackStanding", 0.5, 2), s("cardboardBoxClosed", 0.5, 1)] },
   shoes: { back: [LOW_SHELF], sides: [s("stoolBar", 0.4, 2)], centre: [s("bench", 1.2, 1)] },
