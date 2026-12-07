@@ -23,7 +23,7 @@
     ],
     "2": [
       "“Take me to Northwind”",
-      "Just say where; the route starts at once (voice on Specs, typed in the preview)"
+      "Say where and go: voice on Specs, typed in the preview"
     ],
     "3": [
       "Follow Pip",
@@ -50,7 +50,7 @@
       "Store data, a 3D peek, the deal marked Sponsored"
     ],
     "9": [
-      "Voice-only guide, and an obstacle heads-up",
+      "Voice-only guide, obstacle alert",
       "For blind visitors; obstacle detection is Specs-only, simulated here"
     ]
   },

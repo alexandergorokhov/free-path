@@ -47,3 +47,4 @@ devpost/video/*
 !devpost/video/demo-tour.mp4
 .claude/tmp/
 !devpost/video/poster.png
+__pycache__/

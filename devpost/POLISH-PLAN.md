@@ -127,3 +127,12 @@ Use the mouse in the Preview panel; the Specs device simulation is on.
 4. **Demo walk** walks you along the route (the camera walks, and Pip goes ahead). **Ride** takes the lift when you reach it.
 5. **Lift out** closes the next lift (the route changes). **Voice guide** switches to voice-only, and **Fake obstacle** triggers the heads-up.
 6. To watch the whole story: open the LEAF panel and run `demo-tour`.
+
+### Round 3c: Alex's notes (Dec 6-7), done
+- Giant chair: Kenney's "bench" is a chair-shaped seat; it was stretched to 1.4 m tall. Benches now 0.82 m, chairs 0.7 m (tests on fitted heights).
+- "Lift ahead" said at most twice per lift; the panel line no longer counts down every frame.
+- Reroute says why: "Lift out of service. Hmm, let's try another way."
+- Lifts carry a "Lift · to floor N" sign at shop-sign height.
+- Umbrella deal shown once (the chip, with "Sponsored").
+- Video: tour fills the 16:9 frame (preview maximized, Specs view 1282 x 1664 px, centre band), captions at the top, music c. `devpost/video/final.mp4`, 1:51, -16 LUFS.
+- Known left: in a few beats the demo camera parks for several seconds looking away from Pip; the lift approach is tinted by the lift glass; the voice-only beat shows little on screen.

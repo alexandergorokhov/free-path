@@ -91,3 +91,5 @@ What each MCP call built or checked. One line per action. Newest last.
 | 2026-12-06 | (Recording switched to ffmpeg gfxcapture of the Lens Studio window by title, cropped to the Preview: a region grab had caught another window) | — | — |
 | 2026-12-06 | run_leaf_scenario | demo-tour PASSED 99.7 s with sign hiding, lift glass dropping and café pacing; recorded as raw15 (window only) | passed |
 | 2026-12-06 | run_leaf_scenario | mall-view: started 14:00:39, Lens Studio stopped responding (log silent, window not responding); not finished | hung |
+| 2026-12-07 | PreviewPanelTool | Device 'none' for a wide view: SIK refuses to run without SPECS (rendering failed); back to SPECS 27, preview maximized instead | reverted |
+| 2026-12-07 | run_leaf_scenario | mall-view PASSED, store-ask PASSED; demo-tour PASSED (one run reset by an OAuth refresh, re-run) and recorded as raw16 | passed |
