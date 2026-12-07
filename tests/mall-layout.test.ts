@@ -126,6 +126,11 @@ describe("mallLayout on a tiny map", () => {
     expect(mallLayout(map, 3).boxes.find((b) => b.id === "l3")!.toFloors).toEqual([2]);
   });
 
+  it("a lift's floors are listed lowest first, whatever the edge order", () => {
+    const map = tiny([n("l1", 0, 0, "lift"), n("l2", 0, 0, "lift", 2), n("l3", 0, 0, "lift", 3)], [e("l2", "l3", "lift"), e("l2", "l1", "lift")]);
+    expect(mallLayout(map, 2).boxes[0].toFloors).toEqual([1, 3]);
+  });
+
   it("a one-way lift only goes the way it runs", () => {
     const map = tiny([n("l1", 0, 0, "lift"), n("l2", 0, 0, "lift", 2)], [{ from: "l1", to: "l2", kind: "lift", oneWay: true }]);
     expect(mallLayout(map, 1).boxes[0].toFloors).toEqual([2]);
