@@ -192,6 +192,22 @@ describe("mallProps: the demo mall", () => {
     });
   }
 
+  // Alex (Dec 6): "a giant chair in the middle of the mall". The Kenney chair is 0.2 m wide and 0.47 m tall: fitting its
+  // width to 0.45 m made it 1.06 m tall, three times the table beside it. Fitted heights come from the models' own sizes.
+  it("chairs stand about chair height (under 0.8 m), no lower than the tables", () => {
+    const MODEL: Record<string, [number, number]> = { chair: [0.2, 0.47], tableRound: [0.8, 0.367] };
+    const height = (pr: MallProp) => (pr.sizeM / MODEL[pr.model][0]) * MODEL[pr.model][1];
+    const all = [1, 2].flatMap((fl) => mallProps(mallLayout(map, fl), (b) => themeFor(b, ven)));
+    const chairs = all.filter((pr) => pr.model === "chair");
+    const tables = all.filter((pr) => pr.model === "tableRound");
+    expect(chairs.length).toBeGreaterThan(0);
+    for (const c of chairs) {
+      expect(height(c)).toBeLessThanOrEqual(0.8);
+      expect(height(c)).toBeGreaterThanOrEqual(0.6);
+      for (const t of tables) expect(height(c)).toBeGreaterThanOrEqual(height(t));
+    }
+  });
+
   it("is the same every time", () => {
     const lay = mallLayout(map, 1);
     expect(mallProps(lay, (b) => themeFor(b, ven))).toEqual(mallProps(lay, (b) => themeFor(b, ven)));
