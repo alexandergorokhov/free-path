@@ -5,6 +5,7 @@ import {
   arrivedCue,
   clockCue,
   lineCue,
+  nextStepText,
   distanceKeys,
   distanceText,
   eventCue,
@@ -17,6 +18,7 @@ import {
 } from "../Assets/Scripts/core/CuePhrases";
 import { Ahead } from "../Assets/Scripts/core/RouteCursor";
 import { MapNode } from "../Assets/Scripts/core/MapTypes";
+import { hasClip } from "../Assets/Scripts/core/VoiceClips";
 
 const node = (id: string, floor = 1): MapNode => ({ id, floor, x: 0, y: 0, kind: "junction" });
 
@@ -201,13 +203,61 @@ describe("lineCue", () => {
 
 describe("routeStart (D3: which line starts a new route)", () => {
   it("a first route or a new destination is a fresh start: Let's go, no re-route event", () => {
-    expect(routeStart("")).toEqual({ line: "pip_lets_go", rerouted: false });
-    expect(routeStart(NEW_DESTINATION)).toEqual({ line: "pip_lets_go", rerouted: false });
+    expect(routeStart("")).toEqual({ line: "pip_lets_go", rerouted: false, cue: lineCue("pip_lets_go") });
+    expect(routeStart(NEW_DESTINATION)).toEqual({ line: "pip_lets_go", rerouted: false, cue: lineCue("pip_lets_go") });
     expect(NEW_DESTINATION).toBe("Now to ");
   });
-  it("off route, lift out or lifts back: a new way, and a re-route event", () => {
-    for (const reason of ["Re-routed. ", "Lift out of service. ", "Lifts working again. "]) {
-      expect(routeStart(reason)).toEqual({ line: "pip_new_way", rerouted: true });
+  it("off route or lifts back: a new way (no cause named), and a re-route event", () => {
+    for (const reason of ["Re-routed. ", "Lifts working again. "]) {
+      expect(routeStart(reason)).toEqual({ line: "pip_new_way", rerouted: true, cue: lineCue("pip_new_way") });
     }
+  });
+  it("a closed lift says why before the new way, in voice and caption", () => {
+    expect(routeStart("Lift out of service. ", "lift")).toEqual({
+      line: "pip_new_way",
+      rerouted: true,
+      cue: { kind: "line", keys: ["lift_out_of_service", "pip_new_way"], caption: "Lift out of service. Hmm, let's try another way." },
+    });
+  });
+  it("a closed escalator / stairs / ramp is named in the caption (no clip for it: the voice says the new way only)", () => {
+    expect(routeStart("x", "escalator").cue).toEqual({ kind: "line", keys: ["pip_new_way"], caption: "The escalator is closed. Hmm, let's try another way." });
+    expect(routeStart("x", "stairs").cue.caption).toBe("The stairs are closed. Hmm, let's try another way.");
+    expect(routeStart("x", "ramp").cue.caption).toBe("The ramp is closed. Hmm, let's try another way.");
+  });
+  it("a closure is always a re-route, even with no reason text", () => {
+    expect(routeStart("", "lift").rerouted).toBe(true);
+    expect(routeStart(NEW_DESTINATION, "stairs").line).toBe("pip_new_way");
+  });
+  it("every key it can say has a clip", () => {
+    for (const closed of [undefined, "lift", "escalator", "stairs", "ramp"] as const)
+      for (const reason of ["", NEW_DESTINATION, "Re-routed. "]) for (const k of routeStart(reason, closed).cue.keys) expect(hasClip(k)).toBe(true);
+  });
+});
+
+describe("nextStepText (the panel's next-step line)", () => {
+  const at = (floor = 1, label?: string): MapNode => ({ id: "n", floor, x: 0, y: 0, kind: "junction", label });
+  const ride = (d: number, toFloor = 2, kind: "lift" | "escalator" | "stairs" | "ramp" = "lift"): Ahead => ({ kind: "ride", ride: kind, at: at(1), toFloor, distanceM: d });
+  it("a ride says no distance: walking toward it does not change the line", () => {
+    const far = nextStepText(ride(40));
+    expect(far).toBe("Lift ahead · to floor 2");
+    for (let d = 40; d > 3; d -= 0.5) expect(nextStepText(ride(d))).toBe(far);
+  });
+  it("a ride changes once, when you reach it", () => {
+    expect(nextStepText(ride(3.0001))).toBe("Lift ahead · to floor 2");
+    expect(nextStepText(ride(3))).toBe("Lift ahead, right here · to floor 2");
+    expect(nextStepText(ride(0))).toBe("Lift ahead, right here · to floor 2");
+  });
+  it("other rides by name; no floor part on the same floor", () => {
+    expect(nextStepText(ride(9, 2, "escalator"))).toBe("Escalator ahead · to floor 2");
+    expect(nextStepText(ride(9, 2, "stairs"))).toBe("Stairs ahead · to floor 2");
+    expect(nextStepText(ride(1, 1, "ramp"))).toBe("Ramp ahead, right here");
+  });
+  it("turns and the place keep their distance in whole metres", () => {
+    expect(nextStepText({ kind: "turn", side: "left", at: at(), distanceM: 8.4 })).toBe("In 8 m, turn left");
+    expect(nextStepText({ kind: "turn", side: "right", at: at(), distanceM: 0.4 })).toBe("Turn right now");
+    expect(nextStepText({ kind: "turn", side: "right", at: at(), distanceM: -2 })).toBe("Turn right now");
+    expect(nextStepText({ kind: "arrive", at: at(1, "Coffee"), distanceM: 12.6 })).toBe("Coffee in 13 m");
+    expect(nextStepText({ kind: "arrive", at: at(1, "Coffee"), distanceM: 0.2 })).toBe("Coffee is here");
+    expect(nextStepText({ kind: "arrive", at: at(1), distanceM: 5 })).toBe("Place in 5 m");
   });
 });

@@ -488,3 +488,66 @@ describe("repeat details (mutation gaps)", () => {
     expect(say(s, f(1, turn(9), { repeat: true }))).toBe("In 9 metres, turn left.");
   });
 });
+
+describe("rides: the lift cue at most twice per ride", () => {
+  it("once when first in range, once when near; the 10 m stage is skipped for rides", () => {
+    const s = new CueScheduler();
+    expect(say(s, f(0, lift(40)))).toBe("Lift ahead in 40 metres, to floor 2.");
+    expect(say(s, f(10, lift(10)))).toBeNull();
+    expect(say(s, f(11, lift(9)))).toBeNull();
+    expect(say(s, f(12, lift(3.01)))).toBeNull();
+    expect(say(s, f(13, lift(3)))).toBe("Lift ahead, to floor 2.");
+    expect(say(s, f(20, lift(0)))).toBeNull();
+  });
+
+  it("walking all the way up to it says it exactly twice", () => {
+    const s = new CueScheduler();
+    const said: string[] = [];
+    for (let i = 0; i <= 120; i++) {
+      const c = say(s, f(i, lift(60 - i * 0.5)));
+      if (c) said.push(c);
+    }
+    expect(said).toEqual(["Lift ahead in 60 metres, to floor 2.", "Lift ahead, to floor 2."]);
+  });
+
+  it("a re-route to the same lift does not say it again (the reason is said instead)", () => {
+    const s = new CueScheduler();
+    expect(say(s, f(0, lift(40)))).toBe("Lift ahead in 40 metres, to floor 2.");
+    expect(say(s, f(10, lift(30), { events: ["rerouted"] }))).toBe("Re-routing.");
+    expect(say(s, f(20, lift(29)))).toBeNull();
+    expect(say(s, f(30, lift(2)))).toBe("Lift ahead, to floor 2.");
+    s.reset(true);
+    expect(say(s, f(40, lift(1)))).toBeNull();
+  });
+
+  it("a soft reset (re-route) keeps the ride but starts turns over; a full reset starts all over", () => {
+    const s = new CueScheduler();
+    say(s, f(0, turn(5)));
+    say(s, f(10, lift(20)));
+    s.reset(true);
+    expect(say(s, f(20, turn(5)))).toBe("In 5 metres, turn left.");
+    expect(say(s, f(30, lift(20)))).toBeNull();
+    s.reset();
+    expect(say(s, f(40, lift(20)))).toBe("Lift ahead in 20 metres, to floor 2.");
+  });
+
+  it("coming back to the lift after a turn in between does not say it again", () => {
+    const s = new CueScheduler();
+    say(s, f(0, lift(20)));
+    expect(say(s, f(10, turn(5)))).toBe("In 5 metres, turn left.");
+    expect(say(s, f(20, lift(15)))).toBeNull();
+  });
+
+  it("another lift is a new ride", () => {
+    const s = new CueScheduler();
+    say(s, f(0, lift(20)));
+    expect(say(s, f(10, { kind: "ride", ride: "lift", at: node("l2"), toFloor: 2, distanceM: 20 }))).toBe("Lift ahead in 20 metres, to floor 2.");
+  });
+
+  it("repeat still says it on request (with the distance now)", () => {
+    const s = new CueScheduler();
+    say(s, f(0, lift(20)));
+    expect(say(s, f(10, lift(12), { repeat: true }))).toBe("Lift ahead in 10 metres, to floor 2.");
+    expect(say(s, f(20, lift(8)))).toBeNull();
+  });
+});

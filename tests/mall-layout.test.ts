@@ -114,6 +114,24 @@ describe("mallLayout on a tiny map", () => {
     near(dist(f2.flights[0].start, f2.flights[0].end), 6);
   });
 
+  it("a lift box knows the floors its lift goes to (both ways; other boxes none)", () => {
+    const map = tiny(
+      [n("l1", 0, 0, "lift"), n("l2", 0, 0, "lift", 2), n("l3", 0, 0, "lift", 3), n("s", 6, 0, "shop", 1, "S"), n("j", 3, 0), n("j2", 3, 0, "junction", 2)],
+      [e("l1", "l2", "lift"), e("l2", "l3", "lift"), e("l1", "j"), e("j", "s"), e("l2", "j2"), e("j", "j2", "ramp")],
+    );
+    const f1 = mallLayout(map, 1);
+    expect(f1.boxes.find((b) => b.id === "l1")!.toFloors).toEqual([2]);
+    expect(f1.boxes.find((b) => b.id === "s")!.toFloors).toBeUndefined();
+    expect(mallLayout(map, 2).boxes.find((b) => b.id === "l2")!.toFloors).toEqual([1, 3]);
+    expect(mallLayout(map, 3).boxes.find((b) => b.id === "l3")!.toFloors).toEqual([2]);
+  });
+
+  it("a one-way lift only goes the way it runs", () => {
+    const map = tiny([n("l1", 0, 0, "lift"), n("l2", 0, 0, "lift", 2)], [{ from: "l1", to: "l2", kind: "lift", oneWay: true }]);
+    expect(mallLayout(map, 1).boxes[0].toFloors).toEqual([2]);
+    expect(mallLayout(map, 2).boxes[0].toFloors).toEqual([]);
+  });
+
   it("lift and ramp edges between floors are not flights; a same-floor ramp is a strip", () => {
     const f3 = mallLayout(
       tiny([n("l1", 0, 0, "lift"), n("l2", 0, 0, "lift", 2), n("r", 5, 0)], [e("l1", "l2", "lift"), e("l1", "r", "ramp")]),

@@ -1,7 +1,7 @@
 // Owns: tests for StoreQuery + StoreTemplates (found / not found / out of stock / unknown stock / who sells / opening hours on a fake clock / deals / store targets).  Talks to: StoreQuery, StoreTemplates, VenueValidator, MapValidator, VoiceMatch, demo map + venue.  Must not: touch Lens or read the real clock.
 import { describe, expect, it } from "vitest";
 import { validateMap } from "../Assets/Scripts/core/MapValidator";
-import { askStore, storeTargets } from "../Assets/Scripts/core/StoreQuery";
+import { answerShown, askStore, storeTargets } from "../Assets/Scripts/core/StoreQuery";
 import { formatPrice, nextOpening, pluralOf } from "../Assets/Scripts/core/StoreTemplates";
 import { validateVenue } from "../Assets/Scripts/core/VenueValidator";
 import { ITEM_MODEL_KEYS, Venue } from "../Assets/Scripts/core/VenueTypes";
@@ -169,7 +169,7 @@ describe("StoreQuery: out of stock", () => {
 describe("StoreQuery: not found", () => {
   it("is honest and offers nothing", () => {
     const a = ask("surfboards");
-    expect(a).toEqual({ found: false, text: "I couldn't find surfboards in this mall.", facts: [], lead: null, entranceNode: null, storeId: null, model: null, deal: null, offerRoute: false });
+    expect(a).toEqual({ found: false, text: "I couldn't find surfboards in this mall.", textBesideChip: "I couldn't find surfboards in this mall.", facts: [], lead: null, entranceNode: null, storeId: null, model: null, deal: null, offerRoute: false });
   });
   it("an empty question", () => {
     expect(ask("  ").text).toBe("I couldn't find that in this mall.");
@@ -503,5 +503,46 @@ describe("the demo tour's first line routes at once", () => {
       expect(r.kind).toBe("route");
       expect(r.kind === "route" && r.place.id).toBe("northwindDoor");
     }
+  });
+});
+
+describe("answerShown: the deal is said once (the item peek's chip, or the answer)", () => {
+  it("with the chip showing, the answer leaves the lead's deal out (the chip says it, with Sponsored)", () => {
+    const a = ask("umbrellas");
+    expect(a.textBesideChip).toBe("Northwind Outdoor has compact umbrellas, $12–25, in stock. Take me there?");
+    const shown = answerShown(a, true);
+    expect(shown.text).toBe(a.textBesideChip);
+    expect(shown.text).not.toContain("Sponsored");
+    // Pip's rephrase gets no deal line for it either, so it cannot repeat it.
+    expect(shown.facts).toHaveLength(1);
+    expect(shown.facts[0]).toMatchObject({ kind: "item", deal: null, item: "compact umbrella" });
+    expect(a.facts[0]).toMatchObject({ deal: { sponsored: true } });
+  });
+
+  it("with no chip (no model, or none shown), the answer keeps the deal and its Sponsored label", () => {
+    const a = ask("umbrellas");
+    const shown = answerShown(a, false);
+    expect(shown.text).toBe(a.text);
+    expect(shown.text).toContain("20% off umbrellas today (Sponsored)");
+    expect(shown.facts).toBe(a.facts);
+  });
+
+  it("a store answer and a plain (unsponsored) deal follow the same rule", () => {
+    const a = ask("northwind");
+    expect(a.textBesideChip).toBe("Northwind Outdoor is on floor 1, open now until 9 pm. Take me there?");
+    const b = ask("croissants");
+    expect(b.deal?.sponsored).toBe(false);
+    expect(answerShown(b, true).text).not.toContain(b.deal!.text);
+    expect(answerShown(b, false).text).toContain(b.deal!.text);
+  });
+
+  it("an answer with no deal reads the same either way", () => {
+    const a = ask("surfboards");
+    expect(answerShown(a, true)).toEqual({ text: a.text, facts: a.facts });
+  });
+
+  it("an hours answer has no deal to leave out", () => {
+    const a = askStore(venue, { query: "northwind", ask: "open-now" }, SAT_2PM);
+    expect(a.textBesideChip).toBe(a.text);
   });
 });

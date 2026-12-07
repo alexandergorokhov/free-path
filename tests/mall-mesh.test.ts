@@ -261,8 +261,31 @@ describe("mallMesh: lifts and the desk", () => {
     expect(m.faces.filter((f) => f.tone === "roof")).toHaveLength(1);
     expect(m.faces.filter((f) => f.tone === "fascia")).toEqual([]);
     expect(m.signs).toHaveLength(1);
-    // Just under the shaft top, over the doors (not mid-fascia like a store).
-    near(m.signs[0].at.h, 3.1);
+    // Over the doors at the same height rule as a store's sign (mid sign band under the top).
+    near(m.signs[0].at.h, 3.4 - FASCIA_M / 2);
+  });
+
+  it("a lift's sign says it is a lift and where it goes, over its door side", () => {
+    const lift = (over: Partial<MallBox>) => mallMesh(floorOf({ boxes: [box({ kind: "lift", label: "Lift", heightM: 3.4, ...over })] })).signs[0];
+    expect(lift({ toFloors: [2] }).label).toBe("Lift · to floor 2");
+    expect(lift({ label: "East lift", toFloors: [1] }).label).toBe("East lift · to floor 1");
+    expect(lift({ toFloors: [1, 3] }).label).toBe("Lift · to floors 1, 3");
+    expect(lift({ label: "A", toFloors: [2] }).label).toBe("Lift A · to floor 2");
+    expect(lift({ label: "LIFT 2" }).label).toBe("LIFT 2");
+    expect(lift({ toFloors: [] }).label).toBe("Lift");
+    const s = lift({ toFloors: [2] });
+    expect(s.kind).toBe("lift");
+    // On the door side, a little out in front of the doors, facing the corridor.
+    near(s.at.x, 0);
+    expect(s.at.y).toBeLessThan(0);
+    expect(s.at.y).toBeGreaterThan(-0.1);
+    expect(s.facing).toEqual({ x: 0, y: -1 });
+  });
+
+  it("only lifts get the floors: a store keeps its plain name", () => {
+    const m = mallMesh(floorOf({ boxes: [box({ label: "Shop", toFloors: [2] })] }));
+    expect(m.signs[0].label).toBe("Shop");
+    near(m.signs[0].at.h, 3.2 - FASCIA_M / 2);
   });
 
   it("the desk is a closed counter with its sign above it", () => {
@@ -284,8 +307,8 @@ describe("mallMesh: the demo mall", () => {
   it("signs each floor with its own store names", () => {
     const n1 = f1.signs.map((s) => s.label);
     const n2 = f2.signs.map((s) => s.label);
-    expect(n1).toEqual(expect.arrayContaining(["Northwind Outdoor", "Page Turner Books", "Restroom", "Store", "Information desk", "Lift"]));
-    expect(n2).toEqual(expect.arrayContaining(["Golden Crust Bakery", "Coffee", "Aurora Beauty", "Lift"]));
+    expect(n1).toEqual(expect.arrayContaining(["Northwind Outdoor", "Page Turner Books", "Restroom", "Store", "Information desk", "Lift · to floor 2", "East lift · to floor 2"]));
+    expect(n2).toEqual(expect.arrayContaining(["Golden Crust Bakery", "Coffee", "Aurora Beauty", "Lift · to floor 1", "East lift · to floor 1"]));
     expect(n2).not.toContain("Northwind Outdoor");
     expect(n1).not.toContain("Coffee");
   });
