@@ -94,11 +94,12 @@ class Texts:
         (BUILD / name).write_text(text, encoding="utf-8")
         return name
 
-    def draw(self, text, size, color, x, y, bold=False, enable=None, spacing=10) -> str:
+    def draw(self, text, size, color, x, y, bold=False, enable=None, spacing=10, box=False) -> str:
         font = "fontb.ttf" if bold else "font.ttf"
         on = f":enable='between(t,{enable[0]:.2f},{enable[1]:.2f})'" if enable else ""
+        plate = ":box=1:boxcolor=0x0e1216@0.6:boxborderw=10" if box else ""
         return (f"drawtext=expansion=none:fontfile={font}:textfile={self.file(text)}:fontsize={size}:fontcolor={color}"
-                f":line_spacing={spacing}:x={x}:y={y}{on}")
+                f":line_spacing={spacing}:x={x}:y={y}{plate}{on}")
 
 
 def run(args: list) -> None:
@@ -117,6 +118,7 @@ def main() -> None:
     ap.add_argument("--reuse", action="store_true", help="keep build/intro.mp4 and build/main.mp4 from the last run (only the end card and the audio are redone)")
     ap.add_argument("--chime", action="store_true", help="keep the arrival chime in the mix (off by default)")
     ap.add_argument("--lead", type=float, default=2.6, help="seconds skipped after the run starts (LEAF's debug line is still on screen)")
+    ap.add_argument("--yc", type=float, default=0.5, help="which band of a tall take stays in the full frame (0 top, 1 bottom)")
     ap.add_argument("--tail", type=float, default=1.0, help="seconds the last frame is held (LEAF's debug line comes back right after the tour ends)")
     a = ap.parse_args()
 
@@ -160,8 +162,7 @@ def main() -> None:
          f"zoompan=z='1+0.0004*on':d=1:s={W}x{H}:fps={FPS}," + ",".join(cards) + ",fade=in:0:15,format=yuv420p",
          "-c:v", "libx264", "-crf", "18", "intro.mp4"])
 
-    # 2. The tour: full height in the middle over a blurred fill; a lower third per beat; a small honest label.
-    fg_w = round(raw_width(raw) * H / raw_height(raw) / 2) * 2
+    # 2. The tour: full frame; a caption per beat at the top; a small honest label bottom right.
     lower = []
     beats = tour["beats"]
     for i, (bt, num) in enumerate(beats):
@@ -175,19 +176,20 @@ def main() -> None:
         nt, ns = t_txt.count("\n") + 1, (s_txt.count("\n") + 1) if sub else 0
         # Line pitch of drawtext: about 1.2 x the font size plus the spacing (title 40 px + 10, subtitle 26 px + 12).
         box_h = 38 + 58 * nt + (43 * ns + 12 if sub else 0)
-        y_box = H - 22 - box_h
+        # At the top (Alex, Dec 6: at the bottom it covered what you need to see).
+        y_box = 22
         lower.append(f"drawbox=x=48:y={y_box}:w=920:h={box_h}:color=0x0e1216@0.74:t=fill:enable='between(t,{s0:.2f},{s1:.2f})'")
         lower.append(f"drawbox=x=48:y={y_box}:w=6:h={box_h}:color={ACCENT}@0.95:t=fill:enable='between(t,{s0:.2f},{s1:.2f})'")
         lower.append(tx.draw(t_txt, 40, "white", 78, y_box + 20, True, (s0, s1)))
         if sub:
             lower.append(tx.draw(s_txt, 26, "white@0.85", 80, y_box + 20 + 58 * nt, False, (s0, s1), spacing=12))
-    # On the blurred side, clear of the footage (two short lines).
-    label = tx.draw(wrap(script["label"], 30), 22, "white@0.7", "w-text_w-36", 30)
+    # Bottom right, small, on its own dark plate (the footage now fills the frame).
+    label = tx.draw(script["label"], 22, "white@0.8", "w-text_w-36", "h-text_h-30", box=True)
     if not a.reuse:
       run(["-ss", f"{t_in:.2f}", "-t", f"{shot_len:.2f}", "-i", str(raw), "-filter_complex",
-         f"[0:v]tpad=stop_mode=clone:stop_duration={a.tail},split[a][b];"
-         f"[a]scale={W}:-2,crop={W}:{H},boxblur=30:2,eq=brightness=-0.18:saturation=0.7[bg];"
-         f"[b]scale={fg_w}:{H}:flags=lanczos[fg];[bg][fg]overlay=(W-w)/2:0,"
+         f"[0:v]tpad=stop_mode=clone:stop_duration={a.tail}[a];"
+         # Full frame (Alex, Dec 6): scale to cover 16:9 and crop, keeping the band around --yc (0 top, 1 bottom).
+         f"[a]scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}:(iw-{W})/2:(ih-{H})*{a.yc}[fg];[fg]"
          + ",".join(lower) + "," + label + ",fps=" + str(FPS) + ",format=yuv420p[v]",
          "-map", "[v]", "-c:v", "libx264", "-crf", "18", "main.mp4"])
 
