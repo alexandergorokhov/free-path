@@ -261,11 +261,11 @@ const crow = (p: MallProp) => [p.id, p.model, +p.at.x.toFixed(3), +p.at.y.toFixe
 describe("corridorProps: exact spots", () => {
   it("a 20 m corridor: five spots 3.5 m apart from 2 m in, alternating sides, bench-plant-bench-bin then round again", () => {
     expect(corridorProps(floorOf({ strips: [strip(20)] })).map(crow)).toEqual([
-      ["corridor:a-b#0", "bench", 2, 1.2, 0, -1, 1.2],
+      ["corridor:a-b#0", "bench", 2, 1.2, 0, -1, 0.7],
       ["corridor:a-b#1", "plantSmall1", 5.5, -1.2, 0, 1, 0.5],
-      ["corridor:a-b#2", "bench", 9, 1.2, 0, -1, 1.2],
+      ["corridor:a-b#2", "bench", 9, 1.2, 0, -1, 0.7],
       ["corridor:a-b#3", "trashcan", 12.5, -1.2, 0, 1, 0.4],
-      ["corridor:a-b#4", "bench", 16, 1.2, 0, -1, 1.2],
+      ["corridor:a-b#4", "bench", 16, 1.2, 0, -1, 0.7],
     ]);
   });
 
@@ -279,7 +279,7 @@ describe("corridorProps: exact spots", () => {
       ] as Quad4,
     });
     expect(corridorProps(floorOf({ strips: [st] })).map(crow)).toEqual([
-      ["corridor:a-b#0", "bench", 0.3, 12, 1, 0, 1.2],
+      ["corridor:a-b#0", "bench", 0.3, 12, 1, 0, 0.7],
       ["corridor:a-b#1", "plantSmall1", 2.7, 15.5, -1, 0, 0.5],
     ]);
   });
@@ -304,9 +304,9 @@ describe("corridorProps: exact spots", () => {
       facing: { x: 0, y: -1 },
     });
     expect(corridorProps(floorOf({ strips: [strip(20)], boxes: [shop] })).map(crow)).toEqual([
-      ["corridor:a-b#0", "bench", 2, 1.2, 0, -1, 1.2],
+      ["corridor:a-b#0", "bench", 2, 1.2, 0, -1, 0.7],
       ["corridor:a-b#1", "plantSmall1", 9, 1.2, 0, -1, 0.5],
-      ["corridor:a-b#2", "bench", 12.5, -1.2, 0, 1, 1.2],
+      ["corridor:a-b#2", "bench", 12.5, -1.2, 0, 1, 0.7],
       ["corridor:a-b#3", "trashcan", 16, 1.2, 0, -1, 0.4],
     ]);
   });

@@ -35,6 +35,8 @@ interface Recipe {
 const s = (model: string, sizeM: number, max = 99): Slot => ({ model, sizeM, max });
 /** The Kenney chair is 0.2 m wide, 0.47 m tall: fitted 0.3 m wide it stands 0.7 m (0.45 m made it 1.06 m, a giant beside the 0.37 m table). */
 const CHAIR_M = 0.3;
+/** Kenney's "bench" is a chair-shaped seat, 0.4 m wide, 0.47 m tall: 0.7 m wide stands 0.82 m (1.2 m made it 1.41 m, the giant in the corridor). */
+export const BENCH_M = 0.7;
 const LOW_SHELF = s("bookcaseOpenLow", 0.9, 5);
 const SIDE_SHELF = s("bookcaseOpenLow", 0.9, 2);
 const RECIPES: Record<string, Recipe> = {
@@ -45,7 +47,7 @@ const RECIPES: Record<string, Recipe> = {
   cafe: { back: [s("kitchenBar", 1.0, 3), s("kitchenFridgeSmall", 0.6, 1)], sides: [s("stoolBar", 0.4, 2)], centre: [s("tableRound", 0.8, 1), s("chair", CHAIR_M, 1), s("tableRound", 0.8, 1), s("chair", CHAIR_M, 1)] },
   clothing: { back: [LOW_SHELF], sides: [s("coatRackStanding", 0.5, 2)], centre: [s("coatRackStanding", 0.5, 3)] },
   outdoor: { back: [LOW_SHELF], sides: [s("coatRackStanding", 0.5, 2)], centre: [s("coatRackStanding", 0.5, 2), s("cardboardBoxClosed", 0.5, 1)] },
-  shoes: { back: [LOW_SHELF], sides: [s("stoolBar", 0.4, 2)], centre: [s("bench", 1.2, 1)] },
+  shoes: { back: [LOW_SHELF], sides: [s("stoolBar", 0.4, 2)], centre: [s("bench", BENCH_M, 1)] },
   toys: { back: [LOW_SHELF], sides: [s("cardboardBoxClosed", 0.5, 2)], centre: [s("cardboardBoxClosed", 0.5, 3)] },
   beauty: { back: [LOW_SHELF], sides: [s("plantSmall1", 0.4, 2)], centre: [s("desk", 1.2, 1)] },
   "home and garden": { back: [s("pottedPlant", 0.5, 6)], sides: [s("plantSmall1", 0.4, 4)], centre: [s("pottedPlant", 0.5, 3)] },
@@ -139,7 +141,7 @@ const CORRIDOR_DOOR_CLEAR_M = 2;
 const CORRIDOR_MIN_M = 6;
 /** Nothing this close to a junction's centre (m): the entrance, where you start, stays open. */
 const CORRIDOR_JUNCTION_CLEAR_M = 3;
-const CORRIDOR_SET: Slot[] = [s("bench", 1.2), s("plantSmall1", 0.5), s("bench", 1.2), s("trashcan", 0.4)];
+const CORRIDOR_SET: Slot[] = [s("bench", BENCH_M), s("plantSmall1", 0.5), s("bench", BENCH_M), s("trashcan", 0.4)];
 
 /** Benches, plants and bins along each walking corridor of the floor, alternating sides, facing the middle. */
 export function corridorProps(f: MallFloor): MallProp[] {
